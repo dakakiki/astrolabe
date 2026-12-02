@@ -6,7 +6,7 @@
 >
 > **Izmena 13. 11. 2026 (odluka korisnika): bez zatvorene bete.** Pozivi i beta se uklanjaju; aplikacija se pušta odmah, sa otvorenom registracijom i ograničenim trialom od 14 dana bez kartice, posle kog je praksa samo za čitanje dok se ne izabere paket. Nema besplatnog paketa. Pravila su u sekciji „Trial“.
 >
-> **Izmena 2. 12. 2026 (odluke korisnika, sve preporuke osim mesta kupovine): pravila naplate.** Pakete razdvaja klijentski portal: Solo ima svu astrologiju i celu praksu, a Professional i portal sa brendiranjem. Studio se ne prodaje dok ne postoje timovi. Solo nema ograničenje broja klijenata. Paketi se predstavljaju i kupuju na sajtu astrolabe.online, a u aplikaciji Settings → Billing prikazuje pretplatu i uplate i otvara Freemius checkout za izabrani paket. Kupovina sa sajta se vezuje za praksu po adresi, a kada adresa nije ista, vlasnik je preuzima. Pretplata se obnavlja automatski; cene su u EUR bez PDV-a, bez garancije povraćaja. Rešena su i otvorena pitanja triala, statusi pretplate, čuvanje prakse bez paketa i prelazak na manji paket. Implementacija čeka korisnika. Pravila su u sekcijama „Trial“, „Raspored funkcija po paketima“, „Tok kupovine“, „Settings → Billing“ i „Subscription status i pristup“.
+> **Izmena 2. 12. 2026 (odluke korisnika, sve preporuke osim mesta kupovine): pravila naplate.** Pakete razdvaja klijentski portal: Solo ima svu astrologiju i celu praksu, a Professional i portal sa brendiranjem. Studio se ne prodaje dok ne postoje timovi. Solo nema ograničenje broja klijenata. Paketi se predstavljaju na sajtu astrolabe.online, a tamo kupuje samo onaj ko želi odmah da plati. Astrolog koji je već registrovan (trial) prelazi na pretplatu u aplikaciji: dugme „Upgrade“ u gornjoj traci vodi u Settings → Billing, koji prikazuje pretplatu i uplate i otvara Freemius checkout za izabrani paket. Kupovina sa sajta se vezuje za praksu po adresi, a kada adresa nije ista, vlasnik je preuzima. Pretplata se obnavlja automatski; cene su u EUR bez PDV-a, bez garancije povraćaja. Rešena su i otvorena pitanja triala, statusi pretplate, čuvanje prakse bez paketa i prelazak na manji paket. Implementacija čeka korisnika. Pravila su u sekcijama „Trial“, „Raspored funkcija po paketima“, „Tok kupovine“, „Settings → Billing“ i „Subscription status i pristup“.
 
 ## Kada se ovo implementira
 
@@ -130,9 +130,9 @@ Za kupca u EU sa 20% PDV-a: Solo mesečno (19 EUR) ~1,69 EUR kod Freemius-a nasp
 
 ## Tok kupovine
 
-Odluka korisnika, 2. 12. 2026: **paketi se predstavljaju i kupuju na prezentacionom sajtu astrolabe.online.** U aplikaciji Settings → Billing služi za praćenje pretplate i uplata. Tu se izabrani paket plaća kroz isti Freemius checkout, i posle triala, i posle isteka, i pri promeni paketa.
+Odluka korisnika, 2. 12. 2026: **paketi se predstavljaju na prezentacionom sajtu astrolabe.online, a kupovina na sajtu je samo za onog ko želi odmah da kupi.** Astrolog koji se već registrovao i koristi trial prelazi na pretplatu **u aplikaciji**: uvek dostupno dugme „Upgrade“ u gornjoj traci vodi ga u Settings → Billing, gde bira paket i plaća kroz isti Freemius checkout. Isto važi posle isteka i pri promeni paketa. Billing služi i za praćenje pretplate i uplata.
 
-**Kupovina na sajtu:**
+**Kupovina na sajtu (ko želi odmah da kupi):**
 
 1. Posetilac u sekciji Pricing bira paket i period (mesečno ili godišnje); dugme otvara Freemius checkout za taj plan.
 2. Kupac plaća u Freemius checkout-u (kartica ili PayPal). Freemius obračunava PDV i šalje račun.
@@ -142,9 +142,9 @@ Odluka korisnika, 2. 12. 2026: **paketi se predstavljaju i kupuju na prezentacio
    - Kupac bez naloga registruje se istom adresom, a paket je aktivan čim potvrdi adresu, bez triala.
    - Kupovina koju niko ne preuzme čeka u aplikaciji. Koliko dugo čeka i šta se tada dešava, odlučuje se pri implementaciji.
 
-**Kupovina u aplikaciji (Settings → Billing, samo vlasnik):**
+**Kupovina u aplikaciji (trial, posle isteka, promena paketa — samo vlasnik):**
 
-5. Vlasnik bira paket i period; dugme otvara Freemius checkout za izabrani plan. Praksa i vlasnik su tada poznati unapred, pa nema vezivanja po adresi.
+5. Dugme **„Upgrade“** u gornjoj traci, ili baner, vodi u Settings → Billing. Tu vlasnik bira paket i period, a dugme otvara Freemius checkout za izabrani plan. Praksa i vlasnik su tada poznati unapred, pa nema vezivanja po adresi.
 
 **Za oba puta:**
 
@@ -178,7 +178,13 @@ Odluka korisnika, 2. 12. 2026. Sekcija je samo za vlasnika prakse; kada dođu ti
 - **Preuzimanje kupovine** sa sajta kada adresa kupca nije adresa vlasnika (vidi „Tok kupovine“).
 - **Link na Freemius Customer Portal:** kartica, računi i otkazivanje.
 
-Baneri u aplikaciji vode u Billing: trial sa preostalim danima, naplata nije uspela, pretplata se završava, praksa samo za čitanje. Funkcija koje paket nema (npr. „Invite to portal“ u Solo paketu) vidi se sa oznakom paketa i vodi u Billing.
+**Dugme „Upgrade“** (odluka korisnika 2. 12. 2026) je uvek dostupan ulaz u Billing:
+
+- stoji desno u gornjoj traci, pored Feedback-a i zvonca, isticanom bojom, na svakoj strani i na telefonu, sa ikonicom i tooltip-om „Choose a plan and subscribe“;
+- u trialu natpis nosi i preostale dane („Upgrade · 9 days left“), a u ostalim stanjima samo „Upgrade“;
+- vidi ga **vlasnik** dok ima šta da kupi: u trialu, u praksi samo za čitanje, dok naplata nije uspela i u paketu Solo (prelazak na Professional). U paketu Professional dugmeta nema, jer Studio još ne postoji; Billing je tada u Settings.
+
+Baneri u aplikaciji takođe vode u Billing: trial sa preostalim danima, naplata nije uspela, pretplata se završava, praksa samo za čitanje. Funkcija koje paket nema (npr. „Invite to portal“ u Solo paketu) vidi se sa oznakom paketa i vodi u Billing.
 
 ## Obavezni webhook slučajevi
 

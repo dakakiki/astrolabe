@@ -428,6 +428,8 @@ Izmene:
 - 09: Billing; Branding, Availability i Booking su deo paketa Professional.
 - 12: portal je deo paketa Professional.
 
+Isti dan, dopuna (korisnik: „kupovina paketa ide sa sajta. Međutim ako se astrolog već registrovao i koristi trial, trebalo bi negde na vidnom mestu postaviti uvek dostupan button … koji ga vodi na billing sekciju … Sa sajta je samo opcija ako želi odmah da kupi“). Izabrao je sve preporuke: dugme **„Upgrade“** desno u gornjoj traci, u trialu sa preostalim danima („Upgrade · 9 days left“). Vlasnik ga vidi dok ima šta da kupi (trial, samo za čitanje, neuspela naplata, Solo), a u paketu Professional ga nema. Izmenjeni 07 (zaglavlje, „Tok kupovine“, „Settings → Billing“) i 02 („Pretplata i trial“).
+
 Van specifikacije: `docs/legal-review.md` (pitanje 25 sa odlukom, nova pitanja 28 i 29), STATUS. Dokument 05 (projekcija pretplate, kupovine koje čekaju preuzimanje, brojač proračuna) menja se pri implementaciji. Prezentacioni sajt (dugmad za kupovinu, bez Studio paketa, „+ VAT where applicable“) menja se sa implementacijom.
 
 ## Nedostaje dokument 08
