@@ -5,6 +5,8 @@
 > **Izmena 25. 9. 2026 (odluka korisnika): Freemius umesto Paddle-a.** Freemius se već koristi za drugi proizvod iste radnje, pa su nalog i isplate na jednom mestu. Postavka se ne menja: provajder je Merchant of Record, aplikacija vodi sopstvenu projekciju pretplate potvrđenu događajima provajdera. Poređenje troškova je u sekciji „Troškovi“.
 >
 > **Izmena 13. 11. 2026 (odluka korisnika): bez zatvorene bete.** Pozivi i beta se uklanjaju; aplikacija se pušta odmah, sa otvorenom registracijom i ograničenim trialom od 14 dana bez kartice, posle kog je praksa samo za čitanje dok se ne izabere paket. Nema besplatnog paketa. Pravila su u sekciji „Trial“.
+>
+> **Izmena 2. 12. 2026 (odluke korisnika, sve preporuke osim mesta kupovine): pravila naplate.** Pakete razdvaja klijentski portal: Solo ima svu astrologiju i celu praksu, a Professional i portal sa brendiranjem. Studio se ne prodaje dok ne postoje timovi. Solo nema ograničenje broja klijenata. Paketi se predstavljaju i kupuju na sajtu astrolabe.online, a u aplikaciji Settings → Billing prikazuje pretplatu i uplate i otvara Freemius checkout za izabrani paket. Kupovina sa sajta se vezuje za praksu po adresi, a kada adresa nije ista, vlasnik je preuzima. Pretplata se obnavlja automatski; cene su u EUR bez PDV-a, bez garancije povraćaja. Rešena su i otvorena pitanja triala, statusi pretplate, čuvanje prakse bez paketa i prelazak na manji paket. Implementacija čeka korisnika. Pravila su u sekcijama „Trial“, „Raspored funkcija po paketima“, „Tok kupovine“, „Settings → Billing“ i „Subscription status i pristup“.
 
 ## Kada se ovo implementira
 
@@ -53,7 +55,11 @@ Proizvod se prodaje kao periodična SaaS pretplata:
 - godišnji billing;
 - godišnja cena odgovara približno deset mesečnih uplata;
 - 14-dnevni besplatni trial, ograničen, **bez kartice** (odluka 13. 11. 2026; vidi „Trial“);
-- nema trajnog free paketa — posle triala praksa je samo za čitanje dok se ne izabere paket.
+- nema trajnog free paketa — posle triala praksa je samo za čitanje dok se ne izabere paket;
+- **automatska obnova** (odluka 2. 12. 2026): Freemius sam naplaćuje svaki mesec ili godinu, a otkazivanje važi od kraja plaćenog perioda;
+- na početku **dva paketa**, Solo i Professional; Studio dolazi sa timovima (odluka 2. 12. 2026);
+- cene su u **EUR bez PDV-a**: Freemius dodaje PDV kupcu iz EU i UK gde treba, a firma sa PDV brojem ga ne plaća (reverse charge); na sajtu piše „+ VAT where applicable“ (odluka 2. 12. 2026);
+- **bez garancije povraćaja novca** — proba je trial bez kartice (odluka 2. 12. 2026; vidi „Subscription status i pristup“).
 
 ## Trial
 
@@ -66,42 +72,50 @@ Odluka korisnika, 13. 11. 2026 (sve preporuke prihvaćene):
   - **bez snimanja:** nema snimka karte na konsultaciji (a kasnije ni izvoza karte u PDF);
   - **bez poziva klijenata u portal** (pa ni zakazivanja kroz portal) — mejlovi trećim licima idu tek sa plaćenim paketom.
 - **Posle triala, bez plaćenog paketa:** praksa je **samo za čitanje** (status `expired`): prijava, pregled svega, izvoz svih podataka i brisanje prakse rade; dodavanje i izmene ne. Izbor paketa otvara praksu ponovo, sa svim podacima. Podaci se ne brišu zato što je trial istekao.
-- **Otvoreno (odlučuje se pri implementaciji, uz korisnika):** koliko dugo se čuva praksa bez paketa posle triala i kada joj se šalju podsetnici; da li se broje i arhivirani klijenti (predlog: da — inače arhiva zaobilazi ograničenje); da kartica tranzita na dashboardu ne troši dnevni broj proračuna (predlog: ne broji se ili se kešira); dan za brojanje (predlog: kalendarski dan astrologa); šta se dešava sa podsetnicima i mejlovima u praksi koja je samo za čitanje; da li admin može da produži trial (npr. ličnim pozivom).
+- **Brojanje (odluka 2. 12. 2026):** u 5 klijenata se broje i **arhivirani** (inače arhiva zaobilazi ograničenje); kartica tranzita na dashboardu **ne troši** dnevni broj proračuna; dan za brojanje je **kalendarski dan astrologa** (zona iz Settings → Regional).
+- **Koliko se čuva praksa bez paketa (odluka 2. 12. 2026):** **90 dana** samo za čitanje, zatim se brisanje zakazuje kao u Fazi 8b — praksa je još 30 dana zatvorena, pa se trajno briše. Ukupno je to oko četiri meseca. Izbor paketa i tada vraća praksu sa svim podacima. Isto pravilo važi i posle završene plaćene pretplate (vidi „Subscription status i pristup“).
+- **Mejlovi astrologu (odluka 2. 12. 2026):** 3 dana pre kraja triala; na dan isteka („praksa je sada samo za čitanje“); 14 i 3 dana pre nego što se zakaže brisanje; zatim mejlovi iz 8b (brisanje zakazano, praksa obrisana). Ovi mejlovi su u grupi „Always by email“ i ne isključuju se. Tokom triala aplikacija pokazuje baner sa brojem preostalih dana i vezom na izbor paketa.
+- **Praksa samo za čitanje (odluka 2. 12. 2026):** sve staje osim mejlova o nalogu, trialu i pretplati. Nema podsetnika za termine i zadatke ni jutarnjeg mejla, a klijentima ne idu ni mejlovi ni push. Portal prakse je zatvoren („Your portal is not open at the moment“), a pristup klijenata je pauziran, ne opozvan — vraća se sa paketom, bez novih poziva. U isteklom trialu klijenata u portalu nema, jer trial ne dozvoljava pozive; pravilo je bitno za završenu plaćenu pretplatu.
+- **Produženje triala (odluka 2. 12. 2026):** operater u adminu (Astrologists → „Extend trial“) produžava trial za **7 ili 14 dana**, uz razlog i ponovnu lozinku, kao kod ostalih akcija pomoći nalogu. Zapis ide u audit log, a astrolog dobija mejl. Poklon pretplate je kupon u Freemius-u, ne funkcija aplikacije.
+- **Trial vodi aplikacija**, ne Freemius: počinje registracijom prakse i ne traži nikakve podatke za plaćanje. Ko kupi paket na sajtu pre registracije, preskače trial (vidi „Tok kupovine“).
 
 Pozivi za registraciju ostaju (admin → Invitations, `invitations:send`), ali nisu uslov: popunjavaju adresu i beleže ko je pozvan. Registracija je otvorena (`REGISTRATION_MODE=open`); jedna IP adresa pravi najviše 5 naloga na sat.
 
 ## Početni paketi
 
-| Paket | Mesečno | Godišnje | Namena |
-|---|---:|---:|---|
-| Solo | 19 EUR | 190 EUR | Samostalni astrolog i osnovno vođenje prakse |
-| Professional | 29 EUR | 290 EUR | Aktivna praksa, naprednija organizacija i automatizacija |
-| Studio | 49 EUR | 490 EUR | Više korisnika ili mali astrološki studio |
+| Paket | Mesečno | Godišnje | Namena | Prodaje se |
+|---|---:|---:|---|---|
+| Solo | 19 EUR | 190 EUR | Samostalni astrolog: sva astrologija i cela praksa | od lansiranja |
+| Professional | 29 EUR | 290 EUR | Solo i klijentski portal sa brendiranjem | od lansiranja |
+| Studio | 49 EUR | 490 EUR | Professional i više članova prakse | kada se naprave timovi |
 
-Tačne granice funkcija i korišćenja po paketima potvrđuju se pre podešavanja planova i cena u Freemius-u.
+Cene su u EUR bez PDV-a. Godišnja cena je deset mesečnih.
 
-### Predlog razdvajanja paketa
+### Raspored funkcija po paketima
 
-Sa uvođenjem proračunskog modula, funkcije koje prirodno razdvajaju pakete su:
+Odluka korisnika, 2. 12. 2026: **pakete razdvaja klijentski portal**. Sva astrologija i celo vođenje prakse su u Solo paketu, bez ograničenja broja klijenata. Naplaćuje se ono što astrolog nudi svojim klijentima.
 
-| Funkcija | Solo | Professional | Studio |
-|---|:-:|:-:|:-:|
-| Klijenti i konsultacije | ograničen broj | neograničeno | neograničeno |
-| Natalna karta i pozicije | da | da | da |
-| Tranziti | — | da | da |
-| Više sistema kuća i siderealni zodijak | osnovno | puno | puno |
-| Podesivi orbi aspekata | — | da | da |
-| Izvoz karte u PDF i deljenje | — | da | da |
-| Klijentski portal i booking | — | da | da |
-| Više korisnika | — | — | da |
+| Funkcija | Trial (14 dana) | Solo | Professional | Studio (kasnije) |
+|---|:-:|:-:|:-:|:-:|
+| Klijenti | najviše 5, i arhivirani | neograničeno | neograničeno | neograničeno |
+| Konsultacije, beleške, fajlovi, vremenska linija | da | da | da | da |
+| Natalna karta, svi sistemi kuća, siderealni zodijak, podesivi orbi | da | da | da | da |
+| Tranziti, kalendar neba, sinastrija i kompozit | da, uz 30 proračuna dnevno | da | da | da |
+| Snimak karte na konsultaciji | — | da | da | da |
+| Usluge, kalendar, termini, zadaci | da | da | da | da |
+| Evidencija uplata klijenata | da | da | da | da |
+| Podsetnici i obaveštenja astrologu | da | da | da | da |
+| Izvoz i brisanje prakse | da | da | da | da |
+| Klijentski portal: pozivi, deljenje, zakazivanje (Settings → Availability i Booking), PWA i push | — (bez poziva) | — | da | da |
+| Brendiranje (ime, logo i boja koje klijenti vide) | da | — | da | da |
+| Kasnije: izvoz karte u PDF, javna booking strana | — | — | da | da |
+| Više članova prakse (timovi) | — | — | — | da |
 
-Osnovna karta namerno ostaje u najjeftinijem paketu. Ona je razlog zašto se proizvod bira; naplaćuju se dubina i organizacija oko nje.
-
-Tabela je nastala pre Faze 7. Kalendar neba, sinastrija i kompozit, uplate i email podsetnici (7a–7e) još nisu raspoređeni po paketima — to je pitanje za validacione razgovore i prve korisnike.
+Napušten je raniji predlog iz verzije 2: tranziti, podesivi orbi, puni izbor sistema kuća i PDF samo u Professional paketu, uz ograničen broj klijenata u Solo paketu. Astrolog bez tranzita ne može da pripremi konsultaciju, a ograničenje broja klijenata tera ga da briše podatke.
 
 ### Rizik cena i Studio paketa
 
-Studio paket pretpostavlja postojanje astroloških studija sa više saradnika. Pre podešavanja planova u Freemius-u treba potvrditi da takvi studiji stvarno postoje na ciljanim tržištima i u dovoljnom broju. Ako se to ne potvrdi u validacionim razgovorima iz Faze 0, Studio paket se izostavlja iz početne ponude i zamenjuje jednostavnijim modelom sa dva paketa.
+Studio paket pretpostavlja postojanje astroloških studija sa više saradnika. **Odluka 2. 12. 2026: Studio se ne prodaje na početku**, jer timovi (članovi, uloge, dozvole, kalendar i rezervacije po astrologu) ne postoje. Na sajtu i u aplikaciji su samo Solo i Professional. Studio se dodaje kada se timovi naprave i kada razgovori ili prvi korisnici potvrde da studiji postoje.
 
 Astrolozi su cenovno osetljiva grupa. Raspon 19–49 EUR treba proveriti u razgovorima pre nego što se fiksira.
 
@@ -116,14 +130,26 @@ Za kupca u EU sa 20% PDV-a: Solo mesečno (19 EUR) ~1,69 EUR kod Freemius-a nasp
 
 ## Tok kupovine
 
-1. Korisnik registruje nalog ili bira paket.
-2. Aplikacija otvara Freemius checkout (prozor u aplikaciji ili link) za izabrani plan, povezan sa workspace-om i korisnikom.
-3. Korisnik završava kupovinu kroz Freemius checkout.
-4. Freemius obrađuje naplatu i kupcu obezbeđuje billing dokumente.
-5. Freemius šalje webhook događaj Laravel backendu.
-6. Backend proverava autentičnost događaja (potpis ili provera preko Freemius API-ja, prema aktuelnoj dokumentaciji) i idempotentnost.
-7. Lokalna subscription projekcija workspace-a se ažurira.
-8. Pristup funkcijama se određuje prema lokalnoj projekciji potvrđenoj Freemius događajima.
+Odluka korisnika, 2. 12. 2026: **paketi se predstavljaju i kupuju na prezentacionom sajtu astrolabe.online.** U aplikaciji Settings → Billing služi za praćenje pretplate i uplata. Tu se izabrani paket plaća kroz isti Freemius checkout, i posle triala, i posle isteka, i pri promeni paketa.
+
+**Kupovina na sajtu:**
+
+1. Posetilac u sekciji Pricing bira paket i period (mesečno ili godišnje); dugme otvara Freemius checkout za taj plan.
+2. Kupac plaća u Freemius checkout-u (kartica ili PayPal). Freemius obračunava PDV i šalje račun.
+3. Freemius šalje webhook događaj Laravel backendu. Backend proverava autentičnost i idempotentnost (način: „Otvorene provere“, tačka 3) i beleži kupovinu.
+4. **Veza sa praksom — po adresi, uz preuzimanje:** kupovina se vezuje za praksu čiji vlasnik ima istu **potvrđenu** adresu kao kupac. Posle plaćanja Freemius vodi kupca u aplikaciju, na prijavu ili registraciju.
+   - Ako adresa nije ista, prijavljeni vlasnik jednim klikom **preuzima kupovinu**. Aplikacija je pre toga proverava kod Freemius-a preko API-ja (link sam po sebi ne dokazuje ništa), a jedna kupovina pripada samo jednoj praksi.
+   - Kupac bez naloga registruje se istom adresom, a paket je aktivan čim potvrdi adresu, bez triala.
+   - Kupovina koju niko ne preuzme čeka u aplikaciji. Koliko dugo čeka i šta se tada dešava, odlučuje se pri implementaciji.
+
+**Kupovina u aplikaciji (Settings → Billing, samo vlasnik):**
+
+5. Vlasnik bira paket i period; dugme otvara Freemius checkout za izabrani plan. Praksa i vlasnik su tada poznati unapred, pa nema vezivanja po adresi.
+
+**Za oba puta:**
+
+6. Iz potvrđenih Freemius događaja ažurira se lokalna projekcija pretplate prakse.
+7. Pristup funkcijama zavisi samo od te projekcije.
 
 Povratak korisnika na success URL nije dovoljan dokaz uspešne naplate.
 
@@ -140,6 +166,19 @@ Za billing self-service koristi se Freemius Customer Portal, gde korisnik može 
 - upravlja drugim funkcijama koje odobri Freemius konfiguracija.
 
 Naša aplikacija prikazuje status i vodi korisnika do portala, ali ne prikuplja podatke kartice.
+
+## Settings → Billing
+
+Odluka korisnika, 2. 12. 2026. Sekcija je samo za vlasnika prakse; kada dođu timovi, članovi vide samo paket i status.
+
+- **Paket i status:** trial sa brojem preostalih dana, aktivna pretplata, neuspela naplata, otkazana pretplata do datuma, ili praksa samo za čitanje do datuma brisanja. Uz to period i sledeća naplata.
+- **U trialu:** brojači, npr. „Clients 3 / 5“ i „Calculations today 12 / 30“.
+- **Uplate:** dan, paket i period, iznos sa PDV-om i link na račun kod Freemius-a.
+- **Paketi:** Solo i Professional, mesečno ili godišnje, sa dugmetom koje otvara Freemius checkout za izabrani plan. Pri prelasku sa Professional na Solo aplikacija prvo kaže koliko klijenata ima pristup portalu (vidi „Subscription status i pristup“).
+- **Preuzimanje kupovine** sa sajta kada adresa kupca nije adresa vlasnika (vidi „Tok kupovine“).
+- **Link na Freemius Customer Portal:** kartica, računi i otkazivanje.
+
+Baneri u aplikaciji vode u Billing: trial sa preostalim danima, naplata nije uspela, pretplata se završava, praksa samo za čitanje. Funkcija koje paket nema (npr. „Invite to portal“ u Solo paketu) vidi se sa oznakom paketa i vodi u Billing.
 
 ## Obavezni webhook slučajevi
 
@@ -160,18 +199,22 @@ Konkretni Freemius event nazivi potvrđuju se prema aktuelnoj API dokumentaciji 
 
 ## Subscription status i pristup
 
-Potrebno je definisati dozvoljene statuse i njihov uticaj na workspace, na primer:
+Statusi lokalne projekcije i njihov uticaj na praksu (odluke korisnika 2. 12. 2026):
 
-- `trialing` — sve funkcije uz ograničenja triala (vidi „Trial“);
-- `active` — pun pristup prema paketu;
-- `past_due` — ograničeni grace period i upozorenje;
-- `paused` — pristup prema definisanoj politici;
-- `cancelled` — pristup do kraja plaćenog perioda, zatim read-only ili zaključavanje;
-- `expired` — bez novih izmena, uz definisan pristup izvozu podataka.
+- `trialing` — sve funkcije uz ograničenja triala, 14 dana; operater može da produži trial za 7 ili 14 dana (vidi „Trial“).
+- `active` — pun pristup prema paketu; obnova je automatska.
+- `past_due` — obnova nije naplaćena (npr. istekla kartica): pun pristup još **14 dana** dok Freemius ponavlja naplatu. Baner „Payment failed“ vodi na promenu kartice, a astrolog dobija mejl (Freemius šalje i svoje). Uspešna naplata odmah vraća `active`; posle 14 dana bez nje praksa prelazi u `expired`.
+- `cancelled` — pretplata je otkazana: pun pristup do kraja plaćenog meseca ili godine, uz baner „Your subscription ends on …“, zatim `expired`. Ponovna kupovina vraća sve.
+- `paused` — ako ga Freemius za SaaS ima, ponaša se kao `expired` dok se pretplata ne nastavi (pretpostavka razvoja; potvrđuje se pri implementaciji, vidi „Otvorene provere“).
+- `expired` — praksa je **samo za čitanje** (pregled, izvoz, izbor paketa, brisanje prakse) i sve staje osim mejlova o nalogu, trialu i pretplati: nema podsetnika, mejlova ni push-a klijentima, a portal je zatvoren, uz pauziran pristup klijenata. Posle **90 dana** brisanje se zakazuje kao u Fazi 8b (30 dana zatvorena, pa trajno). Isto važi posle triala i posle plaćene pretplate. Mejlovi stižu na dan isteka i 14 i 3 dana pre nego što se zakaže brisanje.
 
-To su statusi lokalne projekcije; Freemius-ovi statusi i događaji se prevode na njih.
+Ostala pravila (odluke korisnika 2. 12. 2026):
 
-Finalna grace-period, read-only i data-retention pravila moraju biti potvrđena pre javnog lansiranja.
+- **Povraćaj novca:** nema obećane garancije povraćaja, jer je proba trial bez kartice. Refund odobrava operater ručno u Freemius-u kada ima smisla. **Pun refund** odmah prebacuje praksu u `expired`; delimičan (npr. pri promeni paketa) ne menja pristup. Pravo potrošača na odustanak (14 dana u EU) proverava pravnik (pitanje 23 u `docs/legal-review.md`).
+- **Prelazak na veći paket** (Solo → Professional) važi odmah.
+- **Prelazak na manji paket** (Professional → Solo) važi kada Freemius javi promenu. Portal prakse se tada **pauzira**, kao kod arhiviranog klijenta: nema prijave, rezervacija, mejlova ni push-a klijentima. Već zakazani termini ostaju u kalendaru astrologa. Pre prelaska aplikacija kaže koliko klijenata ima pristup portalu. Povratak na Professional vraća pristup bez novih poziva.
+
+To su statusi lokalne projekcije; Freemius-ovi statusi i događaji se prevode na njih. Rok čuvanja i pravila povraćaja potvrđuje pravnik pre lansiranja (pitanja 23–25 i 28–29 u `docs/legal-review.md`).
 
 ## Payout i knjigovodstveni tok
 
@@ -187,17 +230,21 @@ Pre Faze 9, u postojećem Freemius nalogu:
 
 1. da li nalog može da doda proizvod tipa SaaS (ne WordPress dodatak) i sa kojim uslovima;
 2. da li trial za SaaS može bez kartice (odlučeno 13. 11. 2026: trial je bez kartice);
-3. kako se proverava autentičnost webhook događaja i koji su tačni nazivi događaja za pretplate — odgovor je verovatno već u integraciji drugog projekta.
+3. kako se proverava autentičnost webhook događaja i koji su tačni nazivi događaja za pretplate — odgovor je verovatno već u integraciji drugog projekta;
+4. (od 2. 12. 2026) da li checkout SaaS proizvoda na WordPress sajtu posle plaćanja može da vodi kupca u aplikaciju, i da li događaj nosi adresu kupca i broj kupovine koji aplikacija proverava preko API-ja (preuzimanje kupovine);
+5. kako Freemius za SaaS menja paket (odmah uz srazmeran obračun ili od sledećeg perioda), da li postoji pauza pretplate (`paused`) i koliko dugo i koliko puta ponavlja neuspelu naplatu — sa tim se usklađuje rok od 14 dana za `past_due`;
+6. da li Freemius dodaje PDV na neto cenu kao kod drugog proizvoda i da li se račun svake uplate može dobiti preko API-ja (lista uplata u Settings → Billing).
 
 ## Koraci pre lansiranja
 
 1. U postojećem Freemius nalogu dodati SaaS proizvod za AstroLabe.
 2. Proveriti isplate i bankovne instrukcije (već podešene za drugi proizvod).
-3. Kreirati planove i cene za mesečne i godišnje pretplate.
-4. Podesiti trial i pravila otkazivanja.
-5. Preuzeti Freemius integraciju iz drugog projekta i integrisati checkout i Customer Portal.
-6. Implementirati proverene i idempotentne webhook-e.
-7. Implementirati subscription autorizaciju po workspace-u.
-8. Testirati sve tokove u Freemius sandbox / test režimu.
-9. Proveriti payout dokumente i usaglašavanje sa knjigovodstvom.
-10. Prebaciti odvojenu production konfiguraciju i izvršiti kontrolisanu probnu kupovinu.
+3. Kreirati planove i cene: Solo i Professional, mesečno i godišnje, u EUR bez PDV-a. Studio tek sa timovima.
+4. Podesiti pravila otkazivanja (do kraja plaćenog perioda) i povraćaja (bez garancije). Trial vodi aplikacija, ne Freemius.
+5. Preuzeti Freemius integraciju iz drugog projekta i integrisati checkout (sajt i Settings → Billing), preuzimanje kupovine i Customer Portal.
+6. Na sajtu dodati dugmad za kupovinu u sekciji Pricing, ukloniti Studio paket i dodati napomenu „+ VAT where applicable“; „What happens when the trial ends?“ uskladiti sa rokom od 90 dana.
+7. Implementirati proverene i idempotentne webhook-e.
+8. Implementirati subscription autorizaciju po workspace-u (raspored funkcija, ograničenja triala, samo čitanje).
+9. Testirati sve tokove u Freemius sandbox / test režimu.
+10. Proveriti payout dokumente i usaglašavanje sa knjigovodstvom.
+11. Prebaciti odvojenu production konfiguraciju i izvršiti kontrolisanu probnu kupovinu.

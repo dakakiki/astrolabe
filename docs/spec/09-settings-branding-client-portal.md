@@ -41,13 +41,13 @@ Klijentski portal je zaštićen, invite-only prostor. Ne pretvara svaki klijents
 |---|---|
 | My Profile | Ime, fotografija, profesionalni naziv, bio i lični kontakt |
 | Business | Opcioni podaci firme/prakse, adresa, registracioni i javni kontakt podaci |
-| Branding | Logo, boje i pregled klijentskih površina |
+| Branding | Logo, boje i pregled klijentskih površina; sa naplatom deo paketa Professional (dokument 07) |
 | Regional | Jezik, vremenska zona, format datuma/vremena i valuta |
 | Notifications | Email/push kanali, kategorije, podsetnici, quiet hours i uređaji |
-| Availability | Lično radno vreme po danima (više delova u danu, zona), odsustva i dodatno vreme sa privatnom beleškom — Faza 9b |
-| Booking | Zakazivanje u klijentskom portalu: uključeno, ručna potvrda, najranije i najkasnije zakazivanje, korak početaka, slobodno vreme pre i posle termina, rokovi za klijentovo pomeranje i otkazivanje, napomena za klijente, pregled stanja; vlasnik menja, članovi čitaju — Faza 9b |
+| Availability | Lično radno vreme po danima (više delova u danu, zona), odsustva i dodatno vreme sa privatnom beleškom — Faza 9b; sa naplatom deo paketa Professional |
+| Booking | Zakazivanje u klijentskom portalu: uključeno, ručna potvrda, najranije i najkasnije zakazivanje, korak početaka, slobodno vreme pre i posle termina, rokovi za klijentovo pomeranje i otkazivanje, napomena za klijente, pregled stanja; vlasnik menja, članovi čitaju — Faza 9b; sa naplatom deo paketa Professional |
 | Team & Access | Članovi, uloge i pozivnice kada timski rad bude dostupan |
-| Billing | paket (Freemius), status pretplate i Customer Portal |
+| Billing | paket i status pretplate, brojači triala, uplate sa računima, izbor paketa kroz Freemius checkout, preuzimanje kupovine sa sajta i link na Freemius Customer Portal; samo vlasnik (odluka 2. 12. 2026, dokument 07 — „Settings → Billing“) |
 | Security & Data | Lozinka, aktivne sesije (prijave na drugim uređajima), izvoz, retencija i brisanje — implementirano kao dve sekcije: **Security** (lozinka, sesije, 2FA; Faza 8a) i **Your data** (izvoz prakse, koliko se šta čuva, brisanje prakse i naloga; Faza 8b) |
 
 Poslovna polja su opciona. Svako polje namenjeno klijentu ima eksplicitnu vidljivost, na primer `internal`, `client_visible` ili `public_booking_visible`.

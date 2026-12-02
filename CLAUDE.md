@@ -73,8 +73,9 @@ before starting a phase. The user communicates in Serbian.
   Invitations come from `php artisan invitations:send` or the admin; only the token's hash is
   stored. A test of invite-only behaviour sets the mode itself. One IP address makes at most
   `REGISTRATION_PER_IP_HOUR` accounts an hour (refused forms do not count).
-- The trial (14 days, limited) and paid plans come with the billing phase; the agreed rules are in
-  `docs/spec/07-sales-and-billing.md` ("Trial"). Until then nothing limits a practice.
+- The trial (14 days, limited) and paid plans come with the billing phase; the agreed rules (trial,
+  plans by feature, purchase on the website and in Settings → Billing, subscription states; decided
+  2 Dec 2026) are in `docs/spec/07-sales-and-billing.md`. Until then nothing limits a practice.
 - Two-factor sign-in is Fortify's TOTP (`confirm` + `confirmPassword`). The SPA gets
   `two_factor: true` from login and then posts the code to `/auth/two-factor-challenge`; Fortify
   takes each code once, so a test that signs in twice in one window uses the next code.

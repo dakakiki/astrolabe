@@ -410,6 +410,26 @@ Korisnik: „vezano za notifikacije mislim da nam je potrebna i administracija z
 - 05: tabela `message_texts`.
 - 09: odluka i odluke korisnika.
 
+## Naplata — paketi, trial i pretplata (2. 12. 2026)
+
+U posebnoj sesiji „Payment“ korisnik je odabrao da se rešava naplata pretplate AstroLabe-a od astrologa; plaćanje klijenata praksama (online avans, plaćanje u portalu) ostaje za kasnije. Pitanja su išla u četiri runde, a korisnik je prihvatio sve preporuke osim mesta kupovine.
+
+- **Paketi:** razdvaja ih klijentski portal. Solo ima svu astrologiju (karta, svi sistemi kuća, orbi, tranziti, kalendar neba, sinastrija) i celu praksu, bez ograničenja broja klijenata. Professional dodaje portal (pozivi, deljenje, zakazivanje, PWA i push), brendiranje, a kasnije i PDF karte i javnu booking stranu. **Studio se ne prodaje** dok ne postoje timovi. Raniji predlog (tranziti, orbi i sistemi kuća samo u Professional paketu) je napušten.
+- **Trial:** arhivirani klijenti se broje u 5; kartica tranzita na dashboardu ne troši 30 proračuna; dan je kalendarski dan astrologa. Praksa bez paketa je samo za čitanje 90 dana, zatim brisanje kao u 8b (30 dana). Mejlovi idu 3 dana pre kraja triala, na dan isteka i 14 i 3 dana pre zakazivanja brisanja („Always by email“). U praksi samo za čitanje staje sve osim mejlova o nalogu: portal je zatvoren, a pristup klijenata pauziran. Operater produžava trial za 7 ili 14 dana.
+- **Pretplata:** obnova je automatska. Posle neuspele naplate ostaje 14 dana punog pristupa. Otkazana pretplata radi do kraja perioda, pa sledi isto što i posle triala. Garancije povraćaja nema, a pun refund znači samo čitanje. Professional → Solo pauzira portal; zakazani termini ostaju.
+- **Kupovina** (korisnik: „paketi se predstave na sajtu astrolabe.online i da se odande vrši plaćanje … billing deo u setting i da tu prati svoje uplate i da ima opciju da plati što otvara Freemius … prozor za odabrani paket“): na sajtu, uz vezu sa praksom po potvrđenoj adresi vlasnika, a kada adresa nije ista, vlasnik preuzima kupovinu (provera preko Freemius API-ja). U aplikaciji je to Settings → Billing: paket i status, brojači triala, uplate sa računima, izbor paketa kroz Freemius checkout i Customer Portal. Cene su u EUR bez PDV-a; Freemius dodaje PDV.
+
+Izmene:
+
+- 07: izmena 2. 12. 2026 u zaglavlju; prodajni model (obnova, dva paketa, PDV, bez garancije); Trial — odgovori na otvorena pitanja; paketi sa kolonom „Prodaje se“; nova tabela „Raspored funkcija po paketima“ umesto ranijeg predloga; Studio; „Tok kupovine“ (sajt i aplikacija, preuzimanje kupovine); nova sekcija „Settings → Billing“; statusi i pravila (refund, veći i manji paket); otvorene provere 4–6; koraci pre lansiranja (planovi, sajt).
+- 02: nova sekcija „Pretplata i trial“; admin — produženje triala; portal se zatvara u praksi bez paketa Professional.
+- 04: Faza 9 — izmena 2. 12. 2026.
+- 06: čuvanje prakse bez paketa (90 + 30 dana).
+- 09: Billing; Branding, Availability i Booking su deo paketa Professional.
+- 12: portal je deo paketa Professional.
+
+Van specifikacije: `docs/legal-review.md` (pitanje 25 sa odlukom, nova pitanja 28 i 29), STATUS. Dokument 05 (projekcija pretplate, kupovine koje čekaju preuzimanje, brojač proračuna) menja se pri implementaciji. Prezentacioni sajt (dugmad za kupovinu, bez Studio paketa, „+ VAT where applicable“) menja se sa implementacijom.
+
 ## Nedostaje dokument 08
 
 U poslatom materijalu nema dokumenta između 07 i 09. Ako postoji, treba ga uskladiti sa ovim izmenama — posebno ako se tiče notifikacija ili izveštaja.

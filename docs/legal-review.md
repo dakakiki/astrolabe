@@ -1,6 +1,6 @@
 # Pravni tekstovi — za pregled pravnika
 
-Stanje **9. 10. 2026** (Faza 8c2), dopunjeno **13. 11. 2026** (bez zatvorene bete — otvorena registracija i trial; pitanja 23–27). Nacrti su na engleskom (interfejs je za sada engleski) i u aplikaciji su označeni kao nacrt („Draft under legal review“). Ovaj dokument kaže šta pravnik dobija, šta treba popuniti i koja pitanja su otvorena.
+Stanje **9. 10. 2026** (Faza 8c2), dopunjeno **13. 11. 2026** (bez zatvorene bete — otvorena registracija i trial; pitanja 23–27) i **2. 12. 2026** (pravila naplate; pitanja 28–29). Nacrti su na engleskom (interfejs je za sada engleski) i u aplikaciji su označeni kao nacrt („Draft under legal review“). Ovaj dokument kaže šta pravnik dobija, šta treba popuniti i koja pitanja su otvorena.
 
 ## Šta postoji
 
@@ -77,9 +77,16 @@ Zatvorene bete nema: svako može da napravi nalog i dobija trial od 14 dana bez 
 
 23. **Potrošač ili privrednik:** Terms kažu da astrolog koristi AstroLabe u svom poslu, ne kao potrošač. Sa otvorenom registracijom može se registrovati i potrošač (npr. astrolog-hobista). Da li je izjava dovoljna, treba li polje „koristim u poslovne svrhe“, i šta važi za pravo na odustanak od ugovora na daljinu (14 dana u EU) ako se registruje potrošač?
 24. **Trial bez kartice i prelazak na plaćanje:** trial se završava bez naplate i bez automatskog produženja; plaćeni paket bira astrolog sam kroz checkout prodavca. Šta Terms moraju da kažu o trialu, ceni, obnovi, otkazivanju i povraćaju, i kako to podeliti sa uslovima prodavca (Freemius kao merchant of record prema kupcu)?
-25. **Čuvanje prakse posle triala:** praksa bez paketa ostaje samo za čitanje. Koliko dugo smemo da je čuvamo pre brisanja (predlog za razgovor: 90 dana, uz mejl 30 i 7 dana ranije), i da li to treba da piše u Terms, DPA i Privacy Policy? U njoj su podaci klijenata astrologa.
+25. **Čuvanje prakse posle triala:** praksa bez paketa ostaje samo za čitanje. Koliko dugo smemo da je čuvamo pre brisanja? Odluka korisnika od 2. 12. 2026: 90 dana samo za čitanje, zatim 30 dana zatvorena pa trajno brisanje, isto i posle kraja plaćene pretplate; mejlovi idu na dan isteka i 14 i 3 dana pre zakazivanja brisanja. Da li je rok u redu i da li to treba da piše u Terms, DPA i Privacy Policy? U njoj su podaci klijenata astrologa.
 26. **Ograničenje registracija po IP adresi:** IP adresa se čuva sat vremena u kešu da bi jedna adresa napravila najviše 5 naloga na sat. Da li je postojeći red o bezbednosnim zapisima u Privacy Policy dovoljan?
 27. **Više naloga za duži trial:** Terms (tačka 6) zabranjuju otvaranje više naloga radi dužeg triala. Da li je to u redu formulisano i šta smemo da uradimo kada to primetimo (suspenzija, brisanje)?
+
+### Naplata (2. 12. 2026)
+
+Pravila naplate su dogovorena (dokument 07), ali nisu implementirana. Paketi se kupuju na sajtu astrolabe.online ili u aplikaciji (Settings → Billing), preko Freemius-a kao prodavca (merchant of record). Pretplata se obnavlja automatski, a otkazivanje važi od kraja plaćenog perioda. Posle 14 dana neuspele naplate, na kraju otkazane pretplate i posle punog refunda praksa je samo za čitanje, kao posle triala. Terms se dopunjuju kada naplata bude napravljena (nova verzija).
+
+28. **Povraćaj novca bez garancije:** ne obećavamo garanciju povraćaja, jer je proba trial bez kartice. Refund odobravamo ručno kroz Freemius, a pun refund odmah stavlja praksu u samo čitanje. Kako to napisati u Terms uz Freemius-ova pravila, i kako se slaže sa pravom potrošača na odustanak (pitanje 23)?
+29. **Kupovina na sajtu i veza po adresi:** Freemius nam šalje adresu kupca i podatke o kupovini. Praksu tražimo po potvrđenoj adresi vlasnika, a kada adresa nije ista, vlasnik preuzima kupovinu u aplikaciji; kupovina koju niko ne preuzme čeka. Šta Privacy Policy treba da kaže o Freemius-u kao izvoru i primaocu podataka (kupac, računi, PDV broj)? Koliko smemo da čuvamo kupovinu koju niko nije preuzeo? Da li kupovina pre registracije traži nešto posebno, s obzirom na to da se Terms prihvataju tek pri registraciji?
 
 ## Šta tekst ne sme da sadrži
 

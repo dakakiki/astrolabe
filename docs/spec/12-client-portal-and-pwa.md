@@ -4,6 +4,8 @@
 
 > **9a — urađeno 9. 10. 2026** (commit `c123349`), **9b — urađeno 15. 10. 2026** (commit `a61bcda`), **9c — urađeno 15. 10. 2026** (commit `7761c55`); vidi „Stanje posle 9a“, „Stanje posle 9b“ i „Stanje posle 9c“ na kraju. Plan iz ovog dokumenta je završen.
 
+> **Izmena 2. 12. 2026 (korisnik, dokument 07):** sa naplatom je portal deo paketa **Professional**. U praksi sa paketom Solo, u trialu (gde nema poziva) i u praksi samo za čitanje portal je zatvoren („Your portal is not open at the moment“), a pristup klijenata je pauziran, kao kod arhiviranog klijenta: nema prijave, rezervacija ni mejlova i push-a. Već zakazani termini ostaju u kalendaru astrologa. Paket Professional vraća pristup bez novih poziva. Nije implementirano.
+
 ## Odluke (korisnik, 9. 10. 2026 — sve preporuke)
 
 | Pitanje | Odluka |

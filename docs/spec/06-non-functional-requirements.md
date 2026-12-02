@@ -219,6 +219,8 @@ Pre rada sa stvarnim podacima (puštanje) pripremiti:
 > - **Pravo brisanje klijenta** (zahtev klijenta astrologu): samo vlasnik, uz upisano puno ime (veličina slova i razmaci nisu bitni); briše odmah sve o klijentu, fajlove i sa diska, povezane osobe koje postoje samo kroz njega i ranije izvoze prakse (sadrže ga). **Uplate ostaju anonimne** (iznos, valuta, dan, način — bez klijenta, svrhe, reference i napomene), da knjigovodstvo astrologa ostane tačno.
 > - **Brisanje prakse i naloga** (vlasnik, lozinka): praksa se odmah zatvara (API vraća 403 sa kodom `practice_pending_deletion`, osim prijave, izvoza i otkazivanja; podsetnici i jutarnji mejl se ne šalju), **30 dana** može da se otkaže, zatim `data:prune` briše sve, zajedno sa nalozima koji ne pripadaju nijednoj drugoj praksi; svi članovi dobijaju mejl pri zakazivanju, otkazivanju i posle brisanja.
 
+> Naplata (odlučeno 2. 12. 2026, dokument 07; nije implementirano): praksa bez paketa je samo za čitanje **90 dana**, zatim se brisanje zakazuje kao gore (30 dana zatvorena, pa trajno). To važi posle triala, posle 14 dana neuspele naplate i posle kraja otkazane pretplate. Za to vreme ne idu podsetnici ni mejlovi i push klijentima, a portal je zatvoren. Rok potvrđuje pravnik (pitanje 25 u `docs/legal-review.md`).
+
 > Faza 8c2 — pravni dokumenti (implementirano 9. 10. 2026; odluke korisnika istog dana: nacrte piše razvoj, pregleda ih pravnik; nova verzija uslova se ponovo prihvata):
 >
 > - **Privacy Policy, Terms of Service i Data Processing Agreement** kao nacrti na engleskom u repou (`resources/legal/<dokument>/<verzija>.md`, verzija = datum), javne strane `/legal/*` sa oznakom nacrta; mesta za podatke radnje i pitanja za pravnika su u `docs/legal-review.md`.

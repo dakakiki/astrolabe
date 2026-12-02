@@ -39,6 +39,16 @@ Settings → **Your data** (rokovi su odluka korisnika 8. 10. 2026, svi podesivi
 - **Koliko se čuva**: obrisano se može vratiti 30 dana, pa se briše trajno (i fajlovi sa diska); bezbednosni zapis 12 meseci; izvoz 7 dana; šifrovani backup-i 14 dana.
 - **Brisanje prakse i naloga** (vlasnik, uz lozinku): praksa se odmah zatvara i 30 dana se može otkazati, pa se briše sve, sa nalozima koji ne pripadaju drugoj praksi. Dok čeka, svaka strana vodi na ekran sa datumom brisanja, otkazivanjem i izvozom (članovi vide samo datum i odjavu); podsetnici i jutarnji mejl se ne šalju. Svi članovi dobijaju mejl kada je brisanje zakazano, otkazano i izvršeno.
 
+### Pretplata i trial (Faza 9 — odlučeno 2. 12. 2026, nije implementirano)
+
+Pravila su u dokumentu 07; ukratko:
+
+- **Trial:** 14 dana od registracije prakse, bez kartice. Najviše 5 klijenata, i arhivirani; 30 proračuna dnevno po kalendaru astrologa (kartica tranzita na dashboardu se ne broji); bez snimka karte na konsultaciji i bez poziva u portal. Baner pokazuje preostale dane.
+- **Paketi:** Solo ima svu astrologiju i celu praksu, bez ograničenja broja klijenata; Professional ima i klijentski portal sa brendiranjem. Studio dolazi kada se naprave timovi.
+- **Kupovina:** na sajtu astrolabe.online (praksa se nalazi po potvrđenoj adresi vlasnika, a kada adresa nije ista, vlasnik preuzima kupovinu) ili u **Settings → Billing** (paket i status, brojači triala, uplate sa računima, izbor paketa kroz Freemius checkout, Freemius Customer Portal). Plaća samo vlasnik.
+- **Samo za čitanje:** posle isteka triala, posle 14 dana neuspele naplate, na kraju otkazane pretplate i posle punog refunda. Ostaju pregled, izvoz, izbor paketa i brisanje; nema podsetnika ni mejlova klijentima, a portal je zatvoren. Posle 90 dana brisanje se zakazuje kao u 8b (30 dana), uz mejlove pre toga.
+- **Professional → Solo:** portal se pauzira, a zakazani termini ostaju; povratak na Professional vraća pristup.
+
 ### Admin (operater) — Faza 8c1, implementirano
 
 Poseban nalog operatera (pravi se samo komandom `admin:create`, nije član nijedne prakse i ne može postati, obavezan 2FA) u zasebnom delu aplikacije `/admin` — isti okvir kao aplikacija, svoj meni, oznaka „Operator“ i traka u boji upozorenja. Odluke korisnika 8. 10. 2026: nalog u `users` sa oznakom (ista prijava, 2FA i reset lozinke), sesija se gasi posle **30 minuta** bez admin zahteva, Feedback bez snimka ekrana.
@@ -53,7 +63,7 @@ Poseban nalog operatera (pravi se samo komandom `admin:create`, nije član nijed
 - Admin nikada ne vidi podatke rođenja, imena klijenata, beleške, fajlove ni iznose; sve što pogleda ili uradi beleži se u audit log. Prijava „kao astrolog“ se ne pravi. **Nedavna bezbednosna aktivnost** je skinuta iz Settings → Security astrologa.
 - **Notifications (od 19. 11. 2026, korisnik):** reči svakog obaveštenja koje AstroLabe šalje — tab *Emails* (astrolozima, klijentima, operateru), *Push messages* (klijentima) i *Layout* (zaglavlje kada nema logoa, pozdrav kada ga mejl nema, potpis, red ispod dugmeta, link ka podešavanjima obaveštenja, podnožje i podnožje mejla klijentu). Stranica poruke: svi njeni tekstovi redom, svaki sa ulogom (Subject, Text, Button, …), oznakama koje poruka ima (klik ubacuje na kursor), brojem drugih poruka koje dele isti tekst i dugmetom „Default“; desno pregled uživo sa probnim podacima (mejl, odnosno push na zaključanom ekranu sa brojem znakova), čuva se tek na Save. Prazan red se izostavlja iz mejla. Linkovi, kodovi i adrese dugmadi se ne menjaju; `:code` u mejlu za prijavu se ne može izbaciti, oznaka koju poruka nema se odbija; vreme („10:30“) nije oznaka. Svaka izmena je u audit log-u (`admin_notification_texts_changed`: poruka i ključevi, bez tekstova). Tekstovi se čuvaju po jeziku (sada engleski). Praksa nema pravo izmene (korisnik); tekstovi u zvoncetu aplikacije za sada nisu u adminu.
 - **Izgled mejlova (od 19. 11. 2026):** mejl klijentu nosi zaglavlje prakse (logo ako nije SVG, inače ime) i potpis prakse, a u podnožju red „… uses AstroLabe …“; bez prakse — AstroLabe. Mejlovi astrologu i mejlovi o terminima klijentu imaju u podnožju link „Choose which notifications you get“ (Settings → Notifications, odnosno portal → Profile); poziv u portal i kod za prijavu nemaju.
-- Kasnije (Faza 9): pretplate, obaveštenja korisnicima, funkcije po praksi, zbirna statistika, pregled zakazanih brisanja i izvoza.
+- Kasnije (Faza 9): pretplate i produženje triala (odlučeno 2. 12. 2026: „Extend trial“ za 7 ili 14 dana, uz razlog i ponovnu lozinku — dokument 07, „Trial“), obaveštenja korisnicima, funkcije po praksi, zbirna statistika, pregled zakazanih brisanja i izvoza.
 
 ### Pravni dokumenti i prihvatanje — Faza 8c2, implementirano
 
@@ -549,7 +559,7 @@ Plan i odluke: dokument 12. Portal je ista aplikacija na posebnoj adresi (`porta
 - **Profile:** ime za pozdrav, telefon (menja broj na zapisu klijenta u otvorenoj praksi), vremenska zona, jezik; e-mail samo za čitanje.
 - **Security:** gde je klijent prijavljen (pregledač i sistem, poslednja aktivnost, „This device“) i „Sign out everywhere“ (i ovaj uređaj).
 - Zaglavlje sa logom (ili inicijalima na boji prakse) i imenom prakse, pet sekcija u jednom redu i na telefonu, „Powered by AstroLabe“ u dnu; noćna i dnevna tema; 390 px bez bočnog pomeranja.
-- Opoziv, arhiviranje klijenta i zatvaranje prakse zatvaraju portal te prakse od sledećeg zahteva („Your portal is not open at the moment“).
+- Opoziv, arhiviranje klijenta i zatvaranje prakse zatvaraju portal te prakse od sledećeg zahteva („Your portal is not open at the moment“). Sa naplatom (odlučeno 2. 12. 2026, dokument 07) portal je deo paketa Professional: u praksi bez njega (Solo, trial, samo za čitanje) portal je zatvoren, a pristup klijenata pauziran. Pristup se vraća sa paketom, bez novih poziva.
 
 ## Klijentski portal — zakazivanje (Faza 9b), implementirano
 
