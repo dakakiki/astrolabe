@@ -7,7 +7,7 @@ import AdminActionDialog from '@/components/admin/AdminActionDialog.vue';
 import AppIcon from '@/components/AppIcon.vue';
 import AuditLogTable from '@/components/admin/AuditLogTable.vue';
 import PaginationBar from '@/components/PaginationBar.vue';
-import { astrologerState, stateTone } from '@/lib/admin';
+import { astrologerState, canExtendTrial, stateTone, subscriptionState, TRIAL_EXTENSION_DAYS } from '@/lib/admin';
 import { formatDateTime } from '@/lib/datetime';
 import { formatBytes } from '@/lib/files';
 import http from '@/lib/http';
@@ -33,6 +33,18 @@ const dialog = ref(null);
 const zone = computed(() => auth.user?.timezone || 'UTC');
 const when = (iso) => (iso ? formatDateTime(iso, locale.value, zone.value) : t('admin.common.never'));
 const state = computed(() => (astrologer.value ? astrologerState(astrologer.value) : null));
+// The trial or plan (B1): "Trial until …", read-only, Solo or Professional.
+const plan = computed(() => subscriptionState(astrologer.value?.subscription));
+const planLabel = computed(() =>
+    plan.value
+        ? t(`admin.astrologer.subscription.${plan.value.key}`, {
+              plan: plan.value.plan ? t(`subscription.plans.names.${plan.value.plan}`) : '',
+              date: plan.value.date
+                  ? formatDateTime(plan.value.date, locale.value, zone.value, { dateStyle: 'medium' })
+                  : '',
+          })
+        : null,
+);
 
 async function load() {
     try {
@@ -67,6 +79,16 @@ const actions = computed(() => {
         });
     if (!a.email_verified)
         list.push({ key: 'verification', icon: 'mail', path: 'verification', method: 'post', required: false });
+    // B1: 7 or 14 more days for a trial, or a trial that ended without a plan.
+    if (canExtendTrial(a))
+        list.push({
+            key: 'extendTrial',
+            icon: 'extendTrial',
+            path: 'trial-extension',
+            method: 'post',
+            required: true,
+            days: TRIAL_EXTENSION_DAYS,
+        });
     list.push(
         a.suspended_at
             ? { key: 'restore', icon: 'reset', path: 'suspension', method: 'delete', required: false }
@@ -87,12 +109,22 @@ function start(action) {
         icon: action.icon,
         reasonRequired: action.required,
         danger: action.danger,
-        run: async (reason) => {
+        choice: action.days
+            ? {
+                  name: 'days',
+                  label: t(`admin.astrologer.actions.${action.key}.days`),
+                  options: action.days.map((days) => ({
+                      value: days,
+                      label: t(`admin.astrologer.actions.${action.key}.daysOption`, { count: days }, days),
+                  })),
+                  value: action.days[0],
+              }
+            : null,
+        run: async (reason, chosen) => {
             const url = `/admin/astrologers/${astrologer.value.id}/${action.path}`;
+            const body = action.days ? { days: chosen, reason } : { reason };
             const { data } =
-                action.method === 'delete'
-                    ? await http.delete(url, { data: { reason } })
-                    : await http.post(url, { reason });
+                action.method === 'delete' ? await http.delete(url, { data: body }) : await http.post(url, body);
 
             return { key: action.key, astrologer: data.data };
         },
@@ -180,6 +212,10 @@ onMounted(async () => {
                     <span v-if="astrologer.practice" class="right">{{ astrologer.practice.name }}</span>
                 </div>
                 <div class="card-body space-y-3 text-sm">
+                    <div v-if="plan" class="flex flex-wrap items-center gap-2">
+                        <span class="text-xs text-ink-3">{{ t('admin.astrologer.plan') }}</span>
+                        <span class="badge" :class="plan.tone">{{ planLabel }}</span>
+                    </div>
                     <div v-if="astrologer.practice?.deletes_at" class="notice n-warn">
                         {{ t('admin.astrologer.deletesOn', { date: when(astrologer.practice.deletes_at) }) }}
                     </div>

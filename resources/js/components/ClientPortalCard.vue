@@ -5,15 +5,18 @@ import { useI18n } from 'vue-i18n';
 import { formatDateTime } from '@/lib/datetime';
 import { formatRelative } from '@/lib/format';
 import http from '@/lib/http';
+import { featureLock } from '@/lib/subscription';
 import { useAuthStore } from '@/stores/auth';
 import { useToastStore } from '@/stores/toast';
 
 import AppIcon from '@/components/AppIcon.vue';
+import PlanLockNote from '@/components/PlanLockNote.vue';
 
 /**
  * The client's access to the practice's portal (docs/spec/12, "Pozivnica"):
  * not invited, invited (until when), active (last visit), paused while
- * archived, or revoked — with invite, resend and revoke.
+ * archived, or revoked — with invite, resend and revoke. Inviting comes with the
+ * Professional plan (B1): without it the card says so and leads to Plan & billing.
  */
 const props = defineProps({
     clientId: { type: Number, required: true },
@@ -27,6 +30,7 @@ const toast = useToastStore();
 
 const portal = ref(null);
 const busy = ref(false);
+const lock = computed(() => featureLock(auth.workspace?.subscription, 'portal'));
 
 const zone = computed(() => auth.user?.timezone || 'UTC');
 const when = (iso) => formatDateTime(iso, locale.value, zone.value, { dateStyle: 'medium', timeStyle: 'short' });
@@ -54,6 +58,7 @@ async function invite() {
         portal.value = data.data;
         toast.success(t(resend ? 'clientPortal.resent' : 'clientPortal.sent', { email: portal.value.email }));
     } catch (error) {
+        if (error.subscriptionRefusal) return;
         const errors = error.response?.data?.errors;
         toast.error(errors ? Object.values(errors)[0][0] : (error.response?.data?.message ?? t('errors.generic')));
     } finally {
@@ -142,9 +147,11 @@ defineExpose({ reload: load });
                     {{ t('clientPortal.archived') }}
                 </p>
 
+                <PlanLockNote v-if="lock" class="mt-3" :reason="lock" :message="t('subscription.locks.portal')" />
+
                 <div class="mt-3 flex flex-wrap gap-2">
                     <button
-                        v-if="portal.can_invite"
+                        v-if="portal.can_invite && !lock"
                         type="button"
                         class="btn btn-sm"
                         :class="{ 'btn-primary': portal.status !== 'invited' }"

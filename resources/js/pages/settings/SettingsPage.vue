@@ -1,15 +1,20 @@
 <script setup>
+import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { RouterLink, RouterView } from 'vue-router';
 
 import AppIcon from '@/components/AppIcon.vue';
+import { useAuthStore } from '@/stores/auth';
 
 const { t } = useI18n();
+const auth = useAuthStore();
 
 // Availability and Booking (Phase 9b) sit with the other things that shape the working day.
-const sections = [
+// Plan & billing (B1) is the owner's alone: members never see it.
+const ALL_SECTIONS = [
     'profile',
     'practice',
+    'subscription',
     'branding',
     'chart',
     'regional',
@@ -19,9 +24,12 @@ const sections = [
     'security',
     'data',
 ];
+const OWNER_ONLY = ['subscription'];
+const sections = computed(() => ALL_SECTIONS.filter((section) => auth.isOwner || !OWNER_ONLY.includes(section)));
 const sectionIcons = {
     profile: 'profile',
     practice: 'practice',
+    subscription: 'plan',
     branding: 'branding',
     chart: 'chart',
     regional: 'timezone',

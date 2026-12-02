@@ -42,6 +42,7 @@ use App\Http\Controllers\Api\V1\RelatedPersonTransitController;
 use App\Http\Controllers\Api\V1\ServiceController;
 use App\Http\Controllers\Api\V1\SkyController;
 use App\Http\Controllers\Api\V1\StatusController;
+use App\Http\Controllers\Api\V1\SubscriptionController;
 use App\Http\Controllers\Api\V1\TagController;
 use App\Http\Controllers\Api\V1\TaskController;
 use App\Http\Controllers\Api\V1\WorkspaceAstrologyMethodController;
@@ -88,6 +89,9 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
                 ->name('astrologers.suspend');
             Route::delete('/astrologers/{user}/suspension', [AdminAccountHelpController::class, 'restore'])
                 ->name('astrologers.restore');
+            // 7 or 14 more days of a trial (docs/spec/07, "Trial").
+            Route::post('/astrologers/{user}/trial-extension', [AdminAccountHelpController::class, 'extendTrial'])
+                ->name('astrologers.trial-extension');
         });
 
         Route::get('/audit-logs', AdminAuditLogController::class)->name('audit-logs.index');
@@ -144,12 +148,21 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
                 ->middleware('throttle:20,1')
                 ->name('legal.acceptances.store');
 
-            Route::middleware(['practice.active', 'legal.accepted'])->group(function () {
+            // practice.writable: read-only after the trial or plan (docs/spec/07); reads pass.
+            // The person's own things below opt out with withoutMiddleware('practice.writable'):
+            // they change the person, not the practice (RouteProtectionTest::WRITABLE_WHEN_READ_ONLY).
+            Route::middleware(['practice.active', 'legal.accepted', 'practice.writable'])->group(function () {
                 // "throttle:engine" marks every endpoint that may start the ephemeris engine.
                 Route::get('/dashboard', DashboardController::class)->middleware('throttle:engine')->name('dashboard');
 
+                // Settings → Plan & billing (docs/spec/07, B1): the trial or plan, the trial's usage, the prices.
+                Route::get('/subscription', SubscriptionController::class)->name('subscription.show');
+
                 // The "Feedback" button: to the operator's admin (Phase 8c).
-                Route::post('/feedback', FeedbackController::class)->middleware('throttle:10,60')->name('feedback.store');
+                Route::post('/feedback', FeedbackController::class)
+                    ->middleware('throttle:10,60')
+                    ->withoutMiddleware('practice.writable')
+                    ->name('feedback.store');
 
                 Route::patch('/workspace', [WorkspaceController::class, 'update'])->name('workspace.update');
                 Route::put('/workspace/astrology-methods', [WorkspaceAstrologyMethodController::class, 'update'])
@@ -157,20 +170,30 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
 
                 // The person's own email notifications (Settings → Notifications).
                 Route::put('/notification-preferences', [NotificationPreferencesController::class, 'update'])
+                    ->withoutMiddleware('practice.writable')
                     ->name('notification-preferences.update');
                 Route::post('/notification-preferences/test', [NotificationPreferencesController::class, 'test'])
                     ->middleware('throttle:3,10')
+                    ->withoutMiddleware('practice.writable')
                     ->name('notification-preferences.test');
                 // The bell in the header: notifications in the app (docs/spec/09, "Obaveštenja").
                 Route::get('/notifications', [AppNotificationController::class, 'index'])->name('notifications.index');
-                Route::post('/notifications/read-all', [AppNotificationController::class, 'readAll'])->name('notifications.read-all');
+                Route::post('/notifications/read-all', [AppNotificationController::class, 'readAll'])
+                    ->withoutMiddleware('practice.writable')
+                    ->name('notifications.read-all');
                 Route::post('/notifications/{notification}/read', [AppNotificationController::class, 'read'])
                     ->whereNumber('notification')
+                    ->withoutMiddleware('practice.writable')
                     ->name('notifications.read');
 
                 Route::apiResource('astrology-methods', AstrologyMethodController::class)->except('show');
 
-                Route::apiResource('clients', ClientController::class);
+                Route::apiResource('clients', ClientController::class)->except('destroy');
+                // Erasing a client on their request (GDPR) works even in a read-only practice:
+                // the astrologer is the controller and must be able to honour it without a plan.
+                Route::delete('/clients/{client}', [ClientController::class, 'destroy'])
+                    ->withoutMiddleware('practice.writable')
+                    ->name('clients.destroy');
                 Route::put('/clients/{client}/birth-details', [ClientBirthDetailsController::class, 'update'])
                     ->name('clients.birth-details.update');
                 Route::middleware('throttle:engine')->group(function () {

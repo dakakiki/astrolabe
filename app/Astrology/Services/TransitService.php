@@ -16,6 +16,7 @@ use App\Models\ChartCalculation;
 use App\Models\Client;
 use App\Models\RelatedPerson;
 use App\Models\Workspace;
+use App\Support\Subscription\CalculationMeter;
 use Carbon\CarbonImmutable;
 use LogicException;
 
@@ -110,7 +111,14 @@ class TransitService
 
         $key = json_encode($request->normalized());
 
-        return $this->series[$key] ??= $this->engine->series($request, 2 * self::SEARCH_DAYS + 1);
+        if (! isset($this->series[$key])) {
+            // Transits are never cached, so each run counts against the trial's daily limit
+            // (docs/spec/07) — once per request, however many clients share the series.
+            app(CalculationMeter::class)->charge();
+            $this->series[$key] = $this->engine->series($request, 2 * self::SEARCH_DAYS + 1);
+        }
+
+        return $this->series[$key];
     }
 
     /**

@@ -42,7 +42,8 @@ class SendTaskDigests extends Command
                         continue;
                     }
 
-                    $open = $user->activeWorkspaces()->whereNull('workspaces.deletes_at')->orderBy('workspaces.id')->get();
+                    // Neither a closing nor a read-only practice sends the morning email (docs/spec/07).
+                    $open = $user->activeWorkspaces()->whereNull('workspaces.deletes_at')->notReadOnly()->orderBy('workspaces.id')->get();
 
                     foreach ($open as $workspace) {
                         $counts = $current->run($workspace, fn () => TaskDigest::counts($user, $now));

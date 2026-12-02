@@ -272,3 +272,70 @@ Podešeno 2. 12. 2026 sa korisnikom, u njegovom Freemius nalogu (korisnik je pot
 - **Isplate** su podešene na nivou naloga, pa važe i za ovu prodavnicu: **PayPal, mesečno** — isplata 10. u mesecu, prag 100 USD, kupovina se potvrđuje dva meseca posle kupovine. Korisnik je 2. 12. 2026 odlučio da isplate ostaju na PayPal-u (sekcije „Potvrđena poslovna postavka“ i „Payout i knjigovodstveni tok“ su usklađene).
 - **Provizija (provereno 2. 12. 2026):** posle dodavanja SaaS proizvoda strana Earnings naloga prikazuje „4.7% for SaaS and Apps, 7.0% for all others“. Za AstroLabe važi **4,7%**, kao u sekciji „Troškovi“; 7% je stopa za WordPress proizvod CatalogOps. Javni cenovnik Freemius-a (izmenjen 4. 10. 2026) navodi nov model: 3,8% + 0,50 USD po transakciji za sve vrste softvera, opada iznad 50.000 USD mesečno, a WordPress i šabloni plaćaju 2,3% više. Postojeći nalozi zadržavaju stari model („Keep your current plan“). Pri ovim cenama stari model je povoljniji za mesečne uplate (19 EUR: oko 0,89 naspram 1,17 EUR), a novi za godišnje (190 EUR: oko 8,93 naspram 7,67 EUR; 0,50 USD računato kao oko 0,45 EUR). Prelazak se za sada ne traži.
 - **Ostaje za implementaciju:** probni checkout (sandbox), webhook (traži adresu aplikacije), Customer Portal prodavnice, pravni tekstovi i ikonica proizvoda. API ključevi (Settings → API & Keys) idu samo u `.env` na serveru, nikad u repo.
+
+## Stanje posle B1 (2. 12. 2026)
+
+Korisnik je 2. 12. 2026 izabrao podelu na tri dela: **B1** (trial i paketi u aplikaciji), **B2** (Freemius) i **B3** (sajt). Freemius integracija se piše nova, po Freemius SaaS dokumentaciji, jer je drugi proizvod (CatalogOps) WordPress dodatak sa WordPress SDK-om koji se ne prenosi. B1 je urađen bez plaćanja; korisnik je pre commita video ekrane i odobrio ih.
+
+**Šta radi:**
+
+- **Pretplata prakse** su kolone na `workspaces` (dokument 05): `plan`, `subscription_status`, `trial_ends_at`, `current_period_ends_at`, `grace_ends_at`, `expired_at`, `subscription_notices`. Registracija pravi praksu u trialu od 14 dana. Status se čita kroz datume (`App\Support\Subscription\Subscription`), pa je trial koji je istekao pre minut odmah samo za čitanje, i pre nego što ga zabeleži komanda `subscriptions:sweep`.
+- **Ograničenja triala:**
+  - najviše 5 klijenata, uključujući arhivirane; isto važi za pretvaranje povezane osobe u klijenta;
+  - najviše 30 proračuna dnevno po kalendaru astrologa. Zahtev se broji jednom, koliko god procesa engine-a pokrene. Ne broje se karta koja je već izračunata ni kartica tranzita na dashboardu;
+  - bez snimka karte na konsultaciji i bez poziva u portal.
+
+  Odbijanje je odgovor 403 sa kodom (`trial_client_limit`, `trial_calculation_limit`, `plan_feature_unavailable`). U aplikaciji se prikazuje kao poruka sa dugmetom „Plan & billing“.
+- **Paketi:** Solo nema portal ni brendiranje; Professional ima sve. Brendiranje se odbija samo kada se menjaju ime za klijente, boja ili logo, pa ostala podešavanja prakse rade i na Solo paketu. U praksi bez paketa Professional (Solo, trial, samo za čitanje) portal je zatvoren: nema prijave, rezervacija, mejlova, push-a ni podsetnika klijentima. Pristup klijenata je pauziran, a ne opozvan, i vraća se sa paketom Professional.
+- **Samo za čitanje** (`practice_read_only`): svaka izmena prakse se odbija, a čitanje, izvoz, brisanje prakse i prihvatanje uslova rade. I dalje rade i:
+  - trajno brisanje klijenta na njegov zahtev (GDPR);
+  - lična podešavanja obaveštenja i probni mejl;
+  - Feedback;
+  - zvonce (označavanje pročitanog).
+
+  Podsetnici za termine, jutarnji mejl i mejl „New portal booking“ ne idu iz prakse koja je samo za čitanje.
+- **`subscriptions:sweep`** (svakog sata, `hourlyAt(7)`): beleži istek, šalje mejlove, a posle 90 dana samo za čitanje zakazuje brisanje kao u 8b.
+  - Mejlovi idu vlasniku čija je adresa potvrđena, samo mejlom, i svaki jednom (oznake u `subscription_notices`): 3 dana pre kraja triala; na dan isteka (posebno za trial, a posebno za paket); 14 i 3 dana pre zakazivanja brisanja.
+  - Brisanje koje zakaže sistem ima svoj mejl, bez „možete otkazati“. Ne može se otkazati dugmetom „Cancel deletion“, već samo izborom paketa (B2).
+  - Ako sweep kasni, šalje samo najbliže upozorenje.
+  - Tekstove menja operater u Admin → Notifications.
+- **Gornja traka:** dugme „Upgrade“ sa preostalim danima u trialu („Upgrade · 9 days left“; na užem ekranu samo „Upgrade“). Vlasnik ga vidi u trialu, u praksi samo za čitanje, posle neuspele naplate i na Solo paketu.
+- **Baneri:** poslednja 3 dana triala, neuspela naplata, otkazana pretplata, praksa samo za čitanje (sa datumom zakazivanja brisanja).
+- **Settings → Plan & billing** (`/settings/plan`, samo vlasnik):
+  - status paketa;
+  - u trialu brojači „Clients x / 5“ i „Calculations today x / 30“;
+  - Solo i Professional, mesečno ili godišnje, sa „+ VAT where applicable“;
+  - lista uplata, za sada prazna.
+
+  Dugmad „Choose …“ su isključena („Payment opens soon“) dok ih B2 ne poveže sa Freemius-om. Podaci dolaze iz `GET /api/v1/subscription`.
+- **Zaključane funkcije u interfejsu:**
+  - kartica „Client portal“ na profilu klijenta prikazuje napomenu i dugme „Plan & billing“ umesto poziva;
+  - snimak karte na konsultaciji je isključen, uz tooltip;
+  - Branding na Solo paketu je zaključan, uz napomenu.
+- **Admin:** na detalju astrologa se vidi paket i status, uz akciju „Extend trial“ za 7 ili 14 dana (razlog, ponovna lozinka, audit `trial_extended`, mejl astrologu bez razloga).
+  - Trial koji traje produžava se od svog kraja.
+  - Istekao trial (bez paketa) počinje ponovo od danas.
+  - Praksa sa paketom ili praksa koja se zatvara dobija 409.
+- **Audit:** `subscription_expired` (sistem) i `trial_extended`. Brojač proračuna (`workspace_calculation_days`) briše se posle 7 dana.
+
+**Odluke razvoja (prijavljene korisniku 2. 12. 2026):**
+
+1. Postojeće lokalne prakse dobile su trial od dana migracije. Na produkciji praksi još nema.
+2. Trajno brisanje klijenta radi i u praksi samo za čitanje, jer zahtev klijenta za brisanje ne čeka paket.
+3. Brisanje koje je zakazao sistem vraća samo izbor paketa.
+4. Na Solo paketu i uklanjanje loga traži Professional; sačuvani logo ostaje i vraća se sa paketom Professional.
+5. Mejl o produženju triala ne prenosi razlog operatera; razlog ostaje u audit log-u.
+6. Baner o kraju triala pojavljuje se tek poslednja 3 dana; dugme „Upgrade“ dane pokazuje stalno.
+7. Settings → Availability i Booking ostaju dostupni u trialu i na Solo paketu, a zaključani su samo pozivi i portal.
+
+**Ostaje za B2:**
+
+- Freemius checkout u Settings → Billing i na sajtu;
+- provereni webhook-ovi koji pune pretplatu (`plan`, `current_period_ends_at`, `past_due` sa `grace_ends_at`, `cancelled`, refund);
+- preuzimanje kupovine sa sajta;
+- lista uplata;
+- Customer Portal;
+- izbor paketa otkazuje brisanje koje je zakazao sistem;
+- kupovina pre registracije preskače trial.
+
+Pre B2 korisnik upisuje sandbox ključeve u `.env` (nikad u chat).

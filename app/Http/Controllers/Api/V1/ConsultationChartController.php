@@ -6,9 +6,12 @@ use App\Astrology\Exceptions\EphemerisException;
 use App\Astrology\Exceptions\IncompleteBirthData;
 use App\Astrology\Services\ChartService;
 use App\Enums\HouseSystem;
+use App\Enums\PlanFeature;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\ConsultationResource;
 use App\Models\Consultation;
+use App\Support\Subscription\SubscriptionRefusal;
+use App\Support\Tenancy\CurrentWorkspace;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -23,9 +26,15 @@ use Illuminate\Validation\Rule;
  */
 class ConsultationChartController extends Controller
 {
-    public function store(Request $request, Consultation $consultation, ChartService $charts): ConsultationResource|JsonResponse
+    public function store(Request $request, Consultation $consultation, ChartService $charts, CurrentWorkspace $current): ConsultationResource|JsonResponse
     {
         Gate::authorize('update', $consultation);
+
+        // A snapshot comes with a paid plan (docs/spec/07); refused before the engine runs,
+        // so the trial's daily calculations are not spent on it.
+        if (! $current->get()->subscription()->allows(PlanFeature::ChartSnapshot)) {
+            throw SubscriptionRefusal::feature(PlanFeature::ChartSnapshot);
+        }
 
         $houseSystem = $request->validate([
             'house_system' => ['nullable', Rule::enum(HouseSystem::class)],

@@ -10,6 +10,7 @@ use App\Astrology\ValueObjects\PlanetPosition;
 use App\Enums\AspectType;
 use App\Enums\CelestialBody;
 use App\Models\Workspace;
+use App\Support\Subscription\CalculationMeter;
 use Carbon\CarbonImmutable;
 
 /**
@@ -103,6 +104,9 @@ class SkyCalendar
         $last = JulianDay::fromMoment($end);
         $hours = (int) ceil(($last - $first) * 24);
         $days = (int) ceil($last - $first);
+
+        // Both runs are one calculation against the trial's daily limit (docs/spec/07).
+        app(CalculationMeter::class)->charge();
 
         $bodies = [CelestialBody::Moon, ...self::movers()];
         $hourly = self::compact($this->engine->series($this->request($workspace, $first, $bodies), $hours + 1, self::HOUR));

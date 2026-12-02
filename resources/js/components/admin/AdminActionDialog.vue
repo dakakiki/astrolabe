@@ -11,8 +11,10 @@ import { useToastStore } from '@/stores/toast';
  * An account-help action in the admin (Phase 8c): says what will happen, asks
  * for a reason, and — when the server answers 423 — for the operator's password
  * again, then repeats the action. `open({ title, body, submit, icon, reasonRequired,
- * danger, run })`, where `run(reason)` makes the request and `icon` names the submit
- * button's icon (lib/icons.js).
+ * danger, choice, run })`, where `run(reason, chosen)` makes the request and `icon` names the
+ * submit button's icon (lib/icons.js). `choice` — `{ name, label, options: [{ value, label }], value }`
+ * — adds one pick-one question before the reason (the days of a trial extension, B1); a
+ * validation error for `name` shows under it.
  */
 const emit = defineEmits(['done']);
 
@@ -25,6 +27,7 @@ const passwordInput = ref(null);
 
 const action = ref(null);
 const reason = ref('');
+const chosen = ref(null);
 const password = ref('');
 const needsPassword = ref(false);
 const busy = ref(false);
@@ -33,6 +36,7 @@ const errors = ref({});
 async function open(options) {
     action.value = options;
     reason.value = '';
+    chosen.value = options.choice?.value ?? options.choice?.options?.[0]?.value ?? null;
     password.value = '';
     needsPassword.value = false;
     errors.value = {};
@@ -54,7 +58,7 @@ async function submit() {
             await http.post('/auth/user/confirm-password', { password: password.value });
         }
 
-        const result = await action.value.run(reason.value.trim() || null);
+        const result = await action.value.run(reason.value.trim() || null, chosen.value);
         close();
         emit('done', result);
     } catch (error) {
@@ -85,6 +89,20 @@ defineExpose({ open });
             </div>
             <div class="card-body space-y-3">
                 <p>{{ action.body }}</p>
+                <fieldset v-if="action.choice" class="field">
+                    <legend class="label">{{ action.choice.label }}</legend>
+                    <div class="flex flex-wrap gap-x-4 gap-y-2">
+                        <label
+                            v-for="option in action.choice.options"
+                            :key="option.value"
+                            class="flex items-center gap-1.5 text-sm"
+                        >
+                            <input v-model="chosen" type="radio" name="admin-action-choice" :value="option.value" />
+                            {{ option.label }}
+                        </label>
+                    </div>
+                    <div v-if="errors[action.choice.name]" class="error">{{ errors[action.choice.name] }}</div>
+                </fieldset>
                 <FormField
                     v-slot="{ id, aria }"
                     :label="t('admin.common.reason')"

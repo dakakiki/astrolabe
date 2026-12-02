@@ -9,6 +9,7 @@ use App\Models\PortalUser;
 use App\Models\User;
 use App\Notifications\ClientBookingConfirmed;
 use App\Notifications\PortalSignInLink;
+use App\Notifications\TrialEndingSoon;
 use App\Support\Copy\MessageTexts;
 use App\Support\Notifications\ClientAppointmentFacts;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -67,6 +68,33 @@ class AdminNotificationTextsTest extends TestCase
         $this->assertSame('Booking confirmed', $confirmed['label']);
         $this->assertStringStartsWith('Confirmed: your appointment on', $confirmed['subject']);
         $this->actingAs($this->admin)->getJson('/api/v1/admin/notifications/nothing.here')->assertNotFound();
+    }
+
+    public function test_every_message_has_a_name_and_the_trial_and_plan_emails_are_worded_here(): void
+    {
+        $list = collect($this->actingAs($this->admin)->getJson('/api/v1/admin/notifications')->assertOk()->json('data'));
+
+        foreach ($list as $message) {
+            $this->assertNotSame($message['id'], $message['label'], "admin.notification_texts.messages.{$message['id']} is missing");
+        }
+
+        foreach (['trial_ending', 'read_only_trial', 'read_only_plan', 'deletion_warning', 'deletion_scheduled_unpaid', 'trial_extended'] as $id) {
+            $this->assertContains("astrologer.{$id}", $list->pluck('id'));
+        }
+
+        $texts = collect($this->actingAs($this->admin)->getJson('/api/v1/admin/notifications/astrologer.deletion_warning')->assertOk()->json('data.texts'))->keyBy('key');
+        $this->assertSame('subject', $texts['notifications.subscription.deletion_warning.subject']['role']);
+        $this->assertEqualsCanonicalizing(['practice', 'date', 'days'], $texts['notifications.subscription.deletion_warning.line']['placeholders']);
+        $this->assertSame('action', $texts['notifications.subscription.action']['role']);
+
+        $this->actingAs($this->admin)->putJson('/api/v1/admin/notifications/astrologer.trial_ending', ['texts' => [
+            'notifications.subscription.trial_ending.subject' => 'Three more days with AstroLabe (until :date)',
+        ]])->assertOk();
+        $astrologer = User::factory()->withWorkspace()->create(['timezone' => 'UTC']);
+        $this->assertSame(
+            'Three more days with AstroLabe (until December 16, 2026)',
+            (new TrialEndingSoon('Vega Astrology', '2026-12-16T10:00:00Z'))->toMail($astrologer)->subject,
+        );
     }
 
     public function test_a_worded_text_reaches_the_email_and_goes_back_to_the_codes_on_reset(): void

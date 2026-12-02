@@ -172,6 +172,21 @@ class RetentionTest extends TestCase
         $this->assertSame(['b'], DB::table('failed_jobs')->pluck('uuid')->all());
     }
 
+    public function test_the_trials_daily_calculation_counts_go_after_a_week(): void
+    {
+        $this->travelTo('2026-12-20 12:00:00');
+        $workspace = $this->owner->current_workspace_id;
+        DB::table('workspace_calculation_days')->insert([
+            ['workspace_id' => $workspace, 'day' => '2026-12-12', 'calculations' => 30],
+            ['workspace_id' => $workspace, 'day' => '2026-12-13', 'calculations' => 4],
+            ['workspace_id' => $workspace, 'day' => '2026-12-20', 'calculations' => 2],
+        ]);
+
+        $this->prune();
+
+        $this->assertSame(['2026-12-13', '2026-12-20'], DB::table('workspace_calculation_days')->orderBy('day')->pluck('day')->all());
+    }
+
     public function test_a_dry_run_only_counts(): void
     {
         $note = Note::factory()->forClient($this->client, $this->owner)->create();

@@ -4,6 +4,7 @@ namespace App\Actions\Workspaces;
 
 use App\Enums\HouseSystem;
 use App\Enums\MembershipStatus;
+use App\Enums\SubscriptionStatus;
 use App\Enums\WorkspaceRole;
 use App\Enums\ZodiacMode;
 use App\Models\User;
@@ -20,7 +21,8 @@ class CreateWorkspace
     public function handle(User $owner, array $attributes = []): Workspace
     {
         return DB::transaction(function () use ($owner, $attributes) {
-            $workspace = Workspace::create([
+            // forceCreate: the trial columns are not fillable (docs/spec/07, Trial).
+            $workspace = Workspace::forceCreate([
                 'name' => filled($attributes['name'] ?? null)
                     ? $attributes['name']
                     : __('workspaces.default_name', ['name' => $owner->name], $owner->locale),
@@ -31,6 +33,8 @@ class CreateWorkspace
                 'default_house_system' => HouseSystem::Placidus,
                 'default_zodiac_mode' => ZodiacMode::Tropical,
                 'default_ayanamsa' => null,
+                'subscription_status' => SubscriptionStatus::Trialing,
+                'trial_ends_at' => now()->addDays((int) config('astrolabe.subscription.trial_days')),
             ]);
 
             $workspace->users()->attach($owner, [

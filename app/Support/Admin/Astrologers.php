@@ -17,6 +17,9 @@ use Illuminate\Support\Facades\DB;
  */
 final class Astrologers
 {
+    /** The practice's columns its subscription status is read from, selected as `practice_<column>`. */
+    public const SUBSCRIPTION_COLUMNS = ['plan', 'subscription_status', 'trial_ends_at', 'grace_ends_at', 'current_period_ends_at', 'expired_at'];
+
     /**
      * Every account but the admins', each with the practice it owns (one per
      * astrologer until teams) and the figures, in one query.
@@ -37,6 +40,9 @@ final class Astrologers
                 ->where('owner.role', WorkspaceRole::Owner->value))
             ->leftJoin('workspaces as practice', 'practice.id', '=', 'owner.workspace_id')
             ->select('users.*', 'practice.id as practice_id', 'practice.name as practice_name', 'practice.deletes_at as practice_deletes_at', 'practice.created_at as practice_created_at')
+            // The trial or plan (docs/spec/07): the columns its status is read from, so the
+            // list needs no query per row (AstrologerResource builds the practice from them).
+            ->addSelect(collect(self::SUBSCRIPTION_COLUMNS)->map(fn (string $column) => "practice.{$column} as practice_{$column}")->all())
             ->selectSub($count('clients'), 'clients_count')
             ->selectSub($count('consultations'), 'consultations_count')
             ->selectSub($count('appointments'), 'appointments_count')

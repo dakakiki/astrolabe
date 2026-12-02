@@ -3,6 +3,8 @@
 namespace App\Http\Resources\Admin;
 
 use App\Models\User;
+use App\Models\Workspace;
+use App\Support\Admin\Astrologers;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -43,6 +45,26 @@ class AstrologerResource extends JsonResource
                 'appointments' => (int) $this->getAttribute('appointments_count'),
             ],
             'storage_bytes' => (int) $this->getAttribute('storage_bytes'),
+            'subscription' => $this->getAttribute('practice_id') === null ? null : $this->subscription(),
+        ];
+    }
+
+    /**
+     * The trial or plan, with the status read through the dates as everywhere else: a
+     * trial that ended an hour ago is `expired` before the sweep stores it.
+     *
+     * @return array{status: string, plan: string|null, trial_ends_at: string|null}
+     */
+    private function subscription(): array
+    {
+        $practice = (new Workspace)->setRawAttributes(collect(Astrologers::SUBSCRIPTION_COLUMNS)
+            ->mapWithKeys(fn (string $column) => [$column => $this->getAttribute("practice_{$column}")])
+            ->all());
+
+        return [
+            'status' => $practice->subscription()->status()->value,
+            'plan' => $practice->plan?->value,
+            'trial_ends_at' => $practice->trial_ends_at?->toIso8601ZuluString(),
         ];
     }
 }

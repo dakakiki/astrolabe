@@ -4,6 +4,7 @@ namespace App\Actions\Portal;
 
 use App\Enums\AuditEvent;
 use App\Enums\ClientStatus;
+use App\Enums\PlanFeature;
 use App\Enums\PortalAccessStatus;
 use App\Models\Client;
 use App\Models\PortalAccess;
@@ -12,6 +13,7 @@ use App\Models\PortalUser;
 use App\Models\User;
 use App\Notifications\PortalInvite;
 use App\Support\Audit\Audit;
+use App\Support\Subscription\SubscriptionRefusal;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Validation\ValidationException;
@@ -27,6 +29,12 @@ final class InviteToPortal
 {
     public function handle(Client $client, User $by): PortalAccess
     {
+        // The portal is the Professional plan's (docs/spec/07): no invitation, first or
+        // again, from a trial, a Solo or a read-only practice — mail to clients waits for it.
+        if (! $client->loadMissing('workspace')->workspace->subscription()->allows(PlanFeature::Portal)) {
+            throw SubscriptionRefusal::feature(PlanFeature::Portal);
+        }
+
         if (blank($client->email)) {
             throw ValidationException::withMessages(['email' => __('portal.invite.no_email')]);
         }

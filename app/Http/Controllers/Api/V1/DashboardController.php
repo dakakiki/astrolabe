@@ -23,6 +23,7 @@ use App\Models\Consultation;
 use App\Models\Task;
 use App\Models\User;
 use App\Support\Billing\Ledger;
+use App\Support\Subscription\CalculationMeter;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
@@ -60,9 +61,13 @@ class DashboardController extends Controller
     /** "Waiting on payment": how many consultations, the longest waiting first. */
     private const WAITING = 6;
 
-    public function __invoke(Request $request, TransitService $transits, Ledger $ledger): JsonResponse
+    public function __invoke(Request $request, TransitService $transits, Ledger $ledger, CalculationMeter $meter): JsonResponse
     {
         Gate::authorize('viewAny', Client::class);
+
+        // The transit card (and a natal chart it calculates) does not use up the trial's
+        // daily runs (docs/spec/07): the start screen must never be refused or cost one.
+        $meter->exempt();
 
         $user = $request->user();
         $zone = $user->timezone ?: 'UTC';

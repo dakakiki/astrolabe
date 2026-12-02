@@ -434,6 +434,25 @@ Isti dan, Freemius (korisnik: „da li možeš da mi pomogneš oko kreiranja pak
 
 Van specifikacije: `docs/legal-review.md` (pitanje 25 sa odlukom, nova pitanja 28 i 29), STATUS. Dokument 05 (projekcija pretplate, kupovine koje čekaju preuzimanje, brojač proračuna) menja se pri implementaciji. Prezentacioni sajt (dugmad za kupovinu, bez Studio paketa, „+ VAT where applicable“) menja se sa implementacijom.
 
+## B1 — trial i paketi u aplikaciji (2. 12. 2026)
+
+Korisnik: „kreni sa implementacijom naplate“. Izabrao je redosled B1 → B2 → B3 i novu Freemius integraciju (preporuke). Ekrane je video pre commita („ok, commituj“). U aplikaciji su napravljeni:
+
+- trial sa ograničenjima;
+- paketi i zatvaranje portala bez paketa Professional;
+- praksa samo za čitanje;
+- dugme „Upgrade“, baneri i Settings → Plan & billing bez plaćanja;
+- mejlovi i zakazivanje brisanja posle 90 dana;
+- „Extend trial“ u adminu.
+
+Odluke razvoja su u dokumentu 07, „Stanje posle B1“.
+
+- 07: nova sekcija „Stanje posle B1“.
+- 02: „Pretplata i trial“ — šta je implementirano.
+- 05: kolone pretplate na `workspaces`, tabela `workspace_calculation_days`.
+- 06: samo za čitanje i rok čuvanja brojača.
+- 09: Billing je „Plan & billing“.
+
 ## Nedostaje dokument 08
 
 U poslatom materijalu nema dokumenta između 07 i 09. Ako postoji, treba ga uskladiti sa ovim izmenama — posebno ako se tiče notifikacija ili izveštaja.

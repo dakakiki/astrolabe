@@ -134,7 +134,7 @@ class PortalBookingNotice extends Notification implements ShouldQueue
     /**
      * Checked again when the queue gets to it (it may have waited for quiet
      * hours to end): still the astrologer's appointment, the practice still
-     * open, the notice still wanted on this channel — and a request still waiting for an answer
+     * open and not read-only, the notice still wanted on this channel — and a request still waiting for an answer
      * (for a move: still asking for the same time).
      */
     public function shouldSend(object $notifiable, string $channel): bool
@@ -149,7 +149,7 @@ class PortalBookingNotice extends Notification implements ShouldQueue
 
         return $appointment !== null
             && (int) $appointment->assigned_user_id === (int) $notifiable->getKey()
-            && Workspace::query()->whereKey($appointment->workspace_id)->whereNull('deletes_at')->exists()
+            && Workspace::query()->whereKey($appointment->workspace_id)->whereNull('deletes_at')->notReadOnly()->exists()
             && ($this->kind !== self::REQUESTED || $appointment->status === AppointmentStatus::Requested)
             && ($this->kind !== self::MOVE_REQUESTED || (
                 $appointment->status === AppointmentStatus::Scheduled

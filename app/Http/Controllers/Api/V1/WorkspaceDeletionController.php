@@ -2,15 +2,14 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Actions\Workspaces\SchedulePracticeDeletion;
 use App\Enums\AuditEvent;
 use App\Enums\MembershipStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\WorkspaceResource;
 use App\Notifications\PracticeDeletionCancelled;
-use App\Notifications\PracticeDeletionScheduled;
 use App\Support\Audit\Audit;
 use App\Support\Tenancy\CurrentWorkspace;
-use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Notification;
@@ -25,7 +24,7 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class WorkspaceDeletionController extends Controller
 {
-    public function store(Request $request, CurrentWorkspace $current): WorkspaceResource
+    public function store(Request $request, CurrentWorkspace $current, SchedulePracticeDeletion $schedule): WorkspaceResource
     {
         $workspace = $current->get();
         Gate::authorize('delete', $workspace);
@@ -33,21 +32,8 @@ class WorkspaceDeletionController extends Controller
         $request->validate(['password' => ['required', 'string', 'current_password']]);
 
         abort_if($workspace->isPendingDeletion(), Response::HTTP_CONFLICT, __('workspaces.already_pending_deletion'));
-
-        $days = config('astrolabe.retention.practice_deletion_days');
-        $now = CarbonImmutable::now();
-        $workspace->forceFill([
-            'deletion_requested_at' => $now,
-            'deletion_requested_by' => $request->user()->getKey(),
-            'deletes_at' => $now->addDays($days),
-        ])->save();
-
-        Audit::record(AuditEvent::PracticeDeletionRequested, $workspace, ['days' => $days]);
-
-        Notification::send(
-            $workspace->users()->wherePivot('status', MembershipStatus::Active->value)->get(),
-            new PracticeDeletionScheduled($workspace->name, $workspace->deletes_at->toIso8601ZuluString(), (int) $workspace->getKey()),
-        );
+        // Another request (or the sweep) may have scheduled it since the line above.
+        abort_unless($schedule->handle($workspace, $request->user()), Response::HTTP_CONFLICT, __('workspaces.already_pending_deletion'));
 
         return WorkspaceResource::make($workspace);
     }
@@ -58,6 +44,15 @@ class WorkspaceDeletionController extends Controller
         Gate::authorize('delete', $workspace);
 
         abort_unless($workspace->isPendingDeletion(), Response::HTTP_CONFLICT, __('workspaces.not_pending_deletion'));
+
+        // Scheduled by `subscriptions:sweep` after 90 days read-only (docs/spec/07): cancelling
+        // would only leave it read-only, and the next sweep would schedule it again. A plan
+        // brings it back; once the practice is not read-only any more, cancelling works.
+        abort_if(
+            $workspace->deletion_requested_by === null && $workspace->subscription()->isReadOnly(),
+            Response::HTTP_CONFLICT,
+            __('workspaces.deletion_needs_plan', ['days' => config('astrolabe.subscription.read_only_days')]),
+        );
 
         $workspace->forceFill([
             'deletion_requested_at' => null,

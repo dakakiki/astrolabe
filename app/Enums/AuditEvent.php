@@ -85,6 +85,11 @@ enum AuditEvent: string
     case PortalPushEnabled = 'portal_push_enabled';
     case PortalPushDisabled = 'portal_push_disabled';
 
+    // The trial and the plan (docs/spec/07, B1): the sweep made a practice read-only, the
+    // operator gave a trial more days (how many, and the reason).
+    case SubscriptionExpired = 'subscription_expired';
+    case TrialExtended = 'trial_extended';
+
     /**
      * Events that may mean someone else is trying an account; the admin's audit
      * log shows them on their own and highlights them (Phase 8c).

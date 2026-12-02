@@ -4,6 +4,7 @@ use App\Http\Middleware\EnsureAdmin;
 use App\Http\Middleware\EnsureIdempotency;
 use App\Http\Middleware\EnsureLegalAccepted;
 use App\Http\Middleware\EnsurePracticeIsActive;
+use App\Http\Middleware\EnsurePracticeIsWritable;
 use App\Http\Middleware\Portal\AuthenticatePortal;
 use App\Http\Middleware\Portal\PreventPortalRequestForgery;
 use App\Http\Middleware\Portal\RejectOnPortalHost;
@@ -58,6 +59,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'workspace' => ResolveCurrentWorkspace::class,
             'practice.active' => EnsurePracticeIsActive::class,
+            'practice.writable' => EnsurePracticeIsWritable::class,
             'legal.accepted' => EnsureLegalAccepted::class,
             'admin' => EnsureAdmin::class,
             'idempotent' => EnsureIdempotency::class,

@@ -73,9 +73,21 @@ before starting a phase. The user communicates in Serbian.
   Invitations come from `php artisan invitations:send` or the admin; only the token's hash is
   stored. A test of invite-only behaviour sets the mode itself. One IP address makes at most
   `REGISTRATION_PER_IP_HOUR` accounts an hour (refused forms do not count).
-- The trial (14 days, limited) and paid plans come with the billing phase; the agreed rules (trial,
-  plans by feature, purchase on the website and in Settings → Billing, subscription states; decided
-  2 Dec 2026) are in `docs/spec/07-sales-and-billing.md`. Until then nothing limits a practice.
+- Subscriptions (B1, 2 Dec 2026; rules and what was built in `docs/spec/07-sales-and-billing.md`):
+  registration starts a 14-day trial (`CreateWorkspace`). The columns live on `workspaces` (`plan`,
+  `subscription_status`, the dates, `subscription_notices`) and are read through
+  `$workspace->subscription()` (`App\Support\Subscription\Subscription`) — the status applies the dates,
+  so never compare `subscription_status` by hand; in SQL use `Workspace::scopeNotReadOnly()` /
+  `scopePortalOpen()`. Refuse with `SubscriptionRefusal::*` (403 + `code`). The trial's daily
+  calculations are counted by `CalculationMeter::charge()`, called in `ChartService::natal()` (cache
+  miss), `TransitService::days()` and `SkyCalendar::calendar()` right before the engine; the dashboard
+  calls `exempt()`. The meter is scoped, so a test making several counted requests calls
+  `$this->app->forgetScopedInstances()` between them. `practice.writable` makes the practice group
+  read-only after the trial or plan; a route the person (not the practice) owns opts out with
+  `withoutMiddleware('practice.writable')` and is pinned in `RouteProtectionTest::WRITABLE_WHEN_READ_ONLY`.
+  `UserFactory::withWorkspace()` gives tests a paid Professional practice; `onTrial()` a trial one.
+  `subscriptions:sweep` (hourly) stores expiry, sends the trial/deletion emails once and schedules the
+  deletion after 90 read-only days (`SchedulePracticeDeletion`). Freemius (checkout, webhooks) is B2.
 - Two-factor sign-in is Fortify's TOTP (`confirm` + `confirmPassword`). The SPA gets
   `two_factor: true` from login and then posts the code to `/auth/two-factor-challenge`; Fortify
   takes each code once, so a test that signs in twice in one window uses the next code.

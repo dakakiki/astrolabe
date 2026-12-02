@@ -3,10 +3,13 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Enums\AuditEvent;
+use App\Enums\PlanFeature;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\WorkspaceResource;
+use App\Models\Workspace;
 use App\Support\Audit\Audit;
 use App\Support\Portal\PracticeLogo;
+use App\Support\Subscription\SubscriptionRefusal;
 use App\Support\Tenancy\CurrentWorkspace;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -29,6 +32,7 @@ class WorkspaceLogoController extends Controller
     {
         $workspace = $current->get();
         Gate::authorize('update', $workspace);
+        self::guardBranding($workspace);
 
         $request->validate([
             'logo' => ['required', 'file', 'max:'.config('portal.logo_max_kb')],
@@ -44,6 +48,7 @@ class WorkspaceLogoController extends Controller
     {
         $workspace = $current->get();
         Gate::authorize('update', $workspace);
+        self::guardBranding($workspace);
 
         if ($workspace->logo_path !== null) {
             PracticeLogo::remove($workspace);
@@ -51,5 +56,17 @@ class WorkspaceLogoController extends Controller
         }
 
         return WorkspaceResource::make($workspace);
+    }
+
+    /**
+     * Branding is in the trial and on Professional, not on Solo (docs/spec/07). A logo
+     * kept from Professional stays stored — unseen while the portal is closed — and is
+     * shown again after a return to Professional.
+     */
+    private static function guardBranding(Workspace $workspace): void
+    {
+        if (! $workspace->subscription()->allows(PlanFeature::Branding)) {
+            throw SubscriptionRefusal::feature(PlanFeature::Branding);
+        }
     }
 }

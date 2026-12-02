@@ -38,8 +38,11 @@ export const NOTIFICATION_GROUPS = [
     },
 ];
 
-/** Always by email, whatever is chosen above: they keep the account safe and reachable. */
-export const ALWAYS_BY_EMAIL = ['verify', 'reset', 'invitation', 'accountNotice'];
+/**
+ * Always by email, whatever is chosen above: they keep the account safe and reachable. The
+ * trial and plan emails (B1: the trial ending, read-only, before deletion) are among them.
+ */
+export const ALWAYS_BY_EMAIL = ['verify', 'reset', 'invitation', 'accountNotice', 'subscription'];
 
 /** The form's copy of the stored channels: every kind and channel, on unless stored off. */
 export function channelsForm(preferences) {

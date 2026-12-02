@@ -11,6 +11,7 @@ import ConsultationStatusBadge from '@/components/ConsultationStatusBadge.vue';
 import FormField from '@/components/FormField.vue';
 import NatalChart from '@/components/NatalChart.vue';
 import NotesPanel from '@/components/NotesPanel.vue';
+import PlanLockNote from '@/components/PlanLockNote.vue';
 import TasksPanel from '@/components/TasksPanel.vue';
 import VisibilityBadge from '@/components/VisibilityBadge.vue';
 import BillingCard from '@/components/BillingCard.vue';
@@ -21,6 +22,7 @@ import { formatDateTime, localInputNow } from '@/lib/datetime';
 import http from '@/lib/http';
 import { fromMinorUnits, toMinorUnits } from '@/lib/money';
 import { serviceColorClass } from '@/lib/services';
+import { featureLock } from '@/lib/subscription';
 import { transitsRoute } from '@/lib/transits';
 import { useAuthStore } from '@/stores/auth';
 import { useReferenceStore } from '@/stores/reference';
@@ -69,6 +71,8 @@ const methods = ref([]);
 const services = ref([]);
 const showAllMethods = ref(false);
 const chartBusy = ref(false);
+// A chart snapshot comes with a paid plan (B1): not in the trial, not while read-only.
+const chartLock = computed(() => featureLock(auth.workspace?.subscription, 'chart_snapshot'));
 
 // Most consultations are recorded after they happened, so a new one starts as completed, now.
 const blank = () => ({
@@ -309,6 +313,7 @@ async function attachChart() {
         consultation.value = { ...consultation.value, chart: data.data.chart, has_chart: true };
         toast.success(t('consultations.chart.attached'));
     } catch (error) {
+        if (error.subscriptionRefusal) return;
         const status = error.response?.status;
         toast.error(
             status === 422
@@ -765,9 +770,15 @@ const otherZone = computed(() => {
                                 <button
                                     type="button"
                                     class="btn btn-sm"
-                                    :disabled="chartBusy"
+                                    :disabled="chartBusy || Boolean(chartLock)"
                                     @click="attachChart"
-                                    v-tip="t('tips.consultations.chart.replace')"
+                                    v-tip="
+                                        chartLock === 'readOnly'
+                                            ? t('tips.subscription.readOnly')
+                                            : chartLock
+                                              ? t('tips.consultations.chart.locked')
+                                              : t('tips.consultations.chart.replace')
+                                    "
                                 >
                                     <AppIcon name="replace" />
                                     {{ t('consultations.chart.replace') }}
@@ -791,14 +802,25 @@ const otherZone = computed(() => {
                             <button
                                 type="button"
                                 class="btn btn-primary btn-sm mt-3"
-                                :disabled="chartBusy"
+                                :disabled="chartBusy || Boolean(chartLock)"
                                 @click="attachChart"
-                                v-tip="t('tips.consultations.chart.attach')"
+                                v-tip="
+                                    chartLock === 'readOnly'
+                                        ? t('tips.subscription.readOnly')
+                                        : chartLock
+                                          ? t('tips.consultations.chart.locked')
+                                          : t('tips.consultations.chart.attach')
+                                "
                             >
                                 <AppIcon name="attach" />
                                 {{ t('consultations.chart.attach') }}
                             </button>
                         </div>
+                        <PlanLockNote
+                            v-if="chartLock"
+                            :reason="chartLock"
+                            :message="t('subscription.locks.chartSnapshot')"
+                        />
                         <div v-if="consultation.starts_at && client" class="border-t border-line-soft pt-3">
                             <RouterLink
                                 :to="transitsRoute(client.id, consultation.starts_at, auth.user?.timezone)"

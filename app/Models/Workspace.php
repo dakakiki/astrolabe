@@ -5,11 +5,15 @@ namespace App\Models;
 use App\Astrology\ValueObjects\AspectSettings;
 use App\Enums\Ayanamsa;
 use App\Enums\HouseSystem;
+use App\Enums\Plan;
+use App\Enums\SubscriptionStatus;
 use App\Enums\ZodiacMode;
+use App\Support\Subscription\Subscription;
 use Carbon\CarbonImmutable;
 use Database\Factories\WorkspaceFactory;
 use DateTimeZone;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -57,7 +61,52 @@ class Workspace extends Model
             'transit_orbs' => 'array',
             'deletion_requested_at' => 'immutable_datetime',
             'deletes_at' => 'immutable_datetime',
+            'plan' => Plan::class,
+            'subscription_status' => SubscriptionStatus::class,
+            'trial_ends_at' => 'immutable_datetime',
+            'current_period_ends_at' => 'immutable_datetime',
+            'grace_ends_at' => 'immutable_datetime',
+            'expired_at' => 'immutable_datetime',
+            'subscription_notices' => 'array',
         ];
+    }
+
+    /** The trial or plan and what it allows right now (docs/spec/07, B1). */
+    public function subscription(): Subscription
+    {
+        return Subscription::for($this);
+    }
+
+    /**
+     * Practices that are not read-only: the same rule as Subscription::isReadOnly(), in
+     * SQL. A trial, a grace or a cancelled period still running, or an active plan.
+     */
+    public function scopeNotReadOnly(Builder $query): void
+    {
+        $now = now();
+        $status = $query->qualifyColumn('subscription_status');
+
+        $query->where(fn (Builder $q) => $q
+            ->where(fn (Builder $q) => $q->where($status, SubscriptionStatus::Trialing->value)
+                ->where(fn (Builder $q) => $q->whereNull($query->qualifyColumn('trial_ends_at'))
+                    ->orWhere($query->qualifyColumn('trial_ends_at'), '>', $now)))
+            ->orWhere($status, SubscriptionStatus::Active->value)
+            ->orWhere(fn (Builder $q) => $q->where($status, SubscriptionStatus::PastDue->value)
+                ->where($query->qualifyColumn('grace_ends_at'), '>', $now))
+            ->orWhere(fn (Builder $q) => $q->where($status, SubscriptionStatus::Cancelled->value)
+                ->where($query->qualifyColumn('current_period_ends_at'), '>', $now)));
+    }
+
+    /**
+     * Practices whose client portal is open: not closing, not read-only, and on the
+     * Professional plan (docs/spec/07). The clients of the others are paused, not revoked.
+     */
+    public function scopePortalOpen(Builder $query): void
+    {
+        $query->whereNull($query->qualifyColumn('deletes_at'))
+            ->where($query->qualifyColumn('plan'), Plan::Professional->value)
+            ->where($query->qualifyColumn('subscription_status'), '!=', SubscriptionStatus::Trialing->value)
+            ->notReadOnly();
     }
 
     /**

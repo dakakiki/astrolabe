@@ -3,6 +3,8 @@
 namespace Database\Factories;
 
 use App\Actions\Workspaces\CreateWorkspace;
+use App\Enums\Plan;
+use App\Enums\SubscriptionStatus;
 use App\Models\LegalAcceptance;
 use App\Models\User;
 use App\Support\Legal\LegalDocuments;
@@ -66,11 +68,27 @@ class UserFactory extends Factory
      *
      * @param  array<string, mixed>  $attributes
      */
-    public function withWorkspace(array $attributes = []): static
+    public function withWorkspace(array $attributes = [], bool $trial = false): static
     {
-        return $this->afterCreating(function (User $user) use ($attributes) {
-            app(CreateWorkspace::class)->handle($user, $attributes);
+        return $this->afterCreating(function (User $user) use ($attributes, $trial) {
+            $workspace = app(CreateWorkspace::class)->handle($user, $attributes);
+
+            // Registration starts a trial; tests work on a paid Professional practice
+            // unless they ask for the trial (onTrial()).
+            if (! $trial) {
+                $workspace->forceFill([
+                    'plan' => Plan::Professional,
+                    'subscription_status' => SubscriptionStatus::Active,
+                    'trial_ends_at' => null,
+                ])->save();
+            }
         });
+    }
+
+    /** A practice on its trial, as registration makes it (docs/spec/07, Trial). */
+    public function onTrial(array $attributes = []): static
+    {
+        return $this->withWorkspace($attributes, trial: true);
     }
 
     /**

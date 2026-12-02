@@ -286,6 +286,7 @@
         "sections": {
             "profile": "My profile",
             "practice": "Practice",
+            "subscription": "Plan & billing",
             "branding": "Branding",
             "chart": "Chart & methods",
             "regional": "Regional",
@@ -472,6 +473,10 @@
                 "accountNotice": {
                     "label": "Notices about your account",
                     "hint": "Two-step sign-in turned off, the account suspended or working again — from the AstroLabe team."
+                },
+                "subscription": {
+                    "label": "Trial and plan",
+                    "hint": "The trial ending soon, the practice turning read-only, and before a read-only practice is scheduled for deletion."
                 }
             },
             "alwaysHint": "They keep your account safe and reachable, so they cannot be turned off.",
@@ -1926,6 +1931,105 @@
         "deposit": "deposit",
         "feeHint": "Set the fee in the details on the left."
     },
+    "subscription": {
+        "open": "Plan & billing",
+        "retry": "Try again",
+        "loadFailed": "Your plan could not be loaded.",
+        "upgrade": {
+            "label": "Upgrade",
+            "daysLeft": "Upgrade · {count} day left | Upgrade · {count} days left"
+        },
+        "banner": {
+            "trialEnding": "Your trial has {count} day left — it ends on {date}. Choose a plan to keep working without limits. | Your trial has {count} days left — it ends on {date}. Choose a plan to keep working without limits.",
+            "pastDue": "Payment failed — full access until {date} while the payment is tried again.",
+            "cancelled": "Your plan ends on {date}. Choose a plan to keep the practice open after that.",
+            "readOnly": "This practice is read-only. Choose a plan by {date} or it will be scheduled for deletion.",
+            "askOwner": "The practice’s owner can choose a plan."
+        },
+        "status": {
+            "title": "Your plan",
+            "badges": {
+                "trial": "Trial",
+                "active": "Active",
+                "pastDue": "Payment failed",
+                "cancelled": "Cancelled",
+                "readOnly": "Read-only"
+            },
+            "trial": {
+                "name": "Free trial",
+                "days": "{count} day left | {count} days left",
+                "ends": "The trial ends on {date}.",
+                "after": "Nothing is charged. After the trial the practice is read-only until you choose a plan — you can still view and export everything, and nothing is deleted."
+            },
+            "planName": "{plan} plan",
+            "renews": "Renews on {date}.",
+            "pastDue": "The last payment did not go through. Everything keeps working until {date} while it is tried again.",
+            "cancelled": "The plan was cancelled. Everything keeps working until {date}; after that the practice is read-only.",
+            "readOnly": {
+                "name": "Read-only",
+                "since": "Read-only since {date}. You can still view and export everything; choose a plan to make changes again.",
+                "deletion": "Without a plan, the practice will be scheduled for deletion on {date}."
+            }
+        },
+        "usage": {
+            "title": "Trial limits",
+            "clients": "Clients",
+            "calculations": "Calculations today",
+            "of": "{used} / {limit}",
+            "clientsHint": "Archived clients count too.",
+            "calculationsHint": "New charts, transits and the sky calendar count; opening a chart already calculated does not. Starts again at midnight on your clock.",
+            "full": "Limit reached — a plan has no limit."
+        },
+        "plans": {
+            "title": "Plans",
+            "interval": "Billing period",
+            "monthly": "Monthly",
+            "annual": "Annual",
+            "perMonth": "{price} / month",
+            "perYear": "{price} / year",
+            "vat": "+ VAT where applicable",
+            "saving": "{amount} less than paying monthly",
+            "current": "Current plan",
+            "names": {
+                "solo": "Solo",
+                "professional": "Professional"
+            },
+            "taglines": {
+                "solo": "For the astrologer working alone: all the astrology and the whole practice.",
+                "professional": "Solo, plus the client portal under your own name."
+            },
+            "features": {
+                "solo": {
+                    "astrology": "All the astrology: charts, transits, the sky calendar, synastry",
+                    "practice": "The whole practice: clients, consultations, calendar, tasks, payments",
+                    "clients": "Unlimited clients",
+                    "snapshot": "Chart snapshots on consultations"
+                },
+                "professional": {
+                    "solo": "Everything in Solo",
+                    "portal": "Client portal with booking and the app",
+                    "branding": "Branding: your name, logo and colour",
+                    "later": "Later: chart PDF and a public booking page"
+                }
+            },
+            "choose": {
+                "solo": "Choose Solo",
+                "professional": "Choose Professional"
+            },
+            "opensSoon": "Subscribing opens soon. Until then your practice stays as it is."
+        },
+        "payments": {
+            "title": "Payments",
+            "empty": "No payments yet.",
+            "emptyHint": "Once you subscribe, each payment shows here with its invoice."
+        },
+        "locks": {
+            "portal": "The client portal comes with the Professional plan.",
+            "branding": "Branding is part of the Professional plan. What is set here is kept and shows in the portal again with Professional.",
+            "chartSnapshot": "Attaching a chart to a consultation comes with a paid plan.",
+            "readOnly": "This practice is read-only. Choose a plan to make changes again."
+        }
+    },
     "notifications": {
         "lead": {
             "minutes": "1 minute before | {count} minutes before",
@@ -2134,6 +2238,7 @@
             "back": "Astrologers",
             "account": "Account",
             "practice": "Practice",
+            "plan": "Plan",
             "email": "Email",
             "emailConfirmed": "Confirmed",
             "emailNotConfirmed": "Not confirmed",
@@ -2166,6 +2271,14 @@
                     "body": "A new link to confirm the email address goes to the address on the account.",
                     "done": "The confirmation email was sent."
                 },
+                "extendTrial": {
+                    "button": "Extend trial",
+                    "title": "Extend the trial for {name}?",
+                    "body": "The trial gets more days, counted from its end — or from now, when it has already ended, which opens the practice again. The astrologer gets an email.",
+                    "done": "The trial was extended.",
+                    "days": "Extend by",
+                    "daysOption": "{count} day | {count} days"
+                },
                 "suspend": {
                     "button": "Suspend the account",
                     "title": "Suspend {name}?",
@@ -2179,7 +2292,15 @@
                     "done": "The account was restored."
                 }
             },
-            "activity": "Audit log of this account"
+            "activity": "Audit log of this account",
+            "subscription": {
+                "trial": "Trial until {date}",
+                "trialEnded": "Trial ended — read-only",
+                "planEnded": "{plan} ended — read-only",
+                "active": "{plan}",
+                "pastDue": "{plan} · payment failed",
+                "cancelled": "{plan} · cancelled"
+            }
         },
         "audit": {
             "title": "Audit log",
@@ -2266,7 +2387,9 @@
             "portal_appointment_move_requested": "Portal: asked to move an appointment",
             "portal_appointment_cancelled": "Portal: appointment cancelled",
             "portal_push_enabled": "Portal: notifications turned on for a device",
-            "portal_push_disabled": "Portal: notifications turned off for a device"
+            "portal_push_disabled": "Portal: notifications turned off for a device",
+            "subscription_expired": "Trial or plan ended — read-only",
+            "trial_extended": "Trial extended by the operator"
         },
         "invitations": {
             "title": "Invitations",
@@ -2450,6 +2573,7 @@
             "actions": {
                 "resetTwoFactor": "Turn off two-factor sign-in for this astrologer — asks for a reason",
                 "verification": "Email the address confirmation link again",
+                "extendTrial": "Give this trial 7 or 14 more days — asks for a reason",
                 "suspend": "Stop this account from signing in — asks for a reason",
                 "restore": "Let this account sign in again"
             },
@@ -2579,7 +2703,8 @@
             "chart": {
                 "attach": "Keep a snapshot of the chart as it is now with this consultation",
                 "detach": "Remove the chart snapshot from this consultation",
-                "replace": "Replace the snapshot with the chart as it is now"
+                "replace": "Replace the snapshot with the chart as it is now",
+                "locked": "Attaching a chart comes with a paid plan"
             },
             "filters": {
                 "clear": "Clear the filters"
@@ -2782,6 +2907,13 @@
             "forDate": "Open the client's transits for this appointment",
             "now": "Show the transits for this moment",
             "onDate": "Open the client's transits for the consultation date"
+        },
+        "subscription": {
+            "upgrade": "Choose a plan and subscribe",
+            "open": "Open Plan & billing: your trial or plan, and the plans to choose from",
+            "choose": "Payment opens soon",
+            "retry": "Load your plan again",
+            "readOnly": "The practice is read-only — choose a plan to make changes again"
         }
     }
 }

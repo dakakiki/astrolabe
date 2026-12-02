@@ -1,5 +1,7 @@
 import axios from 'axios';
 
+import { REFUSAL_CODES } from './subscription';
+
 // First-party SPA auth goes through Sanctum's cookie session (doc 03):
 // credentials travel as cookies and tokens are never kept in localStorage.
 const http = axios.create({
@@ -20,6 +22,7 @@ export function ensureCsrfCookie() {
 let onUnauthenticated = () => {};
 let onPracticeClosed = () => {};
 let onLegalPending = () => {};
+let onSubscriptionRefusal = () => {};
 
 /** Called when the API reports the session has ended (401), e.g. to show the sign-in screen. */
 export function setUnauthenticatedHandler(handler) {
@@ -34,6 +37,15 @@ export function setPracticeClosedHandler(handler) {
 /** Called when new terms must be accepted before the practice opens (403 with that code, Phase 8c). */
 export function setLegalPendingHandler(handler) {
     onLegalPending = handler;
+}
+
+/**
+ * Called with `(code, data)` when the plan refuses a request (B1): a read-only practice, a
+ * trial limit or a feature the plan does not include (403 with a code from REFUSAL_CODES).
+ * The error is marked `subscriptionRefusal` so the page does not explain it a second time.
+ */
+export function setSubscriptionRefusalHandler(handler) {
+    onSubscriptionRefusal = handler;
 }
 
 http.interceptors.response.use(
@@ -59,6 +71,11 @@ http.interceptors.response.use(
 
         if (status === 403 && error.response?.data?.code === 'legal_acceptance_required') {
             onLegalPending();
+        }
+
+        if (status === 403 && REFUSAL_CODES.includes(error.response?.data?.code)) {
+            error.subscriptionRefusal = error.response.data.code;
+            onSubscriptionRefusal(error.response.data.code, error.response.data);
         }
 
         return Promise.reject(error);

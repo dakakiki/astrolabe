@@ -8,8 +8,10 @@ import BrandMark from '@/components/BrandMark.vue';
 import FeedbackDialog from '@/components/FeedbackDialog.vue';
 import NotificationBell from '@/components/NotificationBell.vue';
 import ThemeToggle from '@/components/ThemeToggle.vue';
+import { formatDateTime } from '@/lib/datetime';
 import http from '@/lib/http';
 import { formatLegalDate, LEGAL_DOCUMENTS, privacyNotice } from '@/lib/legal';
+import { PLAN_ROUTE, showsUpgrade, subscriptionBanner, trialDaysLeft } from '@/lib/subscription';
 import { useAuthStore } from '@/stores/auth';
 
 const { t, locale } = useI18n();
@@ -113,6 +115,29 @@ async function signOut() {
 // A new privacy policy is a notice, not a gate (Phase 8c): read it, then dismiss it.
 const privacyVersion = computed(() => privacyNotice(auth.user));
 
+// The trial and the plans (B1, docs/spec/07 "Settings → Billing"): the owner's Upgrade button while
+// there is something to buy, and a banner for everyone when the trial ends soon, a payment failed,
+// the plan ends or the practice is read-only. Dates on the user's own clock.
+const subscription = computed(() => (auth.isAdmin ? null : (auth.workspace?.subscription ?? null)));
+const upgrade = computed(() => showsUpgrade(subscription.value, auth.isOwner));
+const upgradeDays = computed(() => trialDaysLeft(subscription.value));
+const banner = computed(() => subscriptionBanner(subscription.value));
+const bannerText = computed(() => {
+    const shown = banner.value;
+    if (!shown) return '';
+
+    const date = formatDateTime(
+        shown.date,
+        locale.value,
+        auth.user?.timezone || 'UTC',
+        shown.kind === 'trialEnding' ? { dateStyle: 'medium', timeStyle: 'short' } : { dateStyle: 'medium' },
+    );
+
+    return shown.kind === 'trialEnding'
+        ? t('subscription.banner.trialEnding', { date, count: shown.days }, shown.days)
+        : t(`subscription.banner.${shown.kind}`, { date });
+});
+
 async function dismissPrivacyNotice() {
     try {
         const { data } = await http.post('/legal/acceptances', { documents: { privacy: privacyVersion.value } });
@@ -172,6 +197,22 @@ async function dismissPrivacyNotice() {
                 </button>
                 <span v-if="auth.isAdmin" class="badge b-warn">{{ t('admin.badge') }}</span>
                 <div class="flex-1" />
+                <!-- Upgrade (B1): in the trial with the days left; on a phone the icon and "Upgrade". -->
+                <RouterLink
+                    v-if="upgrade"
+                    :to="PLAN_ROUTE"
+                    class="btn btn-sm border-brass hover:border-brass hover:bg-warn-bg"
+                    v-tip="t('tips.subscription.upgrade')"
+                >
+                    <AppIcon name="upgrade" class="text-brass" />
+                    <template v-if="upgradeDays !== null">
+                        <span class="lg:hidden">{{ t('subscription.upgrade.label') }}</span>
+                        <span class="hidden lg:inline">{{
+                            t('subscription.upgrade.daysLeft', { count: upgradeDays }, upgradeDays)
+                        }}</span>
+                    </template>
+                    <template v-else>{{ t('subscription.upgrade.label') }}</template>
+                </RouterLink>
                 <button
                     v-if="!auth.isAdmin"
                     type="button"
@@ -180,7 +221,8 @@ async function dismissPrivacyNotice() {
                     v-tip="t('tips.nav.feedback')"
                 >
                     <AppIcon name="feedback" />
-                    {{ t('nav.feedback') }}
+                    <!-- Room for Upgrade on a phone: the icon alone there. -->
+                    <span :class="{ 'max-sm:sr-only': upgrade }">{{ t('nav.feedback') }}</span>
                 </button>
                 <span class="tz-chip">{{ auth.user?.timezone }} · {{ localTime }}</span>
                 <NotificationBell v-if="!auth.isAdmin" />
@@ -215,6 +257,21 @@ async function dismissPrivacyNotice() {
                 </div>
             </header>
             <main class="content">
+                <div v-if="banner" class="notice mb-4 flex-wrap items-center" :class="banner.tone" role="status">
+                    <div class="min-w-0 flex-1">
+                        {{ bannerText }}
+                        <template v-if="!auth.isOwner">{{ t('subscription.banner.askOwner') }}</template>
+                    </div>
+                    <RouterLink
+                        v-if="auth.isOwner && route.name !== PLAN_ROUTE.name"
+                        :to="PLAN_ROUTE"
+                        class="btn btn-sm"
+                        v-tip="t('tips.subscription.open')"
+                    >
+                        <AppIcon name="plan" />
+                        {{ t('subscription.open') }}
+                    </RouterLink>
+                </div>
                 <div v-if="privacyVersion" class="notice n-info mb-4 items-center" role="status">
                     <div class="flex-1">
                         {{ t('legal.privacyNotice', { date: formatLegalDate(privacyVersion, locale) }) }}

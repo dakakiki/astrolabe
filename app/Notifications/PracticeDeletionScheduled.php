@@ -13,7 +13,9 @@ use Illuminate\Notifications\Notification;
 
 /**
  * To every member when the owner schedules the practice for deletion: the day
- * it goes, how to cancel, and what to do if nobody asked for it.
+ * it goes, how to cancel, and what to do if nobody asked for it. When the sweep
+ * scheduled it after 90 days read-only (`unpaid`, docs/spec/07), the email says a
+ * plan keeps the practice instead: that deletion cannot be cancelled without one.
  */
 class PracticeDeletionScheduled extends Notification implements ShouldQueue
 {
@@ -29,6 +31,7 @@ class PracticeDeletionScheduled extends Notification implements ShouldQueue
         public readonly string $practice,
         public readonly string $deletesAt,
         public readonly ?int $workspaceId = null,
+        public readonly bool $unpaid = false,
     ) {}
 
     /**
@@ -51,10 +54,18 @@ class PracticeDeletionScheduled extends Notification implements ShouldQueue
             ->locale(app()->getLocale())
             ->isoFormat('LL');
 
-        return MailLook::forAstrologer((new MailMessage)
+        $message = (new MailMessage)
             ->subject(__('notifications.deletion_scheduled.subject', ['date' => $date]))
             ->greeting(__('notifications.greeting', ['name' => $notifiable->name]))
-            ->line(__('notifications.deletion_scheduled.line', ['practice' => $this->practice, 'date' => $date]))
+            ->line(__('notifications.deletion_scheduled.line', ['practice' => $this->practice, 'date' => $date]));
+
+        if ($this->unpaid) {
+            return MailLook::forAstrologer($message
+                ->line(__('notifications.deletion_scheduled.unpaid', ['days' => config('astrolabe.subscription.read_only_days')]))
+                ->action(__('notifications.deletion_scheduled.action'), url('/practice-deletion')));
+        }
+
+        return MailLook::forAstrologer($message
             ->line(__('notifications.deletion_scheduled.cancel'))
             ->action(__('notifications.deletion_scheduled.action'), url('/practice-deletion'))
             ->line(__('notifications.deletion_scheduled.not_you')));

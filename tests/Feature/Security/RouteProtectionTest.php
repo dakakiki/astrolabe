@@ -135,6 +135,46 @@ class RouteProtectionTest extends TestCase
         }
     }
 
+    /**
+     * Writable while the practice is read-only (docs/spec/07): the person's own settings,
+     * the bell and the Feedback button change the person, not the practice. Their own
+     * account (Fortify), the export, the deletion and new terms sit outside the group.
+     */
+    private const WRITABLE_WHEN_READ_ONLY = [
+        'api/v1/feedback POST',
+        // A client's request to be erased (GDPR) does not wait for a plan.
+        'api/v1/clients/{client} DELETE',
+        'api/v1/notification-preferences PUT',
+        'api/v1/notification-preferences/test POST',
+        'api/v1/notifications/read-all POST',
+        'api/v1/notifications/{notification}/read POST',
+    ];
+
+    /**
+     * A read-only practice (the trial or plan over) is closed for changes exactly where a
+     * closing one is closed altogether — so what a closing practice keeps (seeing who you
+     * are, export, leaving) a read-only one keeps too — except the listed personal routes.
+     */
+    public function test_a_read_only_practice_refuses_changes_on_the_same_routes_but_the_persons_own(): void
+    {
+        $exempt = [];
+
+        foreach ($this->apiRoutes() as $route) {
+            $middleware = $route->gatherMiddleware();
+            $name = $route->uri().' '.implode('|', $route->methods());
+
+            $this->assertSame(in_array('practice.active', $middleware, true), in_array('practice.writable', $middleware, true), $name);
+
+            // withoutMiddleware() keeps the name in gatherMiddleware(); the router leaves it out.
+            if (in_array('practice.writable', $route->excludedMiddleware(), true)) {
+                $this->assertNotContains('GET', $route->methods(), "{$name}: a read passes anyway");
+                $exempt[] = $name;
+            }
+        }
+
+        $this->assertEqualsCanonicalizing(self::WRITABLE_WHEN_READ_ONLY, $exempt);
+    }
+
     public function test_every_api_route_counts_against_the_general_limit(): void
     {
         $this->assertContains('throttle:api', $this->app['router']->getMiddlewareGroups()['api']);

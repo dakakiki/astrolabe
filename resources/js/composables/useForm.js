@@ -34,6 +34,8 @@ export function useForm(initial) {
                 errors.value = fieldErrors;
             } else if (handles.includes(error.response?.status)) {
                 // The caller shows what happened.
+            } else if (error.subscriptionRefusal) {
+                // The plan's refusal (B1) already has its own toast with the way to a plan.
             } else if (error.response?.status === 429) {
                 toast.error(t('errors.tooManyAttempts'));
             } else if (error.response?.status === 403) {

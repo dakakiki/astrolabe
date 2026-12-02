@@ -120,6 +120,23 @@ Indeks: `(handled_at, created_at)`. Čita je samo admin operatera.
 
 Prihvatanje Terms i DPA (registracija i ekran nove verzije) i „viđeno“ za Privacy Policy. Praksa je zatvorena dok osoba nema red za trenutnu verziju svakog dokumenta koji se prihvata (`legal.accepted`). Dokumenti i verzije se ne čuvaju u bazi.
 
+### Pretplata prakse (B1, 2. 12. 2026)
+
+Kolone na `workspaces` (dokument 07, „Stanje posle B1“), nisu fillable i postavljaju se kroz `forceFill`:
+
+- `plan` — `solo` | `professional` (Freemius „unique name“), nullable dok traje trial ili kada istekne bez paketa;
+- `subscription_status` — `trialing` (podrazumevano) | `active` | `past_due` | `cancelled` | `expired`, sa indeksom;
+- `trial_ends_at`, `current_period_ends_at`, `grace_ends_at` — kraj triala, plaćenog perioda i 14 dana posle neuspele naplate;
+- `expired_at` — od kada je praksa samo za čitanje (od nje se računa 90 dana);
+- `subscription_notices` (JSON) — koji mejlovi o trialu i brisanju su već poslati (`trial_ending`, `read_only`, `deletion_14`, `deletion_3`).
+
+Važeći status se čita kroz datume (`Subscription::status()`, a u SQL-u `Workspace::scopeNotReadOnly()`). Portal je otvoren samo za `Workspace::scopePortalOpen()`: praksa nije zakazana za brisanje, nije samo za čitanje i ima paket Professional.
+
+### `workspace_calculation_days` (B1)
+
+- `workspace_id` (FK, briše se sa praksom), `day` (kalendarski dan astrologa), `calculations` — broj zahteva sa pokretanjem engine-a tog dana, samo u trialu;
+- jedinstven `(workspace_id, day)`; `data:prune` briše redove starije od 7 dana.
+
 ### `workspace_exports` (Faza 8b)
 
 - `id`, `workspace_id` (`cascadeOnDelete`), `requested_by`, nullable (`nullOnDelete`)

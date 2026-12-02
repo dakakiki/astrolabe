@@ -39,6 +39,8 @@ class WorkspaceResource extends JsonResource
                 'requested_at' => $this->deletion_requested_at?->toIso8601ZuluString(),
                 'deletes_at' => $this->deletes_at->toIso8601ZuluString(),
             ],
+            // The trial or plan (docs/spec/07, B1): banners, the Upgrade button, locked features.
+            'subscription' => $this->subscription()->toArray(),
         ];
     }
 }

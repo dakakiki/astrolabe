@@ -187,6 +187,27 @@ return [
     |
     */
 
+    /*
+    | The trial and the plans (docs/spec/07, B1). The prices are for display; Freemius
+    | charges them (B2). Days are calendar days.
+    */
+    'subscription' => [
+        'trial_days' => (int) env('TRIAL_DAYS', 14),
+        'trial_clients' => 5,
+        'trial_calculations' => 30,
+        // Full access after a renewal failed, while Freemius retries the payment.
+        'grace_days' => 14,
+        // Read-only before the deletion is scheduled (then practice_deletion_days more).
+        'read_only_days' => 90,
+        'trial_ending_notice_days' => 3,
+        'deletion_warning_days' => [14, 3],
+        'currency' => 'EUR',
+        'prices' => [
+            'solo' => ['monthly' => 19, 'annual' => 190],
+            'professional' => ['monthly' => 29, 'annual' => 290],
+        ],
+    ],
+
     'retention' => [
         'deleted_days' => (int) env('RETENTION_DELETED_DAYS', 30),
         'audit_log_months' => (int) env('RETENTION_AUDIT_LOG_MONTHS', 12),

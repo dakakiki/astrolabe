@@ -72,8 +72,12 @@ class PortalAccess extends Model
 
     /**
      * Links the portal opens right now: active, the client neither archived
-     * nor deleted, the practice not closing (Phase 8b). Checked on every
-     * portal request, so revoking, archiving or closing works from the next one.
+     * nor deleted, the practice's portal open — not closing (Phase 8b), on the
+     * Professional plan and not read-only (docs/spec/07). Checked on every portal
+     * request, so revoking, archiving, closing or a plan without the portal works
+     * from the next one. The link itself stays: it is paused, not revoked, and a
+     * return to Professional opens it again with no new invitation. The same scope
+     * guards every email, push and reminder to a client (ClientRecipient).
      *
      * @param  Builder<PortalAccess>  $query
      */
@@ -81,7 +85,7 @@ class PortalAccess extends Model
     {
         $query->where($this->qualifyColumn('status'), PortalAccessStatus::Active->value)
             ->whereHas('client', fn (Builder $client) => $client->where('status', '!=', ClientStatus::Archived->value))
-            ->whereHas('workspace', fn (Builder $workspace) => $workspace->whereNull('deletes_at'));
+            ->whereHas('workspace', fn (Builder $workspace) => $workspace->portalOpen());
     }
 
     /**

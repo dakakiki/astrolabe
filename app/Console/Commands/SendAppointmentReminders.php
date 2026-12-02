@@ -34,8 +34,9 @@ class SendAppointmentReminders extends Command
             ->where('remind_at', '<=', $now)
             ->where('status', AppointmentStatus::Scheduled->value)
             ->where('starts_at', '>', $now)
-            // A practice scheduled for deletion is closed; its reminders are not sent.
-            ->whereHas('workspace', fn ($query) => $query->whereNull('deletes_at'))
+            // A practice scheduled for deletion is closed and a read-only one is paused
+            // (docs/spec/07); their reminders are not sent.
+            ->whereHas('workspace', fn ($query) => $query->whereNull('deletes_at')->notReadOnly())
             ->chunkById(200, function (Collection $appointments) use ($now, &$sent) {
                 foreach ($appointments as $appointment) {
                     $claimed = DB::table('appointments')

@@ -13,6 +13,10 @@ return [
     'two_factor_off' => 'Two-factor sign-in is not on for this account.',
     'has_account' => 'This address already has an account.',
     'job_missing' => 'This failed job is no longer there.',
+    // Extending a trial (docs/spec/07, "Trial").
+    'no_practice' => 'This account does not own a practice.',
+    'practice_closing' => 'This practice is scheduled for deletion.',
+    'paid_plan' => 'This practice has a paid plan; only a trial can be extended.',
 
     'notice' => [
         'support' => 'Questions? Write to :email.',
@@ -66,9 +70,15 @@ return [
             'astrologer.portal_cancelled' => ['label' => 'Client cancelled', 'when' => 'A client cancelled an appointment or a request.'],
             'astrologer.export_ready' => ['label' => 'Practice export ready', 'when' => 'The export the owner asked for is ready.'],
             'astrologer.deletion_scheduled' => ['label' => 'Practice deletion scheduled', 'when' => 'The owner scheduled the practice for deletion; to every member.'],
+            'astrologer.deletion_scheduled_unpaid' => ['label' => 'Practice deletion scheduled (no plan)', 'when' => 'The practice was read-only for 90 days without a plan; to every member.'],
             'astrologer.deletion_cancelled' => ['label' => 'Practice deletion cancelled', 'when' => 'The owner cancelled the deletion; to every member.'],
             'astrologer.practice_deleted' => ['label' => 'Practice deleted (account too)', 'when' => 'On the day of deletion, to a member whose account goes with it.'],
             'astrologer.practice_left' => ['label' => 'Practice deleted (account stays)', 'when' => 'On the day of deletion, to a member with other practices.'],
+            'astrologer.trial_ending' => ['label' => 'Trial ends soon', 'when' => '3 days before the trial ends; to the owner.'],
+            'astrologer.read_only_trial' => ['label' => 'Trial ended — read-only', 'when' => 'The trial ended without a plan; to the owner.'],
+            'astrologer.read_only_plan' => ['label' => 'Plan ended — read-only', 'when' => 'A paid plan ended (cancelled, or the payment kept failing); to the owner.'],
+            'astrologer.deletion_warning' => ['label' => 'Deletion coming', 'when' => '14 and 3 days before a read-only practice is scheduled for deletion; to the owner.'],
+            'astrologer.trial_extended' => ['label' => 'Trial extended', 'when' => 'The operator extended the trial; the line about read-only only when it had ended.'],
             'astrologer.two_factor_reset' => ['label' => 'Two-step sign-in turned off', 'when' => 'The operator turned off two-step sign-in for the account.'],
             'astrologer.suspended' => ['label' => 'Account suspended', 'when' => 'The operator suspended the account.'],
             'astrologer.restored' => ['label' => 'Account working again', 'when' => 'The operator restored a suspended account.'],

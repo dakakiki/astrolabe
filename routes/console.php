@@ -17,6 +17,12 @@ Schedule::command('notifications:send-digests')->everyMinute()->withoutOverlappi
 // same way: claimed first, sent only to a client who can use the portal.
 Schedule::command('notifications:send-client-reminders')->everyMinute()->withoutOverlapping();
 
+// The trial and the plan (docs/spec/07, B1): ended trials and plans become read-only,
+// the owner's emails go once each (marked in subscription_notices), and a practice
+// read-only for 90 days is scheduled for deletion. Hourly: the app already reads the
+// status through the dates, so the sweep only has to catch up with them.
+Schedule::command('subscriptions:sweep')->hourlyAt(7)->withoutOverlapping();
+
 // Operations (Phase 8a): the heartbeat shows the scheduler runs (/api/v1/health),
 // and the checks email the operator about failures (astrolabe.operator.email).
 Schedule::call(fn () => HealthCheck::beat())->everyMinute()->name('health:heartbeat');

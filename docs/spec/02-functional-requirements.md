@@ -39,15 +39,23 @@ Settings → **Your data** (rokovi su odluka korisnika 8. 10. 2026, svi podesivi
 - **Koliko se čuva**: obrisano se može vratiti 30 dana, pa se briše trajno (i fajlovi sa diska); bezbednosni zapis 12 meseci; izvoz 7 dana; šifrovani backup-i 14 dana.
 - **Brisanje prakse i naloga** (vlasnik, uz lozinku): praksa se odmah zatvara i 30 dana se može otkazati, pa se briše sve, sa nalozima koji ne pripadaju drugoj praksi. Dok čeka, svaka strana vodi na ekran sa datumom brisanja, otkazivanjem i izvozom (članovi vide samo datum i odjavu); podsetnici i jutarnji mejl se ne šalju. Svi članovi dobijaju mejl kada je brisanje zakazano, otkazano i izvršeno.
 
-### Pretplata i trial (Faza 9 — odlučeno 2. 12. 2026, nije implementirano)
+### Pretplata i trial (Faza 9 — B1 implementiran 2. 12. 2026, plaćanje u B2)
 
-Pravila su u dokumentu 07; ukratko:
+Pravila su u dokumentu 07 („Stanje posle B1“ opisuje šta je napravljeno); ukratko:
 
 - **Trial:** 14 dana od registracije prakse, bez kartice. Najviše 5 klijenata, i arhivirani; 30 proračuna dnevno po kalendaru astrologa (kartica tranzita na dashboardu se ne broji); bez snimka karte na konsultaciji i bez poziva u portal. Baner pokazuje preostale dane.
 - **Paketi:** Solo ima svu astrologiju i celu praksu, bez ograničenja broja klijenata; Professional ima i klijentski portal sa brendiranjem. Studio dolazi kada se naprave timovi.
 - **Kupovina:** registrovan astrolog (trial) prelazi na pretplatu u aplikaciji. Dugme **„Upgrade“** u gornjoj traci (u trialu sa preostalim danima, npr. „Upgrade · 9 days left“; vlasnik ga vidi u trialu, u praksi samo za čitanje, dok naplata nije uspela i u paketu Solo) vodi u **Settings → Billing**: paket i status, brojači triala, uplate sa računima, izbor paketa kroz Freemius checkout i Freemius Customer Portal. Na sajtu astrolabe.online kupuje samo onaj ko želi odmah da plati; praksa se tada nalazi po potvrđenoj adresi vlasnika, a kada adresa nije ista, vlasnik preuzima kupovinu. Plaća samo vlasnik.
 - **Samo za čitanje:** posle isteka triala, posle 14 dana neuspele naplate, na kraju otkazane pretplate i posle punog refunda. Ostaju pregled, izvoz, izbor paketa i brisanje; nema podsetnika ni mejlova klijentima, a portal je zatvoren. Posle 90 dana brisanje se zakazuje kao u 8b (30 dana), uz mejlove pre toga.
 - **Professional → Solo:** portal se pauzira, a zakazani termini ostaju; povratak na Professional vraća pristup.
+- **Implementirano u B1 (2. 12. 2026):**
+  - dugme „Upgrade“ i baneri;
+  - Settings → Plan & billing: status, brojači triala, paketi i cene, a dugmad za izbor su isključena do B2;
+  - odbijanja sa porukom i dugmetom „Plan & billing“;
+  - zaključani poziv u portal, snimak karte i Branding;
+  - praksa samo za čitanje, u kojoj i dalje rade trajno brisanje klijenta, lična podešavanja obaveštenja, Feedback i zvonce;
+  - mejlovi o trialu i brisanju, koje operater menja u Admin → Notifications;
+  - „Extend trial“ u adminu.
 
 ### Admin (operater) — Faza 8c1, implementirano
 

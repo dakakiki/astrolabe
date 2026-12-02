@@ -31,6 +31,7 @@ import {
     Clock,
     ConciergeBell,
     Copy,
+    CreditCard,
     Database,
     Download,
     EllipsisVertical,
@@ -41,8 +42,10 @@ import {
     FolderOpen,
     Funnel,
     FunnelX,
+    Gem,
     Globe,
     Heading3,
+    Hourglass,
     House,
     Inbox,
     Italic,
@@ -54,6 +57,7 @@ import {
     ListOrdered,
     ListTodo,
     LocateFixed,
+    Lock,
     LogIn,
     LogOut,
     Mail,
@@ -212,6 +216,11 @@ export const icons = {
     data: Database,
     feedback: MessageSquare,
 
+    // The trial and the plans (B1)
+    upgrade: Gem,
+    plan: CreditCard,
+    locked: Lock,
+
     // Accounts and security
     signIn: LogIn,
     signOut: LogOut,
@@ -240,6 +249,7 @@ export const icons = {
     invitations: Mail,
     inbox: Inbox,
     system: Activity,
+    extendTrial: Hourglass,
 
     // Rich text editor
     bold: Bold,

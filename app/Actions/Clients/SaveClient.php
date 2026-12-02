@@ -6,6 +6,8 @@ use App\Enums\ClientStatus;
 use App\Models\Client;
 use App\Models\Tag;
 use App\Support\Activity\ActivityLog;
+use App\Support\Subscription\SubscriptionRefusal;
+use App\Support\Tenancy\CurrentWorkspace;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 
@@ -23,6 +25,7 @@ class SaveClient
     public function __construct(
         private readonly SaveBirthDetails $saveBirthDetails,
         private readonly ActivityLog $activity,
+        private readonly CurrentWorkspace $current,
     ) {}
 
     /**
@@ -32,6 +35,11 @@ class SaveClient
     {
         return DB::transaction(function () use ($client, $input) {
             $creating = ! $client->exists;
+
+            if ($creating) {
+                $this->guardTrialLimit();
+            }
+
             $previousStatus = $client->status;
             $client->fill(Arr::only($input, self::PROFILE_FIELDS));
 
@@ -72,6 +80,28 @@ class SaveClient
 
             return $client->load(['tags', 'astrologyMethods', 'birthDetails']);
         });
+    }
+
+    /**
+     * The trial's client limit (docs/spec/07): archived clients count too, or archiving
+     * would get round it. The practice's row is locked first, so two clients saved at the
+     * same moment cannot both take the last place. Converting a related person comes here
+     * as well.
+     */
+    private function guardTrialLimit(): void
+    {
+        $workspace = $this->current->get();
+        $limit = $workspace?->subscription()->clientLimit();
+
+        if ($limit === null) {
+            return;
+        }
+
+        DB::table('workspaces')->where('id', $workspace->getKey())->lockForUpdate()->first();
+
+        if (Client::query()->count() >= $limit) {
+            throw SubscriptionRefusal::clients($limit);
+        }
     }
 
     /**

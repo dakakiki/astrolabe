@@ -30,7 +30,9 @@ use Throwable;
  *   after a day, finished portal invitations after `housekeeping_days`,
  *   portal sessions past their lifetime (with the push subscriptions made in
  *   them, Phase 9c), and portal accounts with no active link after
- *   `portal.account_days`.
+ *   `portal.account_days`;
+ * - the trial's daily counts of chart calculations (B1) after a week: only
+ *   today's is read, the rest show nothing to anyone.
  *
  * Clients are never trashed: archiving is a status, and deleting a client is
  * immediate and for good (DeleteClient). Rows go with plain queries, children
@@ -167,6 +169,9 @@ final class Retention
                 ->where('created_at', '<=', $now->subMinutes(config('auth.passwords.users.expire', 60))), $dryRun),
             'app_notifications' => $this->remove(DB::table('app_notifications')
                 ->where('created_at', '<=', $now->subDays(config('astrolabe.retention.app_notifications_days'))), $dryRun),
+            // A week covers every time zone's "today" with room to spare (CalculationMeter).
+            'calculation_days' => $this->remove(DB::table('workspace_calculation_days')
+                ->where('day', '<', $now->subDays(7)->toDateString()), $dryRun),
         ];
 
         if (config('cache.default') === 'database') {

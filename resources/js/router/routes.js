@@ -166,6 +166,12 @@ const routes = [
                 name: 'settings.practice',
                 component: () => import('@/pages/settings/PracticeSettings.vue'),
             },
+            // The trial and the plans (B1, docs/spec/07 "Settings → Billing"): the owner's.
+            {
+                path: 'plan',
+                name: 'settings.subscription',
+                component: () => import('@/pages/settings/SubscriptionSettings.vue'),
+            },
             {
                 path: 'branding',
                 name: 'settings.branding',

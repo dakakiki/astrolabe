@@ -4,10 +4,12 @@ namespace App\Actions\Portal;
 
 use App\Enums\AuditEvent;
 use App\Enums\ClientStatus;
+use App\Enums\PlanFeature;
 use App\Enums\PortalAccessStatus;
 use App\Models\PortalAccess;
 use App\Models\PortalInvitation;
 use App\Models\PortalUser;
+use App\Models\Workspace;
 use App\Support\Audit\Audit;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -54,7 +56,7 @@ final class AcceptPortalInvitation
     /**
      * What the invitation page says: valid, expired, used, revoked (a newer one
      * was sent, or the access withdrawn), or unavailable (the client is
-     * archived or gone, the practice is closing).
+     * archived or gone, the practice's portal is not open).
      */
     public static function statusOf(PortalInvitation $invitation, ?PortalAccess $access): string
     {
@@ -70,10 +72,22 @@ final class AcceptPortalInvitation
 
         $client = $access->client;
 
-        if ($client === null || $client->status === ClientStatus::Archived || $access->workspace?->isPendingDeletion()) {
+        if ($client === null || $client->status === ClientStatus::Archived || ! self::portalOpen($access->workspace)) {
             return PortalInvitation::UNAVAILABLE;
         }
 
         return PortalInvitation::VALID;
+    }
+
+    /**
+     * Workspace::scopePortalOpen() for the one practice: not closing, and on the
+     * Professional plan outside the trial and read-only (docs/spec/07). An invitation
+     * sent before a move to Solo, or before the plan ran out, waits like a closing one.
+     */
+    private static function portalOpen(?Workspace $workspace): bool
+    {
+        return $workspace !== null
+            && ! $workspace->isPendingDeletion()
+            && $workspace->subscription()->allows(PlanFeature::Portal);
     }
 }

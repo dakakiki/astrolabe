@@ -24,10 +24,14 @@ use App\Notifications\PortalSignInLink;
 use App\Notifications\PracticeDeleted;
 use App\Notifications\PracticeDeletionCancelled;
 use App\Notifications\PracticeDeletionScheduled;
+use App\Notifications\PracticeDeletionWarning;
 use App\Notifications\PracticeExportReady;
+use App\Notifications\PracticeNowReadOnly;
 use App\Notifications\RegistrationInvite;
 use App\Notifications\TasksDueToday;
 use App\Notifications\TestEmail;
+use App\Notifications\TrialEndingSoon;
+use App\Notifications\TrialExtended;
 use App\Support\Notifications\ClientAppointmentFacts;
 use App\Support\Portal\Push\PushMessage;
 use Carbon\Carbon;
@@ -351,9 +355,16 @@ final class NotificationCatalog
             'astrologer.portal_cancelled' => $mail('astrologer', fn () => [$astro, $notice(PortalBookingNotice::CANCELLED)]),
             'astrologer.export_ready' => $mail('astrologer', fn () => [$astro, new PracticeExportReady($export())]),
             'astrologer.deletion_scheduled' => $mail('astrologer', fn () => [$astro, new PracticeDeletionScheduled('Vega Astrology', $now->addDays(30)->toIso8601ZuluString())]),
+            'astrologer.deletion_scheduled_unpaid' => $mail('astrologer', fn () => [$astro, new PracticeDeletionScheduled('Vega Astrology', $now->addDays(30)->toIso8601ZuluString(), unpaid: true)]),
             'astrologer.deletion_cancelled' => $mail('astrologer', fn () => [$astro, new PracticeDeletionCancelled('Vega Astrology')]),
             'astrologer.practice_deleted' => $mail('astrologer', fn () => [$someone(), new PracticeDeleted('Vega Astrology', true)]),
             'astrologer.practice_left' => $mail('astrologer', fn () => [$someone(), new PracticeDeleted('Vega Astrology', false)]),
+            // The trial and the plan (docs/spec/07, B1).
+            'astrologer.trial_ending' => $mail('astrologer', fn () => [$astro, new TrialEndingSoon('Vega Astrology', $now->addDays(3)->toIso8601ZuluString())]),
+            'astrologer.read_only_trial' => $mail('astrologer', fn () => [$astro, new PracticeNowReadOnly('Vega Astrology', PracticeNowReadOnly::TRIAL, $now->addDays(90)->toIso8601ZuluString())]),
+            'astrologer.read_only_plan' => $mail('astrologer', fn () => [$astro, new PracticeNowReadOnly('Vega Astrology', PracticeNowReadOnly::PLAN, $now->addDays(90)->toIso8601ZuluString())]),
+            'astrologer.deletion_warning' => $mail('astrologer', fn () => [$astro, new PracticeDeletionWarning('Vega Astrology', 14, $now->addDays(14)->toIso8601ZuluString())]),
+            'astrologer.trial_extended' => $mail('astrologer', fn () => [$astro, new TrialExtended('Vega Astrology', 7, $now->addDays(7)->toIso8601ZuluString(), reopened: true)]),
             'astrologer.two_factor_reset' => $mail('astrologer', fn () => [$astro, new AccountNotice(AccountNotice::TWO_FACTOR_RESET, 'You asked us by email.')]),
             'astrologer.suspended' => $mail('astrologer', fn () => [$astro, new AccountNotice(AccountNotice::SUSPENDED, 'Unpaid invoice.')]),
             'astrologer.restored' => $mail('astrologer', fn () => [$astro, new AccountNotice(AccountNotice::RESTORED, null)]),

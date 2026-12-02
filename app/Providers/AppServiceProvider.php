@@ -24,6 +24,7 @@ use App\Support\Audit\Audit;
 use App\Support\Audit\SecurityEventSubscriber;
 use App\Support\Copy\MessageTexts;
 use App\Support\Copy\OverridableTranslator;
+use App\Support\Subscription\CalculationMeter;
 use App\Support\Tenancy\CurrentWorkspace;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Auth\Notifications\VerifyEmail;
@@ -52,6 +53,8 @@ class AppServiceProvider extends ServiceProvider
     {
         // One per request or job; forgotten between them.
         $this->app->scoped(CurrentWorkspace::class);
+        // Counts the trial's engine runs once per request (docs/spec/07).
+        $this->app->scoped(CalculationMeter::class);
 
         $this->app->bind(Geocoder::class, LocalGeoNamesGeocoder::class);
 

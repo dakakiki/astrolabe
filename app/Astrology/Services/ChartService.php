@@ -14,6 +14,7 @@ use App\Models\BirthDetails;
 use App\Models\ChartCalculation;
 use App\Models\Client;
 use App\Models\RelatedPerson;
+use App\Support\Subscription\CalculationMeter;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\UniqueConstraintViolationException;
 
@@ -93,6 +94,11 @@ class ChartService
         if ($existing) {
             return $existing;
         }
+
+        // Only a new calculation counts against the trial's daily runs (docs/spec/07), so a
+        // cached chart stays readable at the limit; an unknown time's Moon range is part of
+        // this run. Resolved here rather than injected: the meter lives for one request.
+        app(CalculationMeter::class)->charge();
 
         $result = $this->engine->calculate($request);
         $houses = $result->houses;

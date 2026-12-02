@@ -3,6 +3,8 @@
 namespace Database\Factories;
 
 use App\Enums\HouseSystem;
+use App\Enums\Plan;
+use App\Enums\SubscriptionStatus;
 use App\Enums\ZodiacMode;
 use App\Models\Workspace;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -25,6 +27,9 @@ class WorkspaceFactory extends Factory
             'default_house_system' => HouseSystem::Placidus,
             'default_zodiac_mode' => ZodiacMode::Tropical,
             'default_ayanamsa' => null,
+            // Tests work on a paid practice; the trial is asked for (UserFactory::onTrial()).
+            'plan' => Plan::Professional,
+            'subscription_status' => SubscriptionStatus::Active,
         ];
     }
 }

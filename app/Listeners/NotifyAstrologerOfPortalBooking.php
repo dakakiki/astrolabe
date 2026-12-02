@@ -18,7 +18,7 @@ use Carbon\CarbonImmutable;
  * "Mejlovi (9b)"): a new booking or request, a move or a request to move, a cancellation — to the
  * person the appointment belongs to, by email, in the app or both as they chose
  * for that kind in Settings → Notifications. What the practice itself does is never announced
- * back to it, and a closing practice gets nothing.
+ * back to it, and a closing or read-only practice gets nothing.
  *
  * Inside the astrologer's quiet hours the email waits until they end — or goes
  * at once if they end only after the appointment starts (QuietHours::shift with
@@ -86,7 +86,7 @@ class NotifyAstrologerOfPortalBooking
 
         if ($astrologer === null
             || ! $astrologer->notificationPreferences()->wantsAny($notice->preference())
-            || ! Workspace::query()->whereKey($appointment->workspace_id)->whereNull('deletes_at')->exists()) {
+            || ! Workspace::query()->whereKey($appointment->workspace_id)->whereNull('deletes_at')->notReadOnly()->exists()) {
             return;
         }
 
