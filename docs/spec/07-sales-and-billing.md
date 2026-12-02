@@ -398,3 +398,23 @@ Freemius je povezan u aplikaciji. Integracija je napisana nova, bez paketa: Lara
 - probne sandbox zapise (kupac `b1.trial.check@example.com`) korisnik može da obriše.
 
 Lokalno PHP do Freemius API-ja stiže samo kada je Avast-ovo HTTPS skeniranje isključeno (greška sertifikata, `cURL error 60`); provera sertifikata u kodu ostaje uključena.
+
+## Stanje posle B3 (2. 12. 2026)
+
+Sajt (repo `astrolabe-website`, commit `28e2a68`) je urađen; korisnik je pre commita video ekrane.
+
+- **Pricing:**
+  - samo Solo i Professional;
+  - svaki paket ima dugme „Buy Solo“ odnosno „Buy Professional“, koje otvara Freemius hostovani checkout (`https://checkout.freemius.com/product/47233/plan/{plan}/?billing_cycle=monthly&currency=eur`). Na sajtu nema ključeva ni sandbox tokena;
+  - „Start your free trial“ ostaje glavni put;
+  - napomena: „+ VAT where applicable“, godina košta kao deset meseci, automatska obnova, otkazivanje bilo kad;
+  - Studio je u nacrtu, dok ne budu postojali timovi.
+- **Opisi paketa:** urađeni po rasporedu iz ovog dokumenta.
+- **FAQ:**
+  - „What happens when the trial ends?“: samo za čitanje, izvoz, posle 90 dana zakazano brisanje uz još 30 dana;
+  - „Can my clients sign in?“: portal je deo paketa Professional.
+- **Podešavanja:** paketi imaju ACF polje „Freemius plan ID“, a Customizer ima „Freemius product ID“ (47233). Podrazumevani tekstovi u temi daju isto i novoj instalaciji.
+
+Dok korisnik u Freemius-u ne podesi „Redirect Checkout to a custom URL“ → `https://app.astrolabe.online/billing/claim`, kupac posle plaćanja ostaje na Freemius strani. Kupovinu ipak dobija kad se registruje istom adresom, jer je veže webhook ili potvrda adrese.
+
+Uočeno, nije menjano: ostala dugmad na sajtu nemaju ikonice. Ako pravilo „svako dugme ima ikonicu“ važi i za sajt, to je posebna izmena.

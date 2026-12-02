@@ -469,6 +469,18 @@ Integracija je napisana nova, bez Freemius paketa. Pre commita korisnik je odobr
 - 06: webhook, ključevi, bezbednosna zaglavlja.
 - 09: Billing (B2).
 
+## B3 — sajt: kupovina na sajtu (2. 12. 2026)
+
+Korisnik: „ok, kreni sa B3“. Ekrane je video pre commita („ok, commituj“). Na sajtu su sada:
+- samo Solo i Professional, sa dugmadima za Freemius hostovani checkout;
+- Studio u nacrtu;
+- „+ VAT where applicable“, automatska obnova i otkazivanje;
+- novi FAQ o kraju triala i o portalu.
+
+Repo `astrolabe-website`, commit `28e2a68`.
+
+- 07: nova sekcija „Stanje posle B3“.
+
 ## Nedostaje dokument 08
 
 U poslatom materijalu nema dokumenta između 07 i 09. Ako postoji, treba ga uskladiti sa ovim izmenama — posebno ako se tiče notifikacija ili izveštaja.
