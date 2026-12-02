@@ -2,7 +2,8 @@
  * The practice's trial and plan in the app (docs/spec/07, B1: "Trial", "Settings → Billing",
  * "Subscription status i pristup"). The server decides everything — `workspace.subscription`
  * from /me and GET /subscription — and these helpers only word it: who sees the Upgrade
- * button, which banner shows, the plan cards and the trial's meters. Pure, covered by Vitest.
+ * button, which banner shows, the plan cards, the trial's meters and the payments (B2; Freemius
+ * itself is in lib/freemius.js). Pure, covered by Vitest.
  *
  * `subscription` is `{ status, plan, read_only, trial_ends_at, trial_days_left, grace_ends_at,
  * period_ends_at, read_only_since, deletion_on, limits: { clients, calculations },
@@ -125,8 +126,10 @@ export function usageMeters(subscription, usage) {
 
 /**
  * The plan cards for one billing interval: price as money (`prices` are whole units of
- * `currency`, e.g. 19 EUR), whether it is the plan the practice is on, and whether it can be
- * chosen. Choosing opens with the payment provider (B2); until then the buttons stay disabled.
+ * `currency`, e.g. 19 EUR), whether it is the plan the practice is on, and what its button does
+ * (B2): `'choose'` opens the Freemius checkout while there is no paid plan (trial, read-only),
+ * `'change'` the Customer Portal while one runs (active, past_due, cancelled — Freemius changes
+ * the plan with proration there), and the current plan has none (null).
  */
 export function planCards({ plans = [], currency = 'EUR', subscription = null } = {}, interval = 'monthly') {
     const current = currentPlan(subscription);
@@ -141,9 +144,49 @@ export function planCards({ plans = [], currency = 'EUR', subscription = null } 
                 key: plan.key,
                 price: Number.isFinite(whole) ? { amount: Math.round(whole * 100), currency } : null,
                 current: plan.key === current,
-                checkoutOpen: false,
+                action: plan.key === current ? null : current ? 'change' : 'choose',
             };
         });
+}
+
+/** A billing period as the API may send it — 'monthly' / 'annual', or Freemius' 1 / 12 — or null. */
+export function cycleKey(value) {
+    if (INTERVALS.includes(value)) return value;
+
+    return { 1: 'monthly', 12: 'annual' }[Number(value)] ?? null;
+}
+
+/**
+ * GET /subscription's `payments` (newest first) as Plan & billing lists them: the amount with
+ * VAT as money in minor units — negative for a refund, whatever sign Freemius gave it — the
+ * plan and period when known, and whether there is an invoice to download.
+ */
+export function paymentRows(payments) {
+    if (!Array.isArray(payments)) return [];
+
+    return payments.map((payment) => {
+        const refund = payment.type === 'refund';
+        const minor = Math.abs(Math.round(Number(payment.amount) * 100)) || 0;
+
+        return {
+            id: payment.id,
+            refund,
+            amount: { amount: refund ? -minor : minor, currency: String(payment.currency || 'EUR').toUpperCase() },
+            plan: PLANS.includes(payment.plan) ? payment.plan : null,
+            cycle: cycleKey(payment.billing_cycle),
+            paidAt: payment.paid_at,
+            invoice: payment.has_invoice === true,
+        };
+    });
+}
+
+/**
+ * A practice scheduled for deletion because it stayed read-only without a plan (B1's sweep):
+ * only a plan keeps it, so its closing screen offers Plan & billing instead of "Cancel the
+ * deletion". `/me` does not say who scheduled it; a read-only practice (no plan) stands in.
+ */
+export function deletionNeedsPlan(workspace) {
+    return Boolean(workspace?.deletion) && workspace.subscription?.read_only === true;
 }
 
 /** What a year costs against twelve months, in whole units (Annual is ten months' price). */

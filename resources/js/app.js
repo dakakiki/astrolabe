@@ -32,10 +32,14 @@ setUnauthenticatedHandler(() => {
     router.push({ name: 'login', query: { redirect: router.currentRoute.value.fullPath } });
 });
 
-// The owner scheduled the practice for deletion in another tab or on another device.
+// The owner scheduled the practice for deletion in another tab or on another device. A screen
+// still open then (Plan & billing, a purchase being activated — B2) is not left.
 setPracticeClosedHandler(async () => {
     await auth.load({ force: true });
-    router.push({ name: 'practice-deletion' });
+
+    if (!router.currentRoute.value.meta.closing) {
+        router.push({ name: 'practice-deletion' });
+    }
 });
 
 // New terms were published while the app was open: accept them first (Phase 8c).

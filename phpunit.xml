@@ -40,6 +40,12 @@
         <!-- No web push unless a test turns it on (fakePush()), whatever keys the local .env holds. -->
         <env name="VAPID_PUBLIC_KEY" value=""/>
         <env name="VAPID_PRIVATE_KEY" value=""/>
+        <!-- No Freemius keys from the local .env: the Freemius tests set made-up ones. -->
+        <env name="FREEMIUS_PRODUCT_ID" value=""/>
+        <env name="FREEMIUS_API_KEY" value=""/>
+        <env name="FREEMIUS_SECRET_KEY" value=""/>
+        <env name="FREEMIUS_PUBLIC_KEY" value=""/>
+        <env name="FREEMIUS_SANDBOX" value="false"/>
         <env name="PULSE_ENABLED" value="false"/>
         <env name="TELESCOPE_ENABLED" value="false"/>
         <env name="NIGHTWATCH_ENABLED" value="false"/>

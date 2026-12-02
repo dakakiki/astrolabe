@@ -38,6 +38,16 @@ describe('resolveNavigation', () => {
         expect(resolveNavigation(route('verify-email', { auth: true }), verified)).toEqual({ name: 'dashboard' });
     });
 
+    it('moves them on to where the account was made for, inside the app only', () => {
+        const notice = (redirect) => ({ ...route('verify-email', { auth: true }), query: { redirect } });
+
+        expect(resolveNavigation(notice('/billing/claim?license_id=5&signature=ab'), verified)).toBe(
+            '/billing/claim?license_id=5&signature=ab',
+        );
+        expect(resolveNavigation(notice('//evil.example'), verified)).toEqual({ name: 'dashboard' });
+        expect(resolveNavigation(notice('/billing/claim?signature=ab'), unverified)).toBe(true);
+    });
+
     it('lets verified users into the app', () => {
         expect(resolveNavigation(route('dashboard', { verified: true }), verified)).toBe(true);
     });
@@ -64,6 +74,15 @@ describe('resolveNavigation', () => {
             expect(resolveNavigation(route('practice-exports.link', { verified: true, closing: true }), closing)).toBe(
                 true,
             );
+        });
+
+        it('keeps Plan & billing and a purchase to claim open: a plan keeps the practice (B2)', () => {
+            expect(resolveNavigation(route('settings.subscription', { verified: true, closing: true }), closing)).toBe(
+                true,
+            );
+            expect(
+                resolveNavigation(route('billing.claim', { verified: true, closing: true, legal: true }), closing),
+            ).toBe(true);
         });
 
         it('sends people back to the app once the deletion is cancelled', () => {

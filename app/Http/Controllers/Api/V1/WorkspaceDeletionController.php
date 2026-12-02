@@ -2,17 +2,13 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Actions\Workspaces\CancelPracticeDeletion;
 use App\Actions\Workspaces\SchedulePracticeDeletion;
-use App\Enums\AuditEvent;
-use App\Enums\MembershipStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\WorkspaceResource;
-use App\Notifications\PracticeDeletionCancelled;
-use App\Support\Audit\Audit;
 use App\Support\Tenancy\CurrentWorkspace;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\Notification;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -38,7 +34,7 @@ class WorkspaceDeletionController extends Controller
         return WorkspaceResource::make($workspace);
     }
 
-    public function destroy(CurrentWorkspace $current): WorkspaceResource
+    public function destroy(Request $request, CurrentWorkspace $current, CancelPracticeDeletion $cancel): WorkspaceResource
     {
         $workspace = $current->get();
         Gate::authorize('delete', $workspace);
@@ -54,18 +50,8 @@ class WorkspaceDeletionController extends Controller
             __('workspaces.deletion_needs_plan', ['days' => config('astrolabe.subscription.read_only_days')]),
         );
 
-        $workspace->forceFill([
-            'deletion_requested_at' => null,
-            'deletion_requested_by' => null,
-            'deletes_at' => null,
-        ])->save();
-
-        Audit::record(AuditEvent::PracticeDeletionCancelled, $workspace);
-
-        Notification::send(
-            $workspace->users()->wherePivot('status', MembershipStatus::Active->value)->get(),
-            new PracticeDeletionCancelled($workspace->name, (int) $workspace->getKey()),
-        );
+        // Another request, or a plan bought a moment ago (FreemiusSync), may have cancelled it since.
+        abort_unless($cancel->handle($workspace, $request->user()), Response::HTTP_CONFLICT, __('workspaces.not_pending_deletion'));
 
         return WorkspaceResource::make($workspace);
     }

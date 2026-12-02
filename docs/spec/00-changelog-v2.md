@@ -453,6 +453,22 @@ Odluke razvoja su u dokumentu 07, „Stanje posle B1“.
 - 06: samo za čitanje i rok čuvanja brojača.
 - 09: Billing je „Plan & billing“.
 
+## B2 — Freemius u aplikaciji (2. 12. 2026)
+
+Korisnik je ključeve proizvoda upisao u `.env` sam („upisano u ENV“) i pitao da li su to sandbox ključevi, jer u podešavanjima ne vidi sandbox opciju. Provereno je u Freemius nalogu i dokumentaciji: posebnih sandbox ključeva nema, a probni režim je token u checkout-u.
+
+Integracija je napisana nova, bez Freemius paketa. Pre commita korisnik je odobrio:
+- probnu kupovinu u sandbox-u („Da, uradi probnu kupovinu“), uz privremeno isključeno Avast HTTPS skeniranje;
+- ekrane („ok, commituj“).
+
+Šta je urađeno i odluke razvoja: dokument 07, „Stanje posle B2“.
+
+- 07: nova sekcija „Stanje posle B2“ (pravila iz licence, webhook, kupovina sa sajta, podešavanja u Freemius-u pre puštanja).
+- 02: „Pretplata i trial“ — šta je implementirano u B2.
+- 05: Freemius kolone na `workspaces`, tabele `freemius_purchases`, `freemius_events`, `subscription_payments`.
+- 06: webhook, ključevi, bezbednosna zaglavlja.
+- 09: Billing (B2).
+
 ## Nedostaje dokument 08
 
 U poslatom materijalu nema dokumenta između 07 i 09. Ako postoji, treba ga uskladiti sa ovim izmenama — posebno ako se tiče notifikacija ili izveštaja.

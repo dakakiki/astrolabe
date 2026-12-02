@@ -2016,18 +2016,67 @@
                 "solo": "Choose Solo",
                 "professional": "Choose Professional"
             },
-            "opensSoon": "Subscribing opens soon. Until then your practice stays as it is."
+            "change": "Change plan",
+            "checkoutHint": "The checkout opens over this page. You pay by card or PayPal through Freemius, our reseller, who adds VAT where it applies and sends the invoice.",
+            "changeHint": "Plans change in the billing portal and the change applies right away; Freemius settles the difference.",
+            "portalPaused": "Solo has no client portal: your clients’ portal access is paused, not removed, and comes back with Professional."
         },
         "payments": {
             "title": "Payments",
             "empty": "No payments yet.",
-            "emptyHint": "Once you subscribe, each payment shows here with its invoice."
+            "emptyHint": "Once you subscribe, each payment shows here with its invoice.",
+            "refund": "Refund",
+            "planCycle": "{plan} · {cycle}",
+            "invoice": "Invoice",
+            "invoiceFailed": "The invoice could not be downloaded. Please try again."
         },
         "locks": {
             "portal": "The client portal comes with the Professional plan.",
             "branding": "Branding is part of the Professional plan. What is set here is kept and shows in the portal again with Professional.",
             "chartSnapshot": "Attaching a chart to a consultation comes with a paid plan.",
             "readOnly": "This practice is read-only. Choose a plan to make changes again."
+        },
+        "checkout": {
+            "testMode": "Test mode — no real payment.",
+            "opening": "Opening the checkout…",
+            "unavailable": "The checkout could not be loaded. Check your connection or an ad blocker, then try again.",
+            "failed": "The checkout could not be opened. Please try again.",
+            "activating": "Activating your plan…",
+            "activated": "Your plan is active. Thank you!",
+            "activationFailed": "The payment went through, but your plan is not active here yet.",
+            "activationHint": "Nothing is charged twice. Refresh in a minute; if it stays like this, send us feedback."
+        },
+        "billing": {
+            "cycle": {
+                "monthly": "Billed monthly",
+                "annual": "Billed annually"
+            },
+            "manage": "Manage billing",
+            "refresh": "Refresh",
+            "refreshed": "Your plan is up to date.",
+            "portalHint": "Card, invoices, plan changes and cancelling are in the billing portal at Freemius; it opens in a new tab.",
+            "portalFailed": "The billing portal could not be opened. Please try again.",
+            "updateCard": "Update your card",
+            "updateCardNote": "Update the card in the billing portal and the payment is tried again."
+        },
+        "claim": {
+            "eyebrow": "Plan & billing",
+            "title": "Activate your plan",
+            "working": "Activating your plan…",
+            "done": "Your plan is active",
+            "doneHint": "Thank you for subscribing — everything in your plan is open now.",
+            "failed": "The plan could not be activated.",
+            "missing": "This page activates a plan bought on astrolabe.online, from the address Freemius sends you to after paying. Open Plan & billing to see your plan.",
+            "ownerOnly": "Only the practice’s owner can activate a plan for it. Sign in with the owner’s account.",
+            "retry": "Try again",
+            "signIn": "Sign in to the practice the plan is for. New to AstroLabe? Create an account with the email address you paid with — the plan starts once you confirm it.",
+            "register": "Create an account"
+        },
+        "unpaidDeletion": {
+            "title": "Choose a plan to keep your practice",
+            "intro": "The practice has been read-only without a plan, so it is scheduled for deletion. Until that day nothing is lost; on that day everything is deleted for good. A plan keeps it, with everything in it.",
+            "choose": "Choose a plan",
+            "memberHint": "The practice’s owner can choose a plan to keep it."
         }
     },
     "notifications": {
@@ -2389,6 +2438,7 @@
             "portal_push_enabled": "Portal: notifications turned on for a device",
             "portal_push_disabled": "Portal: notifications turned off for a device",
             "subscription_expired": "Trial or plan ended — read-only",
+            "subscription_changed": "Plan or status changed (Freemius)",
             "trial_extended": "Trial extended by the operator"
         },
         "invitations": {
@@ -2911,9 +2961,27 @@
         "subscription": {
             "upgrade": "Choose a plan and subscribe",
             "open": "Open Plan & billing: your trial or plan, and the plans to choose from",
-            "choose": "Payment opens soon",
+            "choose": "Open the secure checkout for this plan",
             "retry": "Load your plan again",
-            "readOnly": "The practice is read-only — choose a plan to make changes again"
+            "readOnly": "The practice is read-only — choose a plan to make changes again",
+            "plans": {
+                "change": "Change to this plan in the billing portal — opens in a new tab"
+            },
+            "billing": {
+                "manage": "Open the billing portal: card, invoices, plan changes and cancelling — in a new tab",
+                "refresh": "Ask Freemius for the latest state of your plan and payments",
+                "updateCard": "Update your card in the billing portal — opens in a new tab"
+            },
+            "payments": {
+                "invoice": "Download the invoice for this payment as a PDF"
+            },
+            "claim": {
+                "retry": "Try to activate the plan again",
+                "register": "Create an account, then come back here to activate the plan"
+            },
+            "unpaidDeletion": {
+                "choose": "Open Plan & billing — a plan calls off the deletion"
+            }
         }
     }
 }

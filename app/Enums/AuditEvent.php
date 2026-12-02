@@ -89,6 +89,8 @@ enum AuditEvent: string
     // operator gave a trial more days (how many, and the reason).
     case SubscriptionExpired = 'subscription_expired';
     case TrialExtended = 'trial_extended';
+    // Freemius (B2): the practice's plan or its status changed (from → to, plan, cycle, how).
+    case SubscriptionChanged = 'subscription_changed';
 
     /**
      * Events that may mean someone else is trying an account; the admin's audit

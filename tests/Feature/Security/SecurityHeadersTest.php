@@ -34,6 +34,34 @@ class SecurityHeadersTest extends TestCase
             ->assertHeaderMissing('X-Powered-By');
     }
 
+    /**
+     * Freemius' checkout (B2) on the application's pages: its script, its frame, the Payment
+     * Request API in that frame and PayPal's pop-up — and nothing more; the client portal's
+     * pages keep the strict values.
+     */
+    public function test_the_application_lets_the_freemius_checkout_in_and_the_portal_does_not(): void
+    {
+        $app = $this->get('/login')->assertOk();
+        $policy = (string) $app->headers->get('Content-Security-Policy');
+
+        $this->assertMatchesRegularExpression("/script-src 'self' 'nonce-[A-Za-z0-9]+' https:\\/\\/checkout\\.freemius\\.com(;|$)/", $policy);
+        $this->assertStringContainsString("frame-src 'self' https://checkout.freemius.com;", $policy);
+        $this->assertStringContainsString("connect-src 'self';", $policy);
+        $this->assertStringContainsString("img-src 'self' data: blob:;", $policy);
+        $this->assertStringContainsString("style-src 'self' 'unsafe-inline';", $policy);
+        $this->assertStringContainsString("form-action 'self';", $policy);
+        $app->assertHeader('Cross-Origin-Opener-Policy', 'same-origin-allow-popups')
+            ->assertHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=(self "https://checkout.freemius.com"), usb=()');
+
+        $portal = $this->get('http://'.config('portal.domain').'/offline')->assertOk();
+        $portalPolicy = (string) $portal->headers->get('Content-Security-Policy');
+
+        $this->assertStringNotContainsString('freemius', $portalPolicy);
+        $this->assertStringContainsString("frame-src 'self';", $portalPolicy);
+        $portal->assertHeader('Cross-Origin-Opener-Policy', 'same-origin')
+            ->assertHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=(), usb=()');
+    }
+
     public function test_each_page_gets_its_own_nonce(): void
     {
         $first = $this->get('/login')->headers->get('Content-Security-Policy');

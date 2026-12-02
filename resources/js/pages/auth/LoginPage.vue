@@ -1,11 +1,12 @@
 <script setup>
-import { nextTick, onMounted, ref } from 'vue';
+import { computed, nextTick, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { RouterLink, useRoute, useRouter } from 'vue-router';
 
 import AppIcon from '@/components/AppIcon.vue';
 import FormField from '@/components/FormField.vue';
 import { useForm } from '@/composables/useForm';
+import { returnsToClaim } from '@/lib/freemius';
 import http from '@/lib/http';
 import { normaliseCode } from '@/lib/security';
 import { safeRedirect } from '@/router/guard';
@@ -35,8 +36,16 @@ onMounted(async () => {
     }
 });
 
+/*
+ * Where to go after signing in. A new account comes back there too, and a plan bought on the
+ * website (B2) says why the sign-in is needed, offering an account for whoever has none.
+ */
+const redirect = computed(() => safeRedirect(route.query.redirect));
+const registerRoute = computed(() => ({ name: 'register', query: redirect.value ? { redirect: redirect.value } : {} }));
+const claiming = computed(() => returnsToClaim(redirect.value));
+
 function enter() {
-    router.replace(safeRedirect(route.query.redirect) ?? { name: 'dashboard' });
+    router.replace(redirect.value ?? { name: 'dashboard' });
 }
 
 async function submit() {
@@ -85,6 +94,18 @@ function startOver() {
 
         <div v-if="route.query.reset" class="notice n-ok mb-4">{{ t('auth.reset.done') }}</div>
 
+        <div v-if="claiming" class="notice n-info mb-4 flex-col items-start">
+            <span>{{ t('subscription.claim.signIn') }}</span>
+            <RouterLink
+                v-if="registrationOpen"
+                :to="registerRoute"
+                class="btn btn-sm"
+                v-tip="t('tips.subscription.claim.register')"
+            >
+                <AppIcon name="register" />{{ t('subscription.claim.register') }}
+            </RouterLink>
+        </div>
+
         <form novalidate @submit.prevent="submit">
             <FormField v-slot="{ id, aria }" :label="t('auth.fields.email')" :error="form.errors.value.email">
                 <input
@@ -128,7 +149,7 @@ function startOver() {
 
         <div v-if="registrationOpen" class="auth-alt">
             {{ t('auth.login.noAccount') }}
-            <RouterLink :to="{ name: 'register' }">{{ t('auth.login.register') }}</RouterLink>
+            <RouterLink :to="registerRoute">{{ t('auth.login.register') }}</RouterLink>
         </div>
         <div v-else class="auth-alt">{{ t('auth.login.invitationOnly') }}</div>
     </template>

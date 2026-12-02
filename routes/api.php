@@ -26,6 +26,7 @@ use App\Http\Controllers\Api\V1\ConsultationChartController;
 use App\Http\Controllers\Api\V1\ConsultationController;
 use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\FeedbackController;
+use App\Http\Controllers\Api\V1\FreemiusWebhookController;
 use App\Http\Controllers\Api\V1\HealthController;
 use App\Http\Controllers\Api\V1\LegalAcceptanceController;
 use App\Http\Controllers\Api\V1\LegalDocumentController;
@@ -70,6 +71,12 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
         ->whereIn('document', array_keys(config('astrolabe.legal.documents')))
         ->middleware('throttle:60,1')
         ->name('legal.show');
+
+    // Freemius' webhooks (docs/spec/07, B2): no session or sign-in — the signature over the
+    // body is the proof (FreemiusWebhookController).
+    Route::post('/freemius/webhook', FreemiusWebhookController::class)
+        ->middleware('throttle:120,1')
+        ->name('freemius.webhook');
 
     // Reachable before the email address is verified, and by the admin, who has no practice.
     Route::get('/me', MeController::class)->middleware(['auth:sanctum', 'workspace:optional'])->name('me');
@@ -143,6 +150,31 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
             Route::delete('/workspace/deletion', [WorkspaceDeletionController::class, 'destroy'])
                 ->name('workspace.deletion.destroy');
 
+            // Settings → Plan & billing (docs/spec/07, B1–B2): the plan, the trial's usage, the
+            // prices and payments; buying through Freemius, claiming a website purchase, the
+            // Customer Portal and invoices. Open while read-only or closing, so a practice can
+            // always be paid for; everything but reading is the owner's (manageSubscription).
+            Route::get('/subscription', [SubscriptionController::class, 'show'])->name('subscription.show');
+            Route::get('/subscription/checkout', [SubscriptionController::class, 'checkout'])
+                ->middleware('throttle:30,1')
+                ->name('subscription.checkout');
+            Route::post('/subscription/purchases', [SubscriptionController::class, 'purchase'])
+                ->middleware('throttle:10,1')
+                ->name('subscription.purchases.store');
+            Route::post('/subscription/claims', [SubscriptionController::class, 'claim'])
+                ->middleware('throttle:10,1')
+                ->name('subscription.claims.store');
+            Route::post('/subscription/sync', [SubscriptionController::class, 'sync'])
+                ->middleware('throttle:6,1')
+                ->name('subscription.sync');
+            Route::post('/subscription/portal', [SubscriptionController::class, 'portal'])
+                ->middleware('throttle:20,1')
+                ->name('subscription.portal');
+            Route::get('/subscription/payments/{payment}/invoice', [SubscriptionController::class, 'invoice'])
+                ->whereNumber('payment')
+                ->middleware('throttle:30,1')
+                ->name('subscription.payments.invoice');
+
             // A new version of the Terms or the DPA, accepted (Phase 8c); the practice is closed until then.
             Route::post('/legal/acceptances', [LegalAcceptanceController::class, 'store'])
                 ->middleware('throttle:20,1')
@@ -154,9 +186,6 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
             Route::middleware(['practice.active', 'legal.accepted', 'practice.writable'])->group(function () {
                 // "throttle:engine" marks every endpoint that may start the ephemeris engine.
                 Route::get('/dashboard', DashboardController::class)->middleware('throttle:engine')->name('dashboard');
-
-                // Settings → Plan & billing (docs/spec/07, B1): the trial or plan, the trial's usage, the prices.
-                Route::get('/subscription', SubscriptionController::class)->name('subscription.show');
 
                 // The "Feedback" button: to the operator's admin (Phase 8c).
                 Route::post('/feedback', FeedbackController::class)

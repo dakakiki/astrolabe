@@ -34,10 +34,12 @@ class WorkspaceResource extends JsonResource
             'aspect_orbs' => $this->aspectSettings()->toArray(),
             'transit_orbs' => $this->transitSettings()->toArray(),
             'role' => $request->user()?->roleIn($this->resource)?->value,
-            // Scheduled for deletion by the owner: the SPA shows only the closing screen.
+            // Scheduled for deletion: the SPA shows only the closing screen. `by_system`: the sweep
+            // scheduled it after 90 read-only days (docs/spec/07) — a plan keeps it, not "Cancel".
             'deletion' => $this->deletes_at === null ? null : [
                 'requested_at' => $this->deletion_requested_at?->toIso8601ZuluString(),
                 'deletes_at' => $this->deletes_at->toIso8601ZuluString(),
+                'by_system' => $this->deletion_requested_by === null,
             ],
             // The trial or plan (docs/spec/07, B1): banners, the Upgrade button, locked features.
             'subscription' => $this->subscription()->toArray(),

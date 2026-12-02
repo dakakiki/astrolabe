@@ -166,11 +166,13 @@ const routes = [
                 name: 'settings.practice',
                 component: () => import('@/pages/settings/PracticeSettings.vue'),
             },
-            // The trial and the plans (B1, docs/spec/07 "Settings → Billing"): the owner's.
+            // The trial and the plans (B1, docs/spec/07 "Settings → Billing"): the owner's. Open
+            // while the practice is closing: a plan is what calls off an unpaid deletion (B2).
             {
                 path: 'plan',
                 name: 'settings.subscription',
                 component: () => import('@/pages/settings/SubscriptionSettings.vue'),
+                meta: { closing: true },
             },
             {
                 path: 'branding',
@@ -291,6 +293,15 @@ const routes = [
         name: 'legal.show',
         component: () => import('@/pages/legal/LegalDocumentPage.vue'),
         meta: { layout: 'bare' },
+    },
+
+    // A plan bought on the website comes back here with Freemius' signed query (B2): the owner
+    // claims it for the practice. Open while the practice is closing or new terms wait, like paying.
+    {
+        path: '/billing/claim',
+        name: 'billing.claim',
+        component: () => import('@/pages/billing/ClaimPurchasePage.vue'),
+        meta: { verified: true, closing: true, legal: true, layout: 'auth' },
     },
 
     // A practice scheduled for deletion shows only this (Phase 8b).

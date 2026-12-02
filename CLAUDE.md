@@ -87,7 +87,18 @@ before starting a phase. The user communicates in Serbian.
   `withoutMiddleware('practice.writable')` and is pinned in `RouteProtectionTest::WRITABLE_WHEN_READ_ONLY`.
   `UserFactory::withWorkspace()` gives tests a paid Professional practice; `onTrial()` a trial one.
   `subscriptions:sweep` (hourly) stores expiry, sends the trial/deletion emails once and schedules the
-  deletion after 90 read-only days (`SchedulePracticeDeletion`). Freemius (checkout, webhooks) is B2.
+  deletion after 90 read-only days (`SchedulePracticeDeletion`).
+- Freemius (B2; `docs/spec/07`, "Stanje posle B2"): no SDK — `App\Support\Freemius\FreemiusApi` (Laravel
+  `Http`, Bearer `FREEMIUS_API_KEY`, product scope) and the CDN checkout script. `FreemiusSync::license()`
+  is the ONLY writer of the subscription columns from Freemius: it re-fetches the license (+ subscription,
+  payments) and maps it (active / cancelled / past_due with our 14-day grace / expired). Never trust
+  browser data or webhook payloads for access — always re-fetch. Webhook `POST /api/v1/freemius/webhook`
+  checks `x-signature` (HMAC-SHA256 of the raw body, secret key), dedupes on the event id
+  (`freemius_events`) and queues `ProcessFreemiusEvent`. Buyers are matched by email (Freemius has no
+  passthrough field); website purchases are claimed via the signed redirect (`FreemiusSignature`).
+  Sandbox = a checkout token from the secret key, only with `FREEMIUS_SANDBOX=true`; there are no
+  sandbox keys. Tests use made-up keys (`phpunit.xml` blanks `FREEMIUS_*`) and
+  `Http::preventStrayRequests()`. Locally PHP reaches the API only with Avast's HTTPS scanning off.
 - Two-factor sign-in is Fortify's TOTP (`confirm` + `confirmPassword`). The SPA gets
   `two_factor: true` from login and then posts the code to `/auth/two-factor-challenge`; Fortify
   takes each code once, so a test that signs in twice in one window uses the next code.

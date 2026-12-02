@@ -339,3 +339,62 @@ Korisnik je 2. 12. 2026 izabrao podelu na tri dela: **B1** (trial i paketi u apl
 - kupovina pre registracije preskače trial.
 
 Pre B2 korisnik upisuje sandbox ključeve u `.env` (nikad u chat).
+
+## Stanje posle B2 (2. 12. 2026)
+
+Freemius je povezan u aplikaciji. Integracija je napisana nova, bez paketa: Laravel `Http` klijent i Freemius-ov checkout skript sa CDN-a. Korisnik je pre commita video ekrane. Proveru je radio razvoj u lokalnoj aplikaciji, uz pravi Freemius sandbox: probna kupovina Solo mesečno sa test karticom 4242 na probnom nalogu u trialu.
+
+**Šta radi:**
+
+- **Ključevi:** u `.env` su `FREEMIUS_PRODUCT_ID`, `FREEMIUS_API_KEY` (Bearer token), `FREEMIUS_SECRET_KEY`, `FREEMIUS_PUBLIC_KEY` i `FREEMIUS_SANDBOX`. Posebnih sandbox ključeva nema. Probni režim je token u checkout-u, izračunat iz secret key-a, i postoji samo kada je `FREEMIUS_SANDBOX=true`; na produkciji je `false`. U testovima se pravi ključevi nikad ne čitaju.
+- **Kupovina u aplikaciji** (Settings → Plan & billing; trial, samo za čitanje, istekla pretplata): „Choose Solo/Professional“ otvara Freemius checkout za izabrani paket i period. Adresa vlasnika je upisana i zaključana, a u probnom režimu stoji „Test mode — no real payment“. Posle plaćanja aplikacija proverava licencu preko Freemius API-ja: licenca mora postojati, a adresa kupca biti adresa vlasnika. Tek tada vezuje licencu za praksu i iz nje računa paket i status.
+- **Pravila iz licence** (`FreemiusSync`, jedino mesto koje menja pretplatu):
+
+| Licenca | Pretplata | Praksa |
+|---|---|---|
+| aktivna, ističe kasnije ili nema kraj | obnavlja se | `active` do isteka licence |
+| aktivna | otkazana | `cancelled` do isteka licence |
+| istekla | Freemius još pokušava naplatu | `past_due`: 14 dana punog pristupa od prve neuspele naplate, mejl „Payment failed“ jednom |
+| istekla | ne obnavlja se | `expired` (samo za čitanje) od isteka |
+| otkazana („Refund & Cancel“, kraj pokušaja naplate, ručno) ili obrisana | — | `past_due` dok traje grace, inače `expired` od sada |
+
+- **Prelaz u paket:** izbor paketa iz triala ili iz prakse samo za čitanje briše oznake mejlova. Brisanje koje je zakazao sistem (posle 90 dana bez paketa) otkazuje se, uz mejl iz 8b.
+- **Probni i pravi zapisi:** probne licence (`environment` = 1) važe samo u probnom režimu.
+- **Nepoznat plan:** licenca za plan koji aplikacija ne zna ne menja ništa i beleži se u log.
+- **Audit:** `subscription_changed` beleži samo stvarnu promenu.
+- **Uplate:** posle svake provere uplate i povraćaji upisuju se u `subscription_payments`. Lista je u Plan & billing; „Invoice“ preuzima PDF računa preko aplikacije, pa token ne ide u pregledač.
+- **Na plaćenom paketu:**
+  - „Manage billing“ otvara Freemius Customer Portal (kartica, računi, otkazivanje) preko jednokratnog linka koji važi 5 minuta;
+  - „Change plan“ vodi u portal na pretplate; Freemius odmah menja paket i računa razliku;
+  - „Refresh“ ponovo čita licencu;
+  - posle neuspele naplate dugme „Update your card“ vodi u portal.
+- **Webhook-ovi** (`POST /api/v1/freemius/webhook`, na serveru):
+  - proverava se potpis (`x-signature`, HMAC-SHA256 tela sa secret key-om);
+  - događaj drugog proizvoda se zanemaruje;
+  - isti događaj se obrađuje jednom (`freemius_events`);
+  - obrada ide u pozadini: ponovo se čita licenca. `license.created` vezuje kupovinu sa sajta za praksu čiji vlasnik ima istu potvrđenu adresu, i to samo kada je takva praksa tačno jedna.
+- **Kupovina sa sajta:** `/billing/claim` prima povratak posle kupovine sa Freemius potpisom. Prijavljeni vlasnik preuzima kupovinu za svoju praksu, a gost se prvo prijavi ili registruje i vrati na istu adresu. Ko kupi pre registracije, kupovinu dobija čim potvrdi adresu; trial tada odmah prelazi u paket.
+- **Dostupno i bez plaćenog paketa:** sve rute za plaćanje rade i u praksi samo za čitanje i dok čeka brisanje. Ekran zatvorene prakse posle 90 dana bez paketa nudi „Choose a plan to keep your practice“.
+- **Bezbednosna zaglavlja aplikacije** (portal ostaje strog):
+  - CSP pušta `https://checkout.freemius.com` u `script-src` i `frame-src`;
+  - `Cross-Origin-Opener-Policy: same-origin-allow-popups` (zbog PayPal prozora);
+  - `Permissions-Policy` dozvoljava `payment` za checkout.
+- **Podaci:** kupovine (`freemius_purchases`) i uplate (`subscription_payments`) brišu se sa praksom, a ne ulaze u izvoz prakse. Kupovine koje niko ne preuzme i zapisi webhook-ova brišu se posle 90 dana.
+
+**Odluke razvoja (prijavljene korisniku 2. 12. 2026):**
+
+1. Licenca bez datuma isteka je aktivna bez kraja.
+2. Mejl „Payment failed“ ide ponovo pri svakoj novoj neuspeloj naplati, posle povratka u aktivan paket.
+3. Ponovljena potvrda iste kupovine za istu praksu je uspeh, a ne greška; webhook ili potvrda adrese mogu stići prvi.
+4. Pri prelasku sa Professional na Solo aplikacija prikazuje broj klijenata sa pristupom portalu.
+5. Iznosi uplata su u evrima sa PDV-om (npr. 22,80).
+
+**Pre puštanja, u Freemius-u (korisnik):**
+
+- Webhooks → Listeners → „Add Webhook“ → `https://app.astrolabe.online/api/v1/freemius/webhook`, svi događaji;
+- Plans → Customization → „Redirect Checkout to a custom URL“ → `https://app.astrolabe.online/billing/claim` (za kupovinu sa sajta, B3);
+- Store → adresa pošiljaoca mejlova kupcima: sada je navedena lična adresa korisnika, a predlog je adresa domena;
+- prodavnici dodati link na Terms i logo;
+- probne sandbox zapise (kupac `b1.trial.check@example.com`) korisnik može da obriše.
+
+Lokalno PHP do Freemius API-ja stiže samo kada je Avast-ovo HTTPS skeniranje isključeno (greška sertifikata, `cURL error 60`); provera sertifikata u kodu ostaje uključena.

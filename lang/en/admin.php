@@ -79,6 +79,7 @@ return [
             'astrologer.read_only_plan' => ['label' => 'Plan ended — read-only', 'when' => 'A paid plan ended (cancelled, or the payment kept failing); to the owner.'],
             'astrologer.deletion_warning' => ['label' => 'Deletion coming', 'when' => '14 and 3 days before a read-only practice is scheduled for deletion; to the owner.'],
             'astrologer.trial_extended' => ['label' => 'Trial extended', 'when' => 'The operator extended the trial; the line about read-only only when it had ended.'],
+            'astrologer.payment_failed' => ['label' => 'Payment failed', 'when' => 'A renewal could not be charged; once per failure, to the owner. The plan keeps working for 14 days.'],
             'astrologer.two_factor_reset' => ['label' => 'Two-step sign-in turned off', 'when' => 'The operator turned off two-step sign-in for the account.'],
             'astrologer.suspended' => ['label' => 'Account suspended', 'when' => 'The operator suspended the account.'],
             'astrologer.restored' => ['label' => 'Account working again', 'when' => 'The operator restored a suspended account.'],

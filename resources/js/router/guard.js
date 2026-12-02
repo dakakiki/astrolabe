@@ -22,9 +22,9 @@
  * two-factor sign-in is on only the admin's Security screen. Astrologers never
  * see admin screens (the server refuses them anyway).
  *
- * @param {{ name?: string, fullPath: string, meta: Record<string, unknown> }} to
+ * @param {{ name?: string, fullPath: string, meta: Record<string, unknown>, query?: Record<string, unknown> }} to
  * @param {{ user: { email_verified: boolean, is_admin?: boolean, two_factor_enabled?: boolean, legal?: { pending: string[] } | null } | null, workspace?: { deletion: object | null } | null }} session
- * @returns {true | { name: string, query?: Record<string, string> }}
+ * @returns {true | string | { name: string, query?: Record<string, string> }}
  */
 export function resolveNavigation(to, { user, workspace = null }) {
     const { guest, auth, verified, closing, legal, admin } = to.meta;
@@ -55,8 +55,9 @@ export function resolveNavigation(to, { user, workspace = null }) {
         return { name: 'verify-email' };
     }
 
+    // Verified meanwhile: on to where the account was made for (a plan to claim, B2), or home.
     if (to.name === 'verify-email' && user?.email_verified) {
-        return home;
+        return safeRedirect(to.query?.redirect) ?? home;
     }
 
     const closed = Boolean(workspace?.deletion);

@@ -32,7 +32,9 @@ use Throwable;
  *   them, Phase 9c), and portal accounts with no active link after
  *   `portal.account_days`;
  * - the trial's daily counts of chart calculations (B1) after a week: only
- *   today's is read, the rest show nothing to anyone.
+ *   today's is read, the rest show nothing to anyone;
+ * - Freemius (B2): a website purchase nobody claimed, and the record of webhook
+ *   events (kept only to take each once), after `freemius.keep_days`.
  *
  * Clients are never trashed: archiving is a status, and deleting a client is
  * immediate and for good (DeleteClient). Rows go with plain queries, children
@@ -172,6 +174,13 @@ final class Retention
             // A week covers every time zone's "today" with room to spare (CalculationMeter).
             'calculation_days' => $this->remove(DB::table('workspace_calculation_days')
                 ->where('day', '<', $now->subDays(7)->toDateString()), $dryRun),
+            // Freemius (B2): a website purchase nobody claimed (the buyer's address goes with
+            // it; Freemius keeps the purchase), and the record of webhook events taken in.
+            'freemius_purchases' => $this->remove(DB::table('freemius_purchases')
+                ->whereNull('workspace_id')
+                ->where('created_at', '<=', $now->subDays(config('astrolabe.freemius.keep_days'))), $dryRun),
+            'freemius_events' => $this->remove(DB::table('freemius_events')
+                ->where('received_at', '<=', $now->subDays(config('astrolabe.freemius.keep_days'))), $dryRun),
         ];
 
         if (config('cache.default') === 'database') {

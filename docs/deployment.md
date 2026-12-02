@@ -57,7 +57,7 @@ Ništa od ovoga ne ide u repo ni u chat osim onoga što je označeno.
 - [x] **Linux `swetest`:** `scripts/build-swetest.sh` (Faza 8c2) gradi ga iz izvornog koda na fiksiranom commit-u i donosi fajlove efemerida (`sepl_18.se1`, `semo_18.se1`, `seas_18.se1`) uz proveru SHA-256; isti postupak radi u CI-ju od 9. 10. 2026. Adresa izvornog repozitorijuma je u ugovoru o licenci i u GitHub secret-u `SWISSEPH_SOURCE` — ne upisuje se u repo (ugovor, tačka 9); na serveru se zadaje pri pokretanju koraka `swetest`.
 - [x] **Skripte za server:** `deploy/` (4. 11. 2026), proverene u CI-ju.
 - [ ] **Pravni tekstovi:** pravnik je pregledao Terms, DPA i Privacy Policy (`docs/legal-review.md`), podaci radnje i pravila naplate su upisani, a konačna verzija je objavljena kao nov fajl bez `draft: true` — pre prvog korisnika, koji je prihvata pri registraciji.
-- [ ] **Trial i naplata (Freemius):** trial od 14 dana sa ograničenjima i read-only posle njega, paketi, checkout i webhook-ovi (dokument 07) — bez toga trial istekne, a niko ne može da plati.
+- [ ] **Trial i naplata (Freemius):** trial od 14 dana sa ograničenjima i read-only posle njega, paketi, checkout i webhook-ovi (dokument 07) — bez toga trial istekne, a niko ne može da plati. Na serveru: ključevi `FREEMIUS_*` (tabela ispod, `FREEMIUS_SANDBOX=false`); u Freemius-u (proizvod → Integrations → Webhooks) adresa webhook-a **`https://app.astrolabe.online/api/v1/freemius/webhook`** za sve događaje (aplikacija proverava `x-signature` tajnim ključem i sama pita API za licencu); probna kupovina u sandbox-u lokalno, zatim kontrolisana prava kupovina na produkciji.
 
 ## Server (CX33) — šta radi `deploy/provision.sh`
 
@@ -122,7 +122,10 @@ Pravi ga korak `app` iz `deploy/files/env.template`. Samo nazivi i vrednosti koj
 | `BACKUP_KEEP` | `14` (dnevnih kopija na serveru, a time i na Storage Box-u) |
 | `BACKUP_DUMP_BINARY` / `BACKUP_CLIENT_BINARY` | `mariadb-dump` / `mariadb` (iz paketa MariaDB 11.8) |
 | `BACKUP_OFFSITE_MARKER` | `/var/www/astrolabe/storage/app/private/offsite-backup.ok` (korak `offsite`) — fajl koji kopija na Storage Box dodirne posle svakog uspeha; stariji od 26 h → `/api/v1/health` stavka `backup_offsite` pada |
-| `RETENTION_DELETED_DAYS` / `RETENTION_AUDIT_LOG_MONTHS` / `PRACTICE_DELETION_DAYS` | `30` / `12` / `30` (odluke korisnika 8. 10. 2026) |
+| `FREEMIUS_PRODUCT_ID` | `47233` (proizvod AstroLabe, dokument 07 „Stanje u Freemius-u“) — nije tajna |
+| `FREEMIUS_API_KEY` / `FREEMIUS_SECRET_KEY` / `FREEMIUS_PUBLIC_KEY` | Freemius → proizvod → Settings → API & Keys („API Bearer Authorization Token“, `sk_…`, `pk_…`); **korisnik** kuca sva tri: `sudo bash /var/www/astrolabe/deploy/bin/set-env.sh --secret FREEMIUS_API_KEY` (pa isto za `FREEMIUS_SECRET_KEY` i `FREEMIUS_PUBLIC_KEY`). Bez sva četiri ključa aplikacija ništa ne prodaje (503) i odbija svaki webhook |
+| `FREEMIUS_SANDBOX` | **`false`** — uvek na produkciji: `true` prihvata probne kupovine (environment 1) i daje checkout-u sandbox token, samo lokalno i na probnom serveru |
+| `FREEMIUS_STORE_ID` / `FREEMIUS_PLAN_SOLO` / `FREEMIUS_PLAN_PROFESSIONAL` | ne postavljaju se — podrazumevano `23237` / `83182` / `83183` (`config/astrolabe.php`); menjaju se samo ako se planovi u Freemius-u naprave ponovo |
 | `EXPORT_LINK_HOURS` / `EXPORT_KEEP_DAYS` | `24` / `7` |
 | `LOG_STACK` / `LOG_LEVEL` | `daily` (14 dana logova) / `info` |
 | `DB_TIMEZONE` | ne postavlja se — podrazumevano `+00:00`: sesija baze uvek u UTC-u, bez obzira na zonu servera (Faza 8c2) |

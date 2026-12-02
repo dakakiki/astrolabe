@@ -41,7 +41,7 @@ class SubscriptionEndpointTest extends TestCase
             ->assertJsonPath('data.subscription.trial_days_left', 14)
             ->assertJsonPath('data.subscription.limits', ['clients' => 5, 'calculations' => 30])
             // Archived clients count against the limit; deleted ones do not.
-            ->assertJsonPath('data.usage', ['clients' => 3, 'calculations_today' => 12])
+            ->assertJsonPath('data.usage', ['clients' => 3, 'calculations_today' => 12, 'portal_clients' => 0])
             ->assertJsonPath('data.plans', [
                 ['key' => 'solo', 'prices' => ['monthly' => 19, 'annual' => 190]],
                 ['key' => 'professional', 'prices' => ['monthly' => 29, 'annual' => 290]],
@@ -78,7 +78,8 @@ class SubscriptionEndpointTest extends TestCase
             ->assertJsonPath('data.usage.clients', 0);
     }
 
-    public function test_it_needs_a_signed_in_member_of_an_open_practice(): void
+    /** B2: a closing practice is kept by paying, so its plan page stays open. */
+    public function test_it_needs_a_signed_in_member_and_stays_open_while_the_practice_closes(): void
     {
         Notification::fake();
         $this->getJson('/api/v1/subscription')->assertUnauthorized();
@@ -87,7 +88,10 @@ class SubscriptionEndpointTest extends TestCase
         $this->actingAs($owner)->postJson('/api/v1/workspace/deletion', ['password' => 'password'])->assertOk();
 
         $this->actingAs($owner)->getJson('/api/v1/subscription')
-            ->assertForbidden()
-            ->assertJsonPath('code', 'practice_pending_deletion');
+            ->assertOk()
+            ->assertJsonPath('data.subscription.status', 'trialing')
+            ->assertJsonPath('data.freemius', ['linked' => false, 'sandbox' => false])
+            ->assertJsonPath('data.billing_cycle', null)
+            ->assertJsonPath('data.payments', []);
     }
 }

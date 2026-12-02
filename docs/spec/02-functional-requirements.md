@@ -39,7 +39,7 @@ Settings → **Your data** (rokovi su odluka korisnika 8. 10. 2026, svi podesivi
 - **Koliko se čuva**: obrisano se može vratiti 30 dana, pa se briše trajno (i fajlovi sa diska); bezbednosni zapis 12 meseci; izvoz 7 dana; šifrovani backup-i 14 dana.
 - **Brisanje prakse i naloga** (vlasnik, uz lozinku): praksa se odmah zatvara i 30 dana se može otkazati, pa se briše sve, sa nalozima koji ne pripadaju drugoj praksi. Dok čeka, svaka strana vodi na ekran sa datumom brisanja, otkazivanjem i izvozom (članovi vide samo datum i odjavu); podsetnici i jutarnji mejl se ne šalju. Svi članovi dobijaju mejl kada je brisanje zakazano, otkazano i izvršeno.
 
-### Pretplata i trial (Faza 9 — B1 implementiran 2. 12. 2026, plaćanje u B2)
+### Pretplata i trial (Faza 9 — B1 i B2 implementirani 2. 12. 2026; sajt u B3)
 
 Pravila su u dokumentu 07 („Stanje posle B1“ opisuje šta je napravljeno); ukratko:
 
@@ -56,6 +56,13 @@ Pravila su u dokumentu 07 („Stanje posle B1“ opisuje šta je napravljeno); u
   - praksa samo za čitanje, u kojoj i dalje rade trajno brisanje klijenta, lična podešavanja obaveštenja, Feedback i zvonce;
   - mejlovi o trialu i brisanju, koje operater menja u Admin → Notifications;
   - „Extend trial“ u adminu.
+- **Implementirano u B2 (2. 12. 2026):**
+  - Freemius checkout u Plan & billing, sa oznakom „Test mode“ u probnom režimu; posle plaćanja paket se aktivira odmah, jer aplikacija proverava licencu kod Freemius-a;
+  - na plaćenom paketu „Manage billing“, „Change plan“, „Update your card“ i „Refresh“;
+  - lista uplata sa računom;
+  - preuzimanje kupovine sa sajta (`/billing/claim`); kupovina pre registracije pripada nalogu kada potvrdi adresu;
+  - izbor paketa otkazuje brisanje koje je zakazao sistem;
+  - mejl „Payment failed“.
 
 ### Admin (operater) — Faza 8c1, implementirano
 

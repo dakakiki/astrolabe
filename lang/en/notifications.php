@@ -129,6 +129,14 @@ return [
             'reopened' => 'The practice is no longer read-only: you can add and change things again, and everything is as you left it.',
             'action' => 'See your plan',
         ],
+        // A renewal was not paid (B2): once per failed spell.
+        'payment_failed' => [
+            'subject' => 'Your AstroLabe payment did not go through',
+            'line' => 'The renewal of the plan of :practice could not be charged — the card may have expired or been declined.',
+            'keeps' => 'Everything keeps working until :date while the payment is tried again. Update your card before then to keep the plan.',
+            'after' => 'Without a payment by then, the practice becomes read-only; nothing is deleted.',
+            'action' => 'Update your card',
+        ],
     ],
 
     'digest_in_quiet_hours' => 'Choose a time outside your quiet hours.',

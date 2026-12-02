@@ -208,6 +208,34 @@ return [
         ],
     ],
 
+    /*
+    | Freemius (docs/spec/07, B2): the checkout, the webhooks, the Customer Portal and the
+    | REST API, which is the source of truth for every license. The keys come from the
+    | product's Settings → API & Keys and live only in .env (secrets through
+    | `deploy/bin/set-env.sh --secret`). `sandbox` lets test purchases (environment 1) in and
+    | gives the checkout its sandbox token; production keeps it false. Without the four keys
+    | nothing is bought or synced (503) and every webhook is refused.
+    */
+    'freemius' => [
+        'product_id' => (int) env('FREEMIUS_PRODUCT_ID') ?: null,
+        'store_id' => (int) env('FREEMIUS_STORE_ID', 23237),
+        // The product's "API Bearer Authorization Token".
+        'api_token' => env('FREEMIUS_API_KEY'),
+        'secret_key' => env('FREEMIUS_SECRET_KEY'),
+        'public_key' => env('FREEMIUS_PUBLIC_KEY'),
+        'sandbox' => (bool) env('FREEMIUS_SANDBOX', false),
+        'api_base' => env('FREEMIUS_API_BASE', 'https://api.freemius.com/v1'),
+        // Freemius plan ids by the plan's unique name (App\Enums\Plan).
+        'plans' => [
+            'solo' => (int) env('FREEMIUS_PLAN_SOLO', 83182),
+            'professional' => (int) env('FREEMIUS_PLAN_PROFESSIONAL', 83183),
+        ],
+        // Seconds per API request.
+        'timeout' => (int) env('FREEMIUS_TIMEOUT', 10),
+        // A purchase nobody claimed, and the record of a webhook event, go after this many days.
+        'keep_days' => 90,
+    ],
+
     'retention' => [
         'deleted_days' => (int) env('RETENTION_DELETED_DAYS', 30),
         'audit_log_months' => (int) env('RETENTION_AUDIT_LOG_MONTHS', 12),

@@ -1,19 +1,40 @@
 <script setup>
-import { ref } from 'vue';
+import { onBeforeUnmount, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { useRouter } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 
 import AppIcon from '@/components/AppIcon.vue';
 import FormField from '@/components/FormField.vue';
 import { useForm } from '@/composables/useForm';
 import http from '@/lib/http';
+import { safeRedirect } from '@/router/guard';
 import { useAuthStore } from '@/stores/auth';
 import { useToastStore } from '@/stores/toast';
 
 const { t } = useI18n();
 const auth = useAuthStore();
 const toast = useToastStore();
+const route = useRoute();
 const router = useRouter();
+
+/*
+ * An account made to claim a plan bought on the website (B2) has somewhere to go back to. The
+ * emailed link usually opens in another tab; when this one is looked at again and the address
+ * is confirmed by then, it goes on there (the guard sends a verified account to `redirect`).
+ */
+const redirect = safeRedirect(route.query.redirect);
+
+async function goOnIfVerified() {
+    if (document.visibilityState !== 'visible') return;
+
+    await auth.load({ force: true }).catch(() => {});
+    if (auth.isVerified) router.replace(redirect);
+}
+
+onMounted(() => {
+    if (redirect) document.addEventListener('visibilitychange', goOnIfVerified);
+});
+onBeforeUnmount(() => document.removeEventListener('visibilitychange', goOnIfVerified));
 
 const resend = useForm({});
 const changingEmail = ref(false);
@@ -42,7 +63,7 @@ async function updateEmail() {
 
 async function signOut() {
     await auth.logout();
-    router.push({ name: 'login' });
+    router.push({ name: 'login', query: redirect ? { redirect } : {} });
 }
 </script>
 

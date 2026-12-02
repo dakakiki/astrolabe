@@ -1,6 +1,6 @@
 # Status projekta — AstroLabe
 
-Stanje na dan **15. 10. 2026** — Faze 0–7 su završene; u **Fazi 8 (zatvorena beta)** urađeni su **8a — bezbednost i audit**, **8b — životni ciklus podataka**, **8c1 — admin operatera i Feedback** i **8c2 — pravni dokumenti, performanse i Linux `swetest` u CI-ju**. **Beta (8d produkcija, 8e testeri) za sada čeka** (korisnik, 9. 10. 2026; potvrđeno 15. 10. 2026). U **Fazi 9** urađeni su **9a — klijentski portal: pristup i pregled** (9. 10. 2026), **9b — zakazivanje u portalu** i **9c — PWA za klijente** (oba 15. 10. 2026) — plan iz `docs/spec/12-client-portal-and-pwa.md` je završen; sledeći korak bira korisnik (vidi „Sledeće“). **4. 11. 2026:** hosting i produkcija se vode u posebnoj sesiji; odluke za 8d su donete i skripte za server su u `deploy/` (vidi „Plan 8d“), a server još nije spreman. **13. 11. 2026: zatvorene bete nema** — registracija je otvorena, pozivi su samo lični, a aplikacija se pušta kada su gotovi 8d, licenca, pravni tekstovi i naplata sa trialom od 14 dana (vidi „Ključne odluke“ — „Bez zatvorene bete“ i „Sledeće“). **2. 12. 2026:** dogovorena su pravila naplate — paketi, trial, pretplata, kupovina na sajtu i u Settings → Billing (dokument 07; „Ključne odluke“ — „Naplata“). **B1 — trial i paketi u aplikaciji — urađen 2. 12. 2026**; slede **B2 — Freemius** i **B3 — sajt**. Ovaj dokument je polazna tačka za svaku novu radnu sesiju: šta je gotovo, gde se šta nalazi, šta je odlučeno i šta sledi.
+Stanje na dan **15. 10. 2026** — Faze 0–7 su završene; u **Fazi 8 (zatvorena beta)** urađeni su **8a — bezbednost i audit**, **8b — životni ciklus podataka**, **8c1 — admin operatera i Feedback** i **8c2 — pravni dokumenti, performanse i Linux `swetest` u CI-ju**. **Beta (8d produkcija, 8e testeri) za sada čeka** (korisnik, 9. 10. 2026; potvrđeno 15. 10. 2026). U **Fazi 9** urađeni su **9a — klijentski portal: pristup i pregled** (9. 10. 2026), **9b — zakazivanje u portalu** i **9c — PWA za klijente** (oba 15. 10. 2026) — plan iz `docs/spec/12-client-portal-and-pwa.md` je završen; sledeći korak bira korisnik (vidi „Sledeće“). **4. 11. 2026:** hosting i produkcija se vode u posebnoj sesiji; odluke za 8d su donete i skripte za server su u `deploy/` (vidi „Plan 8d“), a server još nije spreman. **13. 11. 2026: zatvorene bete nema** — registracija je otvorena, pozivi su samo lični, a aplikacija se pušta kada su gotovi 8d, licenca, pravni tekstovi i naplata sa trialom od 14 dana (vidi „Ključne odluke“ — „Bez zatvorene bete“ i „Sledeće“). **2. 12. 2026:** dogovorena su pravila naplate — paketi, trial, pretplata, kupovina na sajtu i u Settings → Billing (dokument 07; „Ključne odluke“ — „Naplata“). **B1 — trial i paketi u aplikaciji** i **B2 — Freemius u aplikaciji** urađeni su 2. 12. 2026; sledi **B3 — sajt**. Ovaj dokument je polazna tačka za svaku novu radnu sesiju: šta je gotovo, gde se šta nalazi, šta je odlučeno i šta sledi.
 
 ## Gde je šta
 
@@ -271,6 +271,17 @@ Testovi posle Faze 9c: **761 PHP** (7109 provera) i **400 Vitest** — za PWA i 
     - „Extend trial“ u adminu.
 
     Odluke razvoja i šta ostaje za B2 su u dokumentu 07, „Stanje posle B1“. Lokalno postoji probni nalog `b1.trial.check@example.com` (lozinka samo u scratchpad-u sesije „Payment“), u trialu, sa 3 klijenta.
+  - **B2 — Freemius u aplikaciji (2. 12. 2026).** Ključeve je korisnik upisao u `.env`; posebnih sandbox ključeva nema, probni režim je token u checkout-u (`FREEMIUS_SANDBOX=true` lokalno, `false` na produkciji). Integracija je nova, bez paketa. Urađeno:
+    - checkout u Plan & billing i aktivacija paketa provere licence preko Freemius API-ja;
+    - pravila iz licence (`FreemiusSync`): active, cancelled, past_due sa 14 dana grace-a, expired;
+    - webhook sa proverom potpisa i jednokratnom obradom;
+    - kupovina sa sajta preko `/billing/claim`, a kupovina pre registracije posle potvrde adrese;
+    - uplate sa računima, Customer Portal (Manage billing, Change plan, Update your card), Refresh;
+    - izbor paketa otkazuje brisanje koje je zakazao sistem;
+    - mejl „Payment failed“;
+    - CSP, COOP i Permissions-Policy puštaju samo Freemius checkout.
+
+    Provereno probnom kupovinom u pravom sandbox-u (Solo mesečno, kartica 4242): paket, uplata, PDF računa i link za portal rade. Lokalno PHP do Freemius API-ja stiže samo kada je Avast HTTPS skeniranje isključeno. Detalji i odluke razvoja su u dokumentu 07, „Stanje posle B2“.
 
 ## Otvoreno — čeka odluku ili akciju
 
@@ -291,12 +302,10 @@ Testovi posle Faze 9c: **761 PHP** (7109 provera) i **400 Vitest** — za PWA i 
 15. Odloženo iz Faze 7c: Notification Center (zvonce, tabela `notifications`), push i uređaji (PWA) — **push klijentima urađen u 9c**, push astrologu i PWA aplikacije ostaju; kategorije „Payment recorded“ i „Weekly summary“ iz prototipa; obaveštenja o pomeranju, otkazivanju i promeni lokacije (kada termine budu menjali drugi — timovi, portal) — **za portal urađeno u 9b** („New portal booking“: rezervacija, zahtev, pomeranje i otkazivanje od strane klijenta; mejlovi klijentu o njegovim terminima i podsetnik), ostaju promena lokacije i izmene drugih članova (timovi); podsetnik za zadatak u određeno vreme (sada samo jutarnji mejl); link iz mejla uvek otvara trenutni workspace korisnika (bitno tek sa više workspace-a). Za validacione razgovore: koliko ranije astrolozi žele podsetnik i da li im treba jutarnji pregled.
 16. Odloženo iz Faze 7e: izvoz poređenja u PDF (Faza 9); prilaganje poređenja konsultaciji kao snimka (dve `chart_calculation_id`); poseban skup orba za sinastriju (ako ga razgovori traže); poređenje dve povezane osobe bez klijenta; Davison karta; sinastrija u tranzitima („tranzit na kompozit“). Za validacione razgovore: da li astrolozi u sinastriji koriste natalne orbe, i koji način kuća u kompozitu očekuju.
 17. **Performanse:** rešeno 25. 9. 2026 — svako čitanje keširane karte pokretalo je `swetest -h` za verziju engine-a u `fingerprint()` (~218 ms lokalno). Verzija i kontrolni zbirovi fajlova efemerida sada su u kešu aplikacije (`CACHE_STORE`), po veličini i vremenu izmene fajlova: `/chart` ~290 → ~90 ms, sinastrija ~340 → ~110 ms. Na produkciji: nov `swetest` ili fajl efemerida dobija nov ključ sam od sebe; queue worker posle deploy-a ionako ide na `php artisan queue:restart`.
-18. **Freemius i trial (Faza 9, od 13. 11. 2026 pre puštanja):** pravila su dogovorena 2. 12. 2026, a Freemius je podešen istog dana (dokument 07, „Stanje u Freemius-u“). **B1 (trial i paketi u aplikaciji) je urađen 2. 12. 2026** (dokument 07, „Stanje posle B1“). Sledi **B2**:
-    - Freemius checkout u Settings → Plan & billing;
-    - provereni webhook-ovi koji pune pretplatu;
-    - preuzimanje kupovine sa sajta;
-    - lista uplata i Customer Portal;
-    - izbor paketa otkazuje brisanje koje je zakazao sistem.
+18. **Freemius i trial (Faza 9, od 13. 11. 2026 pre puštanja):** pravila su dogovorena, Freemius je podešen, a **B1 i B2 su urađeni** 2. 12. 2026 (dokument 07, „Stanje posle B1“ i „Stanje posle B2“).
+    - Sledi **B3** na sajtu: dugmad za kupovinu (Freemius checkout bez adrese, povratak na `/billing/claim`), uklanjanje Studio paketa, „+ VAT where applicable“ i FAQ o kraju triala.
+    - Pre puštanja korisnik u Freemius-u podešava: webhook `https://app.astrolabe.online/api/v1/freemius/webhook`, „Redirect Checkout to a custom URL“ → `https://app.astrolabe.online/billing/claim`, adresu pošiljaoca mejlova kupcima (sada lična adresa), link na Terms i logo prodavnice. Na serveru: `FREEMIUS_*` preko `deploy/bin/set-env.sh --secret`, `FREEMIUS_SANDBOX=false`.
+    - Isplate su na PayPal-u, a provizija za SaaS je 4,7%.
 
     Pre B2 korisnik u `.env` upisuje sandbox ključeve Freemius-a (nikad u chat). Zatim sledi **B3**: dugmad za kupovinu na sajtu, uklanjanje Studio paketa i „+ VAT where applicable“. Isplate su na PayPal-u, a provizija za SaaS je 4,7%.
 19. Lokalno: stara baza `astrolabe.online__10.2026` (sa tačkom) može da se obriše; test workspace je podešen na **sidereal/Lahiri i Whole Sign** (iz testa u Fazi 1) — menja se u Settings → Chart & methods. Tri test klijenta iz Faze 5 mogu da se arhiviraju.
@@ -313,7 +322,7 @@ Testovi posle Faze 9c: **761 PHP** (7109 provera) i **400 Vitest** — za PWA i 
 
 ## Sledeće
 
-**13. 11. 2026: zatvorene bete nema** (vidi „Ključne odluke“). Do puštanja treba: **naplata sa trialom** (stavka 18: B1 — trial i paketi u aplikaciji — urađen 2. 12. 2026; slede B2 — Freemius checkout i webhook-ovi — i B3 — sajt), **8d — produkcija** (kada server bude spreman; vidi ispod), **licenca** i **pravnik** (pitanja 1–29 u `docs/legal-review.md`). Ostalo iz Faze 9 (PDF karte, javna booking stranica, Google prijava u portalu, srpski prevod), validacioni razgovori i pravi push na telefonu (stavka 29) — po izboru korisnika.
+**13. 11. 2026: zatvorene bete nema** (vidi „Ključne odluke“). Do puštanja treba: **naplata sa trialom** (stavka 18: B1 i B2 — trial, paketi i Freemius u aplikaciji — urađeni 2. 12. 2026; sledi B3 — sajt — i podešavanja u Freemius-u pre puštanja), **8d — produkcija** (kada server bude spreman; vidi ispod), **licenca** i **pravnik** (pitanja 1–29 u `docs/legal-review.md`). Ostalo iz Faze 9 (PDF karte, javna booking stranica, Google prijava u portalu, srpski prevod), validacioni razgovori i pravi push na telefonu (stavka 29) — po izboru korisnika.
 
 **Faza 9c je završena (15. 10. 2026; commit `7761c55`) — time je plan klijentskog portala iz `docs/spec/12-client-portal-and-pwa.md` (9a, 9b, 9c) završen.** Otvoreno iz 9b i 9c (stavke 28 i 29): pravnik (pitanja 16–22), prezentacioni sajt, pitanja za validacione razgovore.
 

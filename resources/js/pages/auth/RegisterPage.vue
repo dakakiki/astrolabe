@@ -8,6 +8,7 @@ import FormField from '@/components/FormField.vue';
 import { useForm } from '@/composables/useForm';
 import http from '@/lib/http';
 import { versionsOf } from '@/lib/legal';
+import { safeRedirect } from '@/router/guard';
 import { useAuthStore } from '@/stores/auth';
 
 const { t, locale } = useI18n();
@@ -16,6 +17,9 @@ const route = useRoute();
 const router = useRouter();
 
 const token = typeof route.query.invitation === 'string' ? route.query.invitation : '';
+// Where the account was made for (a plan bought on the website, B2): back there once verified.
+const redirect = safeRedirect(route.query.redirect);
+const back = redirect ? { redirect } : {};
 
 const form = useForm({
     name: '',
@@ -78,7 +82,7 @@ async function submit() {
         .catch(() => {});
 
     if (auth.isAuthenticated) {
-        router.replace({ name: 'verify-email' });
+        router.replace({ name: 'verify-email', query: back });
     } else if (form.errors.value.accept_terms) {
         // A document may have changed while the form was open: show the current versions.
         acceptTerms.value = false;
@@ -229,6 +233,6 @@ async function reloadLegal() {
 
     <div class="auth-alt">
         {{ t('auth.register.haveAccount') }}
-        <RouterLink :to="{ name: 'login' }">{{ t('auth.register.login') }}</RouterLink>
+        <RouterLink :to="{ name: 'login', query: back }">{{ t('auth.register.login') }}</RouterLink>
     </div>
 </template>

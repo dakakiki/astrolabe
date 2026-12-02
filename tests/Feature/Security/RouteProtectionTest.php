@@ -19,6 +19,8 @@ class RouteProtectionTest extends TestCase
         // The Terms, the DPA and the privacy policy (Phase 8c).
         'api/v1/legal',
         'api/v1/legal/{document}',
+        // Freemius' webhooks (B2): the signature over the body is the proof.
+        'api/v1/freemius/webhook',
     ];
 
     /** Signed in, but before the email address is verified. */
@@ -102,6 +104,15 @@ class RouteProtectionTest extends TestCase
         'api/v1/workspace/deletion DELETE',
         // Accepting new terms (Phase 8c) — closed practices accept nothing, but it opens nothing either.
         'api/v1/legal/acceptances POST',
+        // Plan & billing (docs/spec/07, B2): a read-only practice, or one the sweep scheduled for
+        // deletion, is kept by paying — so paying is never closed.
+        'api/v1/subscription GET|HEAD',
+        'api/v1/subscription/checkout GET|HEAD',
+        'api/v1/subscription/purchases POST',
+        'api/v1/subscription/claims POST',
+        'api/v1/subscription/sync POST',
+        'api/v1/subscription/portal POST',
+        'api/v1/subscription/payments/{payment}/invoice GET|HEAD',
     ];
 
     public function test_a_practice_scheduled_for_deletion_is_closed_everywhere_else(): void
@@ -173,6 +184,22 @@ class RouteProtectionTest extends TestCase
         }
 
         $this->assertEqualsCanonicalizing(self::WRITABLE_WHEN_READ_ONLY, $exempt);
+    }
+
+    /**
+     * Freemius' webhooks (B2) arrive without a session and are not about a practice the
+     * request could name; they have their own limit on top of the general one.
+     */
+    public function test_the_freemius_webhook_needs_no_session_and_has_its_own_limit(): void
+    {
+        $route = collect($this->apiRoutes())->first(fn (Route $route) => $route->uri() === 'api/v1/freemius/webhook');
+        $this->assertNotNull($route);
+        $middleware = $route->gatherMiddleware();
+
+        $this->assertSame(['POST'], $route->methods());
+        $this->assertContains('throttle:120,1', $middleware);
+        $this->assertEmpty(array_filter($middleware, fn ($entry) => is_string($entry)
+            && (str_starts_with($entry, 'auth') || str_starts_with($entry, 'workspace') || str_starts_with($entry, 'practice.'))));
     }
 
     public function test_every_api_route_counts_against_the_general_limit(): void

@@ -25,7 +25,15 @@ const ALL_SECTIONS = [
     'data',
 ];
 const OWNER_ONLY = ['subscription'];
-const sections = computed(() => ALL_SECTIONS.filter((section) => auth.isOwner || !OWNER_ONLY.includes(section)));
+// A practice scheduled for deletion reaches only Plan & billing here (B2: a plan keeps it).
+const OPEN_WHILE_CLOSING = ['subscription'];
+const sections = computed(() =>
+    ALL_SECTIONS.filter(
+        (section) =>
+            (auth.isOwner || !OWNER_ONLY.includes(section)) &&
+            (!auth.workspace?.deletion || OPEN_WHILE_CLOSING.includes(section)),
+    ),
+);
 const sectionIcons = {
     profile: 'profile',
     practice: 'practice',

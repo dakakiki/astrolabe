@@ -18,6 +18,7 @@ use App\Notifications\ClientBookingDeclined;
 use App\Notifications\ClientBookingReceived;
 use App\Notifications\ClientMoveRequest;
 use App\Notifications\OperatorAlert;
+use App\Notifications\PaymentFailed;
 use App\Notifications\PortalBookingNotice;
 use App\Notifications\PortalInvite;
 use App\Notifications\PortalSignInLink;
@@ -365,6 +366,8 @@ final class NotificationCatalog
             'astrologer.read_only_plan' => $mail('astrologer', fn () => [$astro, new PracticeNowReadOnly('Vega Astrology', PracticeNowReadOnly::PLAN, $now->addDays(90)->toIso8601ZuluString())]),
             'astrologer.deletion_warning' => $mail('astrologer', fn () => [$astro, new PracticeDeletionWarning('Vega Astrology', 14, $now->addDays(14)->toIso8601ZuluString())]),
             'astrologer.trial_extended' => $mail('astrologer', fn () => [$astro, new TrialExtended('Vega Astrology', 7, $now->addDays(7)->toIso8601ZuluString(), reopened: true)]),
+            // Freemius (B2): a renewal was not paid.
+            'astrologer.payment_failed' => $mail('astrologer', fn () => [$astro, new PaymentFailed('Vega Astrology', $now->addDays(14)->toIso8601ZuluString())]),
             'astrologer.two_factor_reset' => $mail('astrologer', fn () => [$astro, new AccountNotice(AccountNotice::TWO_FACTOR_RESET, 'You asked us by email.')]),
             'astrologer.suspended' => $mail('astrologer', fn () => [$astro, new AccountNotice(AccountNotice::SUSPENDED, 'Unpaid invoice.')]),
             'astrologer.restored' => $mail('astrologer', fn () => [$astro, new AccountNotice(AccountNotice::RESTORED, null)]),

@@ -9,13 +9,16 @@ import FeedbackDialog from '@/components/FeedbackDialog.vue';
 import NotificationBell from '@/components/NotificationBell.vue';
 import ThemeToggle from '@/components/ThemeToggle.vue';
 import { formatDateTime } from '@/lib/datetime';
+import { billingMessage, openPortal } from '@/lib/freemius';
 import http from '@/lib/http';
 import { formatLegalDate, LEGAL_DOCUMENTS, privacyNotice } from '@/lib/legal';
 import { PLAN_ROUTE, showsUpgrade, subscriptionBanner, trialDaysLeft } from '@/lib/subscription';
 import { useAuthStore } from '@/stores/auth';
+import { useToastStore } from '@/stores/toast';
 
 const { t, locale } = useI18n();
 const auth = useAuthStore();
+const toast = useToastStore();
 const route = useRoute();
 const router = useRouter();
 
@@ -138,6 +141,21 @@ const bannerText = computed(() => {
         : t(`subscription.banner.${shown.kind}`, { date });
 });
 
+// A failed payment (B2): the banner's button opens the card in the Freemius Customer Portal.
+const portalBusy = ref(false);
+
+async function updateCard() {
+    portalBusy.value = true;
+
+    try {
+        await openPortal(http, 'subscriptions');
+    } catch (error) {
+        toast.error(billingMessage(error, t('subscription.billing.portalFailed')));
+    } finally {
+        portalBusy.value = false;
+    }
+}
+
 async function dismissPrivacyNotice() {
     try {
         const { data } = await http.post('/legal/acceptances', { documents: { privacy: privacyVersion.value } });
@@ -225,7 +243,8 @@ async function dismissPrivacyNotice() {
                     <span :class="{ 'max-sm:sr-only': upgrade }">{{ t('nav.feedback') }}</span>
                 </button>
                 <span class="tz-chip">{{ auth.user?.timezone }} · {{ localTime }}</span>
-                <NotificationBell v-if="!auth.isAdmin" />
+                <!-- A closing practice reaches Plan & billing only; its bell is closed with the rest. -->
+                <NotificationBell v-if="!auth.isAdmin && !auth.workspace?.deletion" />
                 <ThemeToggle />
                 <div ref="menuRoot" class="relative">
                     <button
@@ -262,15 +281,24 @@ async function dismissPrivacyNotice() {
                         {{ bannerText }}
                         <template v-if="!auth.isOwner">{{ t('subscription.banner.askOwner') }}</template>
                     </div>
-                    <RouterLink
-                        v-if="auth.isOwner && route.name !== PLAN_ROUTE.name"
-                        :to="PLAN_ROUTE"
-                        class="btn btn-sm"
-                        v-tip="t('tips.subscription.open')"
-                    >
-                        <AppIcon name="plan" />
-                        {{ t('subscription.open') }}
-                    </RouterLink>
+                    <template v-if="auth.isOwner && route.name !== PLAN_ROUTE.name">
+                        <!-- A failed payment (B2): straight to the card in the Customer Portal. -->
+                        <button
+                            v-if="banner.kind === 'pastDue'"
+                            type="button"
+                            class="btn btn-sm"
+                            :disabled="portalBusy"
+                            @click="updateCard"
+                            v-tip="t('tips.subscription.billing.updateCard')"
+                        >
+                            <AppIcon name="plan" />
+                            {{ t('subscription.billing.updateCard') }}
+                        </button>
+                        <RouterLink v-else :to="PLAN_ROUTE" class="btn btn-sm" v-tip="t('tips.subscription.open')">
+                            <AppIcon name="plan" />
+                            {{ t('subscription.open') }}
+                        </RouterLink>
+                    </template>
                 </div>
                 <div v-if="privacyVersion" class="notice n-info mb-4 items-center" role="status">
                     <div class="flex-1">

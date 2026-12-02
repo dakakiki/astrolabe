@@ -24,6 +24,12 @@ class WorkspacePolicy
         return $user->ownsWorkspace($workspace);
     }
 
+    /** Buying, changing and paying the plan, and its invoices (docs/spec/07, B2). */
+    public function manageSubscription(User $user, Workspace $workspace): bool
+    {
+        return $user->ownsWorkspace($workspace);
+    }
+
     /** So does scheduling the practice for deletion, and cancelling it. */
     public function delete(User $user, Workspace $workspace): bool
     {

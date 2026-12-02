@@ -132,6 +132,23 @@ Kolone na `workspaces` (dokument 07, „Stanje posle B1“), nisu fillable i pos
 
 Važeći status se čita kroz datume (`Subscription::status()`, a u SQL-u `Workspace::scopeNotReadOnly()`). Portal je otvoren samo za `Workspace::scopePortalOpen()`: praksa nije zakazana za brisanje, nije samo za čitanje i ima paket Professional.
 
+### Freemius (B2, 2. 12. 2026)
+
+- Na `workspaces`:
+  - `freemius_user_id`;
+  - `freemius_license_id` (jedinstven);
+  - `billing_cycle` (`monthly` | `annual`);
+  - `subscription_synced_at`.
+- `freemius_purchases`: jedan red po Freemius licenci.
+  - Kolone: `license_id` (jedinstven), `freemius_user_id`, `email`, `plan`, `workspace_id` (nullable, null = još nije preuzeta), `claimed_at`, `environment`.
+  - Briše se sa praksom; nepreuzeta posle 90 dana.
+- `freemius_events`: `event_id` (jedinstven), `type`, `license_id`, `received_at`, `processed_at`.
+  - Služi da se isti webhook ne obradi dvaput.
+  - Telo događaja se ne čuva; red se briše posle 90 dana.
+- `subscription_payments`: uplate i povraćaji pretplate.
+  - Kolone: `workspace_id`, `freemius_payment_id` (jedinstven), `type` (`payment` | `refund`), `gross`, `vat`, `currency`, `plan`, `billing_cycle`, `is_renewal`, `paid_at`.
+  - Briše se sa praksom; ne ulazi u izvoz prakse.
+
 ### `workspace_calculation_days` (B1)
 
 - `workspace_id` (FK, briše se sa praksom), `day` (kalendarski dan astrologa), `calculations` — broj zahteva sa pokretanjem engine-a tog dana, samo u trialu;

@@ -34,6 +34,10 @@ use Throwable;
  * @property string|null $display_name the name clients see in the portal (Phase 9a), otherwise `name`
  * @property string|null $logo_path on the attachments disk (PracticeLogo)
  * @property string|null $brand_color "#rrggbb", the portal's main colour
+ * @property int|null $freemius_user_id the buyer at Freemius (B2): the Customer Portal opens for them
+ * @property int|null $freemius_license_id the license the practice pays with; written by FreemiusSync only
+ * @property string|null $billing_cycle "monthly" | "annual"
+ * @property CarbonImmutable|null $subscription_synced_at when Freemius was last asked
  */
 #[Fillable([
     'name', 'display_name', 'brand_color', 'default_locale', 'timezone', 'default_currency',
@@ -68,6 +72,9 @@ class Workspace extends Model
             'grace_ends_at' => 'immutable_datetime',
             'expired_at' => 'immutable_datetime',
             'subscription_notices' => 'array',
+            'freemius_user_id' => 'integer',
+            'freemius_license_id' => 'integer',
+            'subscription_synced_at' => 'immutable_datetime',
         ];
     }
 

@@ -298,14 +298,17 @@ describe('Settings → Plan & billing', () => {
         expect(currentPlan(subscription('cancelled'))).toBe('professional');
     });
 
-    it('keeps the plan buttons closed until payment opens (B2), saying so', () => {
-        expect(planCards(response('trial'), 'monthly').every((card) => card.checkoutOpen === false)).toBe(true);
-        expect(t('tips.subscription.choose')).toBe('Payment opens soon');
+    it('opens the checkout from the plan buttons while there is no paid plan (B2)', () => {
+        expect(planCards(response('trial'), 'monthly').every((card) => card.action === 'choose')).toBe(true);
+        expect(planCards(response('readOnly'), 'annual').every((card) => card.action === 'choose')).toBe(true);
+        expect(planCards(response('solo'), 'monthly').map((card) => card.action)).toEqual([null, 'change']);
+        expect(t('tips.subscription.choose')).toBe('Open the secure checkout for this plan');
         expect(t('subscription.plans.choose.solo')).toBe('Choose Solo');
         expect(t('subscription.plans.choose.professional')).toBe('Choose Professional');
 
         const page = files.find(({ name }) => name === 'resources/js/pages/settings/SubscriptionSettings.vue').source;
-        expect(page).toContain(':disabled="!card.checkoutOpen"');
+        expect(page).toContain(':disabled="locked"');
+        expect(page).not.toContain('opensSoon');
         expect(page).toContain("http.get('/subscription')");
         expect(page).toContain("t('subscription.payments.empty')");
         expect(page).toMatch(/v-if="!auth\.isOwner"/);
