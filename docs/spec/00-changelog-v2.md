@@ -430,6 +430,8 @@ Izmene:
 
 Isti dan, dopuna (korisnik: „kupovina paketa ide sa sajta. Međutim ako se astrolog već registrovao i koristi trial, trebalo bi negde na vidnom mestu postaviti uvek dostupan button … koji ga vodi na billing sekciju … Sa sajta je samo opcija ako želi odmah da kupi“). Izabrao je sve preporuke: dugme **„Upgrade“** desno u gornjoj traci, u trialu sa preostalim danima („Upgrade · 9 days left“). Vlasnik ga vidi dok ima šta da kupi (trial, samo za čitanje, neuspela naplata, Solo), a u paketu Professional ga nema. Izmenjeni 07 (zaglavlje, „Tok kupovine“, „Settings → Billing“) i 02 („Pretplata i trial“).
 
+Isti dan, Freemius (korisnik: „da li možeš da mi pomogneš oko kreiranja paketa na Freemius?“): u nalogu korisnika napravljeni su nova prodavnica AstroLabe, proizvod tipa SaaS i planovi Solo i Professional u EUR, bez triala i sa „No refunds“. Uočene su dve razlike u odnosu na ovaj dokument: isplate idu na PayPal, mesečno, a Freemius prikazuje proviziju od 7%. Izmenjen je 07 (nova sekcija „Stanje u Freemius-u“, koraci 1, 3 i 4 pre lansiranja).
+
 Van specifikacije: `docs/legal-review.md` (pitanje 25 sa odlukom, nova pitanja 28 i 29), STATUS. Dokument 05 (projekcija pretplate, kupovine koje čekaju preuzimanje, brojač proračuna) menja se pri implementaciji. Prezentacioni sajt (dugmad za kupovinu, bez Studio paketa, „+ VAT where applicable“) menja se sa implementacijom.
 
 ## Nedostaje dokument 08

@@ -243,10 +243,10 @@ Pre Faze 9, u postojećem Freemius nalogu:
 
 ## Koraci pre lansiranja
 
-1. U postojećem Freemius nalogu dodati SaaS proizvod za AstroLabe.
+1. U postojećem Freemius nalogu dodati SaaS proizvod za AstroLabe — **urađeno 2. 12. 2026** (vidi „Stanje u Freemius-u“).
 2. Proveriti isplate i bankovne instrukcije (već podešene za drugi proizvod).
-3. Kreirati planove i cene: Solo i Professional, mesečno i godišnje, u EUR bez PDV-a. Studio tek sa timovima.
-4. Podesiti pravila otkazivanja (do kraja plaćenog perioda) i povraćaja (bez garancije). Trial vodi aplikacija, ne Freemius.
+3. Kreirati planove i cene: Solo i Professional, mesečno i godišnje, u EUR bez PDV-a. Studio tek sa timovima. — **urađeno 2. 12. 2026**.
+4. Podesiti pravila otkazivanja (do kraja plaćenog perioda) i povraćaja (bez garancije). Trial vodi aplikacija, ne Freemius. — Povraćaj („No refunds“) i plan bez triala **urađeni 2. 12. 2026**; otkazivanje se proverava na probnom checkout-u.
 5. Preuzeti Freemius integraciju iz drugog projekta i integrisati checkout (sajt i Settings → Billing), preuzimanje kupovine i Customer Portal.
 6. Na sajtu dodati dugmad za kupovinu u sekciji Pricing, ukloniti Studio paket i dodati napomenu „+ VAT where applicable“; „What happens when the trial ends?“ uskladiti sa rokom od 90 dana.
 7. Implementirati proverene i idempotentne webhook-e.
@@ -254,3 +254,21 @@ Pre Faze 9, u postojećem Freemius nalogu:
 9. Testirati sve tokove u Freemius sandbox / test režimu.
 10. Proveriti payout dokumente i usaglašavanje sa knjigovodstvom.
 11. Prebaciti odvojenu production konfiguraciju i izvršiti kontrolisanu probnu kupovinu.
+
+## Stanje u Freemius-u
+
+Podešeno 2. 12. 2026 sa korisnikom, u njegovom Freemius nalogu (korisnik je potvrdio svako čuvanje; „No refunds“ je sačuvao sam).
+
+- **Prodavnica AstroLabe** (store ID `23237`), adresa https://astrolabe.online. Odvojena je od prodavnice drugog proizvoda (CatalogOps), jer prodavnica nosi svoj naziv, link na Terms koji se vidi u checkout-u, Customer Portal i API ključeve. Link na Terms (`https://app.astrolabe.online/legal/terms`) i logo (300 × 300 px, do 200 KB) dodaju se pred lansiranje.
+- **Proizvod AstroLabe**, tip SaaS (product ID `47233`).
+- **Planovi:** samo EUR, „No Trial“, bez obaveznog unosa kartice (trial vodi aplikacija). Professional ima „Include all Solo features“. Aplikacija prepoznaje paket po `unique name`-u ili ID-ju plana.
+
+| Plan | Unique name | Plan ID | Pricing ID | Mesečno | Godišnje |
+|---|---|---:|---:|---:|---:|
+| Solo | `solo` | 83182 | 125992 | 19 EUR | 190 EUR |
+| Professional | `professional` | 83183 | 125991 | 29 EUR | 290 EUR |
+
+- **Povraćaj:** „No refunds“. Uz to Freemius kupcu prikazuje svoj standardni tekst, koji ulazi u njegove uslove prodaje: pun povraćaj u roku od 14 dana ako proizvod nije preuzet, posle toga po proceni. Tekst je pisan za proizvode koji se preuzimaju, pa ga treba pokazati pravniku (pitanja 23 i 28 u `docs/legal-review.md`).
+- **Isplate** su podešene na nivou naloga, pa važe i za ovu prodavnicu: **PayPal, mesečno** — isplata 10. u mesecu, prag 100 USD, kupovina se potvrđuje dva meseca posle kupovine. Sekcija „Payout i knjigovodstveni tok“ predviđa devizni poslovni račun; način isplate bira korisnik.
+- **Provizija:** strana Earnings naloga prikazuje Freemius rev-share od **7%** na svu prodaju, a sekcija „Troškovi“ računa sa 4,7% za SaaS (javni cenovnik iz septembra 2026). Kod Freemius-a treba proveriti koji procenat važi za ovaj proizvod.
+- **Ostaje za implementaciju:** probni checkout (sandbox), webhook (traži adresu aplikacije), Customer Portal prodavnice, pravni tekstovi i ikonica proizvoda. API ključevi (Settings → API & Keys) idu samo u `.env` na serveru, nikad u repo.
