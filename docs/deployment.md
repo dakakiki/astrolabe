@@ -8,8 +8,8 @@ Plan dogovoren **6. 10. 2026**, dopunjen **4. 11. 2026** (Plan 8d: ko radi korak
 
 | Šta | Gde | Zašto |
 |---|---|---|
-| Aplikacija AstroLabe — `app.astrolabe.online` i klijentski portal — `portal.astrolabe.online` | **Hetzner Cloud CX33** (4 vCPU, 8 GB RAM, 80 GB NVMe; 13. 11. 2026: 8,99 EUR mesečno bez PDV-a, plus IPv4 0,50 EUR, plus ~20% za Backups; nudi se samo u Nürnberg-u i Helsinkiju — uzima se **Nürnberg**; vidi „Dostupnost CX33“ ispod) | Aplikacija mora da pokreće `swetest` iz PHP-a, da ima stalno pokrenut queue worker, MariaDB 11.8 i bazu od ~1,9 GB — deljeni hosting to ne garantuje. Portal je ista aplikacija na drugom hostu (Faza 9a) |
-| Prezentacioni sajt (WordPress) — `astrolabe.online`, i drugi WP sajtovi | **Hetzner Webhosting M** (5 baza, 5 cron poslova, 50 GB) — biće više WordPress sajtova | Napravljen za WordPress; Hetzner održava server |
+| Aplikacija AstroLabe — `app.astrolabepractice.com` i klijentski portal — `portal.astrolabepractice.com` | **Hetzner Cloud CX33** (4 vCPU, 8 GB RAM, 80 GB NVMe; 13. 11. 2026: 8,99 EUR mesečno bez PDV-a, plus IPv4 0,50 EUR, plus ~20% za Backups; nudi se samo u Nürnberg-u i Helsinkiju — uzima se **Nürnberg**; vidi „Dostupnost CX33“ ispod) | Aplikacija mora da pokreće `swetest` iz PHP-a, da ima stalno pokrenut queue worker, MariaDB 11.8 i bazu od ~1,9 GB — deljeni hosting to ne garantuje. Portal je ista aplikacija na drugom hostu (Faza 9a) |
+| Prezentacioni sajt (WordPress) — `astrolabepractice.com`, i drugi WP sajtovi | **Hetzner Webhosting M** (5 baza, 5 cron poslova, 50 GB) — biće više WordPress sajtova | Napravljen za WordPress; Hetzner održava server |
 | Fajlovi klijenata | na CX33, privatni disk `attachments` (`storage/app/private/attachments`) | Odluka 6. 10. 2026: za prve korisnike dovoljno mesta, bez promene koda |
 | Mejl na domenu (sandučići i pošiljalac mejlova aplikacije) | isti Webhosting | Sandučići su uključeni; aplikacija šalje preko porta 587 |
 | Kopija šifrovanih backup-a | **Hetzner Storage Box BX11** (1 TB, ~3,2–3,8 EUR mesečno bez PDV-a), lokacija **Falkenstein** (Nemačka) | Odluka 4. 11. 2026: kopija van servera od prvog dana; DPA navodi da su podaci u Nemačkoj, zato ne Helsinki |
@@ -29,7 +29,7 @@ Odluke za 8d (korisnik, 4. 11. 2026 — sve preporuke):
 
 - **Korake na serveru radi Claude preko SSH-a**, sa posebnim ed25519 ključem čiji privatni deo ostaje na računaru korisnika. Korisnik u svojim konzolama pravi server, firewall, Storage Box, DNS zapise i sandučić. Tajne nikad ne idu kroz chat: generišu se na serveru, a lozinku sandučića i Storage Box-a kuca sam korisnik. Na kraju se prijava kao `root` isključuje (`provision.sh finish`), a Claudov ključ ostaje samo na korisniku `deploy`, bez `sudo`-a.
 - **Storage Box BX11 odmah**, svake noći `rsync` šifrovanih backup-a kao ogledalo (istih 14 noći kao na serveru — obećanje iz DPA i politike privatnosti), bez snapshot-a na Storage Box-u za početak.
-- **UptimeRobot Free** na `https://app.astrolabe.online/api/v1/health` (uslovi besplatnog plana: novija pravila od maja 2026 dozvoljavaju i poslovnu upotrebu — proveriti pri registraciji).
+- **UptimeRobot Free** na `https://app.astrolabepractice.com/api/v1/health` (uslovi besplatnog plana: novija pravila od maja 2026 dozvoljavaju i poslovnu upotrebu — proveriti pri registraciji).
 - **Skripte i konfiguracija u repou** (`deploy/`, shellcheck i provera Nginx-a u CI-ju), napisane pre nego što server postoji.
 
 Moje odluke u skriptama (4. 11. 2026): systemd umesto Supervisor-a za worker (paket manje); tri korisnika na serveru (`ops` — vlasnik sa `sudo`-om; `deploy` — vlasnik koda, bez `sudo`-a; `astrolabe` — pokreće PHP-FPM, worker i cron i piše samo u `storage/` i `bootstrap/cache`, pa greška u web zahtevu ne može da izmeni program); `swetest` i efemeride u `/opt/swisseph` (van aplikacije, ne briše se novim klonom); jedan Let's Encrypt sertifikat za oba hosta preko `certbot certonly --webroot` (certbot ne menja Nginx fajlove iz repoa); automatski restart posle ažuriranja kernela u 04:30 UTC (posle backup-a i kopije); 2 GB swap; `fail2ban` za SSH; svi serverski logovi 14 dana (Nginx, PHP-FPM, journal), kao u politici privatnosti; zdravstvena provera dobila stavku `backup_offsite` (kopija na Storage Box-u mlađa od 26 sati).
@@ -39,13 +39,13 @@ Moje odluke u skriptama (4. 11. 2026): systemd umesto Supervisor-a za worker (pa
 Ništa od ovoga ne ide u repo ni u chat osim onoga što je označeno.
 
 1. **Hetzner nalog:** Cloud projekat, Webhosting M, Storage Box BX11 (Falkenstein), potpisan **AVV / DPA** u nalogu.
-2. **Adrese** (odluka korisnika — predlog: pošiljalac `no-reply@astrolabe.online`; operater, UptimeRobot i Let's Encrypt na adresi **van** `astrolabe.online`, npr. lični Gmail, da alarm stigne i kada mejl domena ne radi; admin nalog `admin@astrolabe.online` — pravi sandučić koji se čita, nije ničiji astrološki nalog). Adrese mogu u chat — javne su i idu u `.env` na serveru.
+2. **Adrese** (odluka korisnika — predlog: pošiljalac `no-reply@astrolabepractice.com`; operater, UptimeRobot i Let's Encrypt na adresi **van** `astrolabepractice.com`, npr. lični Gmail, da alarm stigne i kada mejl domena ne radi; admin nalog `admin@astrolabepractice.com` — pravi sandučić koji se čita, nije ničiji astrološki nalog). Adrese mogu u chat — javne su i idu u `.env` na serveru.
 3. **Sandučić pošiljaoca** na Webhosting-u; SMTP server i korisničko ime iz Hetzner konzole (u chat može — nije tajna); lozinka samo u menadžeru lozinki, na serveru je kuca korisnik sam.
-4. **DNS za `astrolabe.online`** (gde god da je — kod registra, kod Hetzner-a uz Webhosting ili Cloudflare samo kao DNS, bez proxy-ja): A i AAAA za `app.` i `portal.` → CX33; MX, SPF, DKIM i DMARC po uputstvu Webhosting-a. Po želji CAA zapis `0 issue "letsencrypt.org"`.
+4. **DNS za `astrolabepractice.com`** (gde god da je — kod registra, kod Hetzner-a uz Webhosting ili Cloudflare samo kao DNS, bez proxy-ja): A i AAAA za `app.` i `portal.` → CX33; MX, SPF, DKIM i DMARC po uputstvu Webhosting-a. Po želji CAA zapis `0 issue "letsencrypt.org"`.
 5. **SSH ključevi:** lični ključ korisnika (ed25519, sa lozinkom na ključu) i poseban ključ za Claude-a — pravi ga Claude na računaru korisnika uz odobrenje, privatni deo ostaje tamo. Oba javna dela se biraju pri pravljenju servera.
 6. **Server:** CX33 (ako nije dostupan — vidi „Dostupnost CX33“), Ubuntu 24.04, Nürnberg (NBG1), uključeni Backups, IPv4 + IPv6, oba SSH ključa; **Cloud Firewall** — ulaz 22 (po mogućstvu samo sa poznatih adresa), 80, 443; izlaz bez ograničenja (push servisi pregledača, Storage Box na portu 23, SMTP 587, GeoNames, npm, Packagist). IP adresa servera može u chat, ne u repo.
 7. **Storage Box:** uključiti SSH podršku (i pristup spolja), po želji pod-nalog ograničen na jedan folder; host i ime naloga u chat; lozinka ostaje kod korisnika (kuca je jednom, kada se postavlja ključ).
-8. **UptimeRobot** nalog (posle prvog podizanja): monitor HTTP(s) na `https://app.astrolabe.online/api/v1/health` i na `https://portal.astrolabe.online/manifest.webmanifest`, na 5 minuta, alarm na adresu van domena.
+8. **UptimeRobot** nalog (posle prvog podizanja): monitor HTTP(s) na `https://app.astrolabepractice.com/api/v1/health` i na `https://portal.astrolabepractice.com/manifest.webmanifest`, na 5 minuta, alarm na adresu van domena.
 9. **Menadžer lozinki** spreman za: `APP_KEY` i `BACKUP_KEY` sa servera (bez njih se backup ne može vratiti na drugom serveru), lozinku sandučića, lozinku Storage Box-a, `sudo` lozinku za `ops`, lozinku na ličnom SSH ključu.
 10. **Pre prvog testera** (ne pre servera): Swiss Ephemeris licenca i pravnik (vidi ispod).
 
@@ -53,11 +53,11 @@ Ništa od ovoga ne ide u repo ni u chat osim onoga što je označeno.
 
 - [ ] **Swiss Ephemeris Professional License** kupljena (odluka: pre prvog korisnika; dokument 11, „Detalji odluke“). Bez nje se aplikacija ne pušta korisnicima. Potpisuje se izdanje ugovora iz **septembra 2026** (važi 6 godina, pa se obnavlja — upisati datum obnove u kalendar). Server sme da se podigne i pre licence, dok mu pristupa samo developer.
 - [ ] **Hetzner nalog:** Cloud projekat, Webhosting paket, Storage Box, potpisan AVV / DPA.
-- [ ] **Domen:** pristup DNS zapisima za `astrolabe.online`.
+- [ ] **Domen:** pristup DNS zapisima za `astrolabepractice.com`.
 - [x] **Linux `swetest`:** `scripts/build-swetest.sh` (Faza 8c2) gradi ga iz izvornog koda na fiksiranom commit-u i donosi fajlove efemerida (`sepl_18.se1`, `semo_18.se1`, `seas_18.se1`) uz proveru SHA-256; isti postupak radi u CI-ju od 9. 10. 2026. Adresa izvornog repozitorijuma je u ugovoru o licenci i u GitHub secret-u `SWISSEPH_SOURCE` — ne upisuje se u repo (ugovor, tačka 9); na serveru se zadaje pri pokretanju koraka `swetest`.
 - [x] **Skripte za server:** `deploy/` (4. 11. 2026), proverene u CI-ju.
 - [ ] **Pravni tekstovi:** pravnik je pregledao Terms, DPA i Privacy Policy (`docs/legal-review.md`), podaci radnje i pravila naplate su upisani, a konačna verzija je objavljena kao nov fajl bez `draft: true` — pre prvog korisnika, koji je prihvata pri registraciji.
-- [ ] **Trial i naplata (Freemius):** trial od 14 dana sa ograničenjima i read-only posle njega, paketi, checkout i webhook-ovi (dokument 07) — bez toga trial istekne, a niko ne može da plati. Na serveru: ključevi `FREEMIUS_*` (tabela ispod, `FREEMIUS_SANDBOX=false`); u Freemius-u (proizvod → Integrations → Webhooks) adresa webhook-a **`https://app.astrolabe.online/api/v1/freemius/webhook`** za sve događaje (aplikacija proverava `x-signature` tajnim ključem i sama pita API za licencu); probna kupovina u sandbox-u lokalno, zatim kontrolisana prava kupovina na produkciji.
+- [ ] **Trial i naplata (Freemius):** trial od 14 dana sa ograničenjima i read-only posle njega, paketi, checkout i webhook-ovi (dokument 07) — bez toga trial istekne, a niko ne može da plati. Na serveru: ključevi `FREEMIUS_*` (tabela ispod, `FREEMIUS_SANDBOX=false`); u Freemius-u (proizvod → Integrations → Webhooks) adresa webhook-a **`https://app.astrolabepractice.com/api/v1/freemius/webhook`** za sve događaje (aplikacija proverava `x-signature` tajnim ključem i sama pita API za licencu); probna kupovina u sandbox-u lokalno, zatim kontrolisana prava kupovina na produkciji.
 
 ## Server (CX33) — šta radi `deploy/provision.sh`
 
@@ -94,12 +94,12 @@ Pravi ga korak `app` iz `deploy/files/env.template`. Samo nazivi i vrednosti koj
 | Ključ | Vrednost |
 |---|---|
 | `APP_ENV` / `APP_DEBUG` | `production` / `false` |
-| `APP_URL` | `https://app.astrolabe.online` |
+| `APP_URL` | `https://app.astrolabepractice.com` |
 | `APP_KEY` | napravljen na serveru (korak `app`) — **kopija van servera** (menadžer lozinki): njime su šifrovane 2FA tajne, pa restore na drugoj mašini traži isti |
-| `SESSION_DOMAIN` | **`app.astrolabe.online`** — nikako `.astrolabe.online`, inače bi WordPress sajt video kolačiće prijave u aplikaciju; postavlja se jednom, pre prvog korisnika |
-| `SANCTUM_STATEFUL_DOMAINS` | `app.astrolabe.online` |
-| `PORTAL_DOMAIN` | `portal.astrolabe.online` — klijentski portal (Faza 9a): ista aplikacija na svom hostu, sa svojim kolačićem sesije (`astrolabe_portal_session`, samo za taj host) i tabelom `portal_sessions` |
-| `PORTAL_URL` | `https://portal.astrolabe.online` — početak linkova u mejlovima poziva i prijave |
+| `SESSION_DOMAIN` | **`app.astrolabepractice.com`** — nikako `.astrolabepractice.com`, inače bi WordPress sajt video kolačiće prijave u aplikaciju; postavlja se jednom, pre prvog korisnika |
+| `SANCTUM_STATEFUL_DOMAINS` | `app.astrolabepractice.com` |
+| `PORTAL_DOMAIN` | `portal.astrolabepractice.com` — klijentski portal (Faza 9a): ista aplikacija na svom hostu, sa svojim kolačićem sesije (`astrolabe_portal_session`, samo za taj host) i tabelom `portal_sessions` |
+| `PORTAL_URL` | `https://portal.astrolabepractice.com` — početak linkova u mejlovima poziva i prijave |
 | `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` | web push u PWA za klijente (Faza 9c): napravljeni na serveru (`php artisan portal:push-keys`, korak `app`); privatni ključ samo na serveru. Bez njih portal ne nudi push i sve ide mejlom. Nov par ključeva gasi push na svim uređajima dok ga klijenti ponovo ne uključe |
 | `VAPID_SUBJECT` | ne mora — podrazumevano `mailto:` + `OPERATOR_EMAIL` (kontakt za push servise) |
 | `SESSION_SECURE_COOKIE` | `true` |
@@ -107,7 +107,7 @@ Pravi ga korak `app` iz `deploy/files/env.template`. Samo nazivi i vrednosti koj
 | `QUEUE_CONNECTION` / `CACHE_STORE` / `SESSION_DRIVER` | `database` |
 | `MAIL_MAILER` | `smtp` |
 | `MAIL_HOST` / `MAIL_PORT` | SMTP server Webhosting-a (iz Hetzner konzole) / `587` (STARTTLS; 465 je na Cloud-u blokiran) |
-| `MAIL_USERNAME` / `MAIL_PASSWORD` | sandučić pošiljaoca (predlog `no-reply@astrolabe.online`); lozinku kuca korisnik (`--secret`) |
+| `MAIL_USERNAME` / `MAIL_PASSWORD` | sandučić pošiljaoca (predlog `no-reply@astrolabepractice.com`); lozinku kuca korisnik (`--secret`) |
 | `MAIL_FROM_ADDRESS` | isti sandučić |
 | `EPHEMERIS_ENGINE` | `swiss` |
 | `SWETEST_PATH` / `EPHEMERIS_PATH` | `/opt/swisseph/swetest` / `/opt/swisseph/ephe` |
@@ -140,7 +140,7 @@ Preuzimanja na serveru, za odobrenje pre svakog koraka: Ubuntu paketi (~150 MB, 
 2. **Claude:** `scp -r deploy root@<server>:/root/astrolabe-deploy`, zatim `system` → `users`. **Korisnik** u svojoj root sesiji: `passwd ops`, pa provera `ssh ops@<server>` i `sudo -v`.
 3. `mariadb` → `tools` → `app`. **Korisnik:** `APP_KEY` i `BACKUP_KEY` u menadžer lozinki (`sudo grep -E '^(APP_KEY|BACKUP_KEY)=' /var/www/astrolabe/.env`).
 4. `swetest` → `database` → `places` (u pozadini) → `web`. Provera: `php artisan ephemeris:benchmark` (u CI-ju na Linux-u: karta ~1 ms, niz od 731 dan ~110 ms, kalendar neba 30 dana ~190 ms, godina ~1,3 s) i karta probnog klijenta. Komande `perf:seed` i `perf:measure` se na produkciji odbijaju.
-5. `tls` (posle OK-a korisnika za uslove Let's Encrypt-a; oba imena već pokazuju na server). Provera: `https://app.astrolabe.online` i `https://portal.astrolabe.online` (portal pokazuje svoju prijavu, rute aplikacije tamo daju 404), `/sw.js` i `/manifest.webmanifest` na portalu odgovaraju iz aplikacije.
+5. `tls` (posle OK-a korisnika za uslove Let's Encrypt-a; oba imena već pokazuju na server). Provera: `https://app.astrolabepractice.com` i `https://portal.astrolabepractice.com` (portal pokazuje svoju prijavu, rute aplikacije tamo daju 404), `/sw.js` i `/manifest.webmanifest` na portalu odgovaraju iz aplikacije.
 6. **Mejl:** `bash deploy/bin/set-env.sh MAIL_HOST=… MAIL_USERNAME=… MAIL_FROM_ADDRESS=… OPERATOR_EMAIL=…`; **korisnik** kuca lozinku: `sudo bash /var/www/astrolabe/deploy/bin/set-env.sh --secret MAIL_PASSWORD`. SPF / DKIM / DMARC na domenu.
 7. **Admin nalog operatera:** `php artisan admin:create <adresa> --name="…"` — adresa koja nije ničiji astrološki nalog; komanda šalje i ispisuje link za postavljanje lozinke (važi 60 min). **Korisnik** postavlja lozinku, prijavljuje se kroz isti ekran kao astrolozi i odmah uključuje 2FA u admin → Security (admin se bez njega ne otvara). Admin vidi samo metapodatke i sve što pogleda ili uradi ide u audit log; lični pozivi mogu i odatle. `php artisan admin:list` pokazuje admin naloge i da li im je 2FA uključen.
 8. **Prvi nalog astrologa:** `php artisan invitations:send <adresa>` (ili admin → Invitations; dok je `REGISTRATION_MODE=invite`, registracija je samo uz poziv; link je i ispisan, ako mejl još ne radi), registracija kroz link, potvrda mejla, 2FA u Settings → Security; provera: klijent sa podacima rođenja → karta, tranziti, kalendar neba, sinastrija; portal: poziv klijentu, prijava linkom i kodom, zakazivanje, push na telefonu (stavka 29 u STATUS-u).
@@ -157,17 +157,17 @@ Lični pozivi idu istom komandom ili iz admina (Invitations); `php artisan invit
 
 ### Puštanje
 
-Kada je sve iz „Pre podizanja“ štiklirano (licenca, pravni tekstovi, trial i naplata) i probni restore prošao: `bash deploy/bin/set-env.sh REGISTRATION_MODE=open`, sajt (`astrolabe.online`) vodi na `https://app.astrolabe.online/register`, i prvih nekoliko nedelja bez reklama — dugme Feedback i admin su tu za prve korisnike.
+Kada je sve iz „Pre podizanja“ štiklirano (licenca, pravni tekstovi, trial i naplata) i probni restore prošao: `bash deploy/bin/set-env.sh REGISTRATION_MODE=open`, sajt (`astrolabepractice.com`) vodi na `https://app.astrolabepractice.com/register`, i prvih nekoliko nedelja bez reklama — dugme Feedback i admin su tu za prve korisnike.
 
 **Cron i worker** (korak `web`): `/etc/cron.d/astrolabe` pokreće `php artisan schedule:run` svakog minuta kao `astrolabe` — u njemu su i noćni `data:prune` (01:30) i `backup:run` (02:00, kada je `BACKUP_KEY` postavljen); worker je systemd jedinica `astrolabe-worker` (`php artisan queue:work --sleep=3 --max-time=3600`, automatski restart; `php artisan queue:restart` posle deploy-a ga ponovo pokreće sa novim kodom; izlaz u journal-u: `journalctl -u astrolabe-worker`).
 
-**Spoljni monitor** na `https://app.astrolabe.online/api/v1/health` (očekuje 200; 503 znači da neki deo ne radi, uključujući zaustavljen cron, worker ili kopiju na Storage Box). Odgovor nosi samo da/ne po delu, pa monitor ne vidi nikakve podatke. Let's Encrypt od 2025. više ne šalje mejlove o isteku sertifikata: certbot obnavlja sam, a ako ne uspe, monitor javlja najkasnije kada sertifikat istekne.
+**Spoljni monitor** na `https://app.astrolabepractice.com/api/v1/health` (očekuje 200; 503 znači da neki deo ne radi, uključujući zaustavljen cron, worker ili kopiju na Storage Box). Odgovor nosi samo da/ne po delu, pa monitor ne vidi nikakve podatke. Let's Encrypt od 2025. više ne šalje mejlove o isteku sertifikata: certbot obnavlja sam, a ako ne uspe, monitor javlja najkasnije kada sertifikat istekne.
 
 ## DNS i mejl
 
-- `astrolabe.online` (i `www`) → Webhosting (WordPress); `app.astrolabe.online` i `portal.astrolabe.online` → A i AAAA zapis CX33 servera.
+- `astrolabepractice.com` (i `www`) → Webhosting (WordPress); `app.astrolabepractice.com` i `portal.astrolabepractice.com` → A i AAAA zapis CX33 servera.
 - MX → Webhosting.
-- **SPF, DKIM, DMARC** za `astrolabe.online` prema uputstvu Webhosting-a; pošto aplikacija šalje preko sandučića na Webhosting-u, važe isti zapisi.
+- **SPF, DKIM, DMARC** za `astrolabepractice.com` prema uputstvu Webhosting-a; pošto aplikacija šalje preko sandučića na Webhosting-u, važe isti zapisi.
 - Mejlovi aplikacije su opšti (vreme i link, bez imena klijenata — dokument 10), pa sandučić pošiljaoca ne nosi osetljive podatke.
 - Gde je DNS (registar, Hetzner, Cloudflare samo kao DNS) — korisnik javlja kada bude spreman; aplikaciji je svejedno.
 
@@ -212,8 +212,8 @@ Kada repo postane privatan: deploy ključ samo za čitanje na GitHub-u (ili `git
 ## Webhosting (WordPress)
 
 - Paket **M** (odluka 6. 10. 2026): više WordPress sajtova, svaki sa svojom bazom (5 baza, 5 cron poslova, 50 GB).
-- WordPress za `astrolabe.online`, automatska ažuriranja jezgra i dodataka, što manje dodataka.
-- Sajt nema nikakvu vezu sa bazom ni serverom aplikacije — samo linkove ka `https://app.astrolabe.online`.
+- WordPress za `astrolabepractice.com`, automatska ažuriranja jezgra i dodataka, što manje dodataka.
+- Sajt nema nikakvu vezu sa bazom ni serverom aplikacije — samo linkove ka `https://app.astrolabepractice.com`.
 - Otvoreno za sajt (STATUS, stavka 25): SMTP za mejlove sa sajta, politika privatnosti sajta, analitika (preporuka Koko Analytics bez kolačića), naziv radnje i kontakt.
 
 ## Posle podizanja (Faza 8)

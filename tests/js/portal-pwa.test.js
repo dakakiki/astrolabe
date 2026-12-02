@@ -370,9 +370,9 @@ describe('a new version', () => {
     it("recognises a screen's file that failed to load, in every browser", () => {
         const messages = [
             // Chrome and Edge
-            'Failed to fetch dynamically imported module: https://portal.astrolabe.online/build/assets/ProfilePage-Bx1.js',
+            'Failed to fetch dynamically imported module: https://portal.astrolabepractice.com/build/assets/ProfilePage-Bx1.js',
             // Firefox
-            'error loading dynamically imported module: https://portal.astrolabe.online/build/assets/ProfilePage-Bx1.js',
+            'error loading dynamically imported module: https://portal.astrolabepractice.com/build/assets/ProfilePage-Bx1.js',
             // Safari
             'Importing a module script failed.',
             "'text/html' is not a valid JavaScript MIME type.",

@@ -2066,7 +2066,7 @@
             "done": "Your plan is active",
             "doneHint": "Thank you for subscribing — everything in your plan is open now.",
             "failed": "The plan could not be activated.",
-            "missing": "This page activates a plan bought on astrolabe.online, from the address Freemius sends you to after paying. Open Plan & billing to see your plan.",
+            "missing": "This page activates a plan bought on astrolabepractice.com, from the address Freemius sends you to after paying. Open Plan & billing to see your plan.",
             "ownerOnly": "Only the practice’s owner can activate a plan for it. Sign in with the owner’s account.",
             "retry": "Try again",
             "signIn": "Sign in to the practice the plan is for. New to AstroLabe? Create an account with the email address you paid with — the plan starts once you confirm it.",

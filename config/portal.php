@@ -16,9 +16,9 @@ return [
     |
     */
 
-    'domain' => env('PORTAL_DOMAIN', 'portal.astrolabe.online'),
+    'domain' => env('PORTAL_DOMAIN', 'portal.astrolabepractice.com'),
 
-    'url' => rtrim((string) env('PORTAL_URL', 'https://'.env('PORTAL_DOMAIN', 'portal.astrolabe.online')), '/'),
+    'url' => rtrim((string) env('PORTAL_URL', 'https://'.env('PORTAL_DOMAIN', 'portal.astrolabepractice.com')), '/'),
 
     /*
     |--------------------------------------------------------------------------
@@ -116,7 +116,7 @@ return [
         'public_key' => env('VAPID_PUBLIC_KEY'),
         'private_key' => env('VAPID_PRIVATE_KEY'),
         // An empty VAPID_SUBJECT counts as unset: push services refuse an empty "sub".
-        'subject' => env('VAPID_SUBJECT') ?: 'mailto:'.(env('OPERATOR_EMAIL') ?: 'operator@astrolabe.online'),
+        'subject' => env('VAPID_SUBJECT') ?: 'mailto:'.(env('OPERATOR_EMAIL') ?: 'operator@astrolabepractice.com'),
         'endpoint_hosts' => [
             'fcm.googleapis.com',                 // Chrome, Android, Opera, Samsung Internet, Brave
             'updates.push.services.mozilla.com',  // Firefox

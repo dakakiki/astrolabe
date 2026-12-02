@@ -6,7 +6,7 @@
 >
 > **Izmena 13. 11. 2026 (odluka korisnika): bez zatvorene bete.** Pozivi i beta se uklanjaju; aplikacija se pušta odmah, sa otvorenom registracijom i ograničenim trialom od 14 dana bez kartice, posle kog je praksa samo za čitanje dok se ne izabere paket. Nema besplatnog paketa. Pravila su u sekciji „Trial“.
 >
-> **Izmena 2. 12. 2026 (odluke korisnika, sve preporuke osim mesta kupovine): pravila naplate.** Pakete razdvaja klijentski portal: Solo ima svu astrologiju i celu praksu, a Professional i portal sa brendiranjem. Studio se ne prodaje dok ne postoje timovi. Solo nema ograničenje broja klijenata. Paketi se predstavljaju na sajtu astrolabe.online, a tamo kupuje samo onaj ko želi odmah da plati. Astrolog koji je već registrovan (trial) prelazi na pretplatu u aplikaciji: dugme „Upgrade“ u gornjoj traci vodi u Settings → Billing, koji prikazuje pretplatu i uplate i otvara Freemius checkout za izabrani paket. Kupovina sa sajta se vezuje za praksu po adresi, a kada adresa nije ista, vlasnik je preuzima. Pretplata se obnavlja automatski; cene su u EUR bez PDV-a, bez garancije povraćaja. Rešena su i otvorena pitanja triala, statusi pretplate, čuvanje prakse bez paketa i prelazak na manji paket. Implementacija čeka korisnika. Pravila su u sekcijama „Trial“, „Raspored funkcija po paketima“, „Tok kupovine“, „Settings → Billing“ i „Subscription status i pristup“.
+> **Izmena 2. 12. 2026 (odluke korisnika, sve preporuke osim mesta kupovine): pravila naplate.** Pakete razdvaja klijentski portal: Solo ima svu astrologiju i celu praksu, a Professional i portal sa brendiranjem. Studio se ne prodaje dok ne postoje timovi. Solo nema ograničenje broja klijenata. Paketi se predstavljaju na sajtu astrolabepractice.com, a tamo kupuje samo onaj ko želi odmah da plati. Astrolog koji je već registrovan (trial) prelazi na pretplatu u aplikaciji: dugme „Upgrade“ u gornjoj traci vodi u Settings → Billing, koji prikazuje pretplatu i uplate i otvara Freemius checkout za izabrani paket. Kupovina sa sajta se vezuje za praksu po adresi, a kada adresa nije ista, vlasnik je preuzima. Pretplata se obnavlja automatski; cene su u EUR bez PDV-a, bez garancije povraćaja. Rešena su i otvorena pitanja triala, statusi pretplate, čuvanje prakse bez paketa i prelazak na manji paket. Implementacija čeka korisnika. Pravila su u sekcijama „Trial“, „Raspored funkcija po paketima“, „Tok kupovine“, „Settings → Billing“ i „Subscription status i pristup“.
 
 ## Kada se ovo implementira
 
@@ -130,7 +130,7 @@ Za kupca u EU sa 20% PDV-a: Solo mesečno (19 EUR) ~1,69 EUR kod Freemius-a nasp
 
 ## Tok kupovine
 
-Odluka korisnika, 2. 12. 2026: **paketi se predstavljaju na prezentacionom sajtu astrolabe.online, a kupovina na sajtu je samo za onog ko želi odmah da kupi.** Astrolog koji se već registrovao i koristi trial prelazi na pretplatu **u aplikaciji**: uvek dostupno dugme „Upgrade“ u gornjoj traci vodi ga u Settings → Billing, gde bira paket i plaća kroz isti Freemius checkout. Isto važi posle isteka i pri promeni paketa. Billing služi i za praćenje pretplate i uplata.
+Odluka korisnika, 2. 12. 2026: **paketi se predstavljaju na prezentacionom sajtu astrolabepractice.com, a kupovina na sajtu je samo za onog ko želi odmah da kupi.** Astrolog koji se već registrovao i koristi trial prelazi na pretplatu **u aplikaciji**: uvek dostupno dugme „Upgrade“ u gornjoj traci vodi ga u Settings → Billing, gde bira paket i plaća kroz isti Freemius checkout. Isto važi posle isteka i pri promeni paketa. Billing služi i za praćenje pretplate i uplata.
 
 **Kupovina na sajtu (ko želi odmah da kupi):**
 
@@ -259,7 +259,7 @@ Pre Faze 9, u postojećem Freemius nalogu:
 
 Podešeno 2. 12. 2026 sa korisnikom, u njegovom Freemius nalogu (korisnik je potvrdio svako čuvanje; „No refunds“ je sačuvao sam).
 
-- **Prodavnica AstroLabe** (store ID `23237`), adresa https://astrolabe.online. Odvojena je od prodavnice drugog proizvoda (CatalogOps), jer prodavnica nosi svoj naziv, link na Terms koji se vidi u checkout-u, Customer Portal i API ključeve. Link na Terms (`https://app.astrolabe.online/legal/terms`) i logo (300 × 300 px, do 200 KB) dodaju se pred lansiranje.
+- **Prodavnica AstroLabe** (store ID `23237`), adresa https://astrolabepractice.com. Odvojena je od prodavnice drugog proizvoda (CatalogOps), jer prodavnica nosi svoj naziv, link na Terms koji se vidi u checkout-u, Customer Portal i API ključeve. Link na Terms (`https://app.astrolabepractice.com/legal/terms`) i logo (300 × 300 px, do 200 KB) dodaju se pred lansiranje.
 - **Proizvod AstroLabe**, tip SaaS (product ID `47233`).
 - **Planovi:** samo EUR, „No Trial“, bez obaveznog unosa kartice (trial vodi aplikacija). Professional ima „Include all Solo features“. Aplikacija prepoznaje paket po `unique name`-u ili ID-ju plana.
 
@@ -273,12 +273,12 @@ Podešeno 2. 12. 2026 sa korisnikom, u njegovom Freemius nalogu (korisnik je pot
 - **Provizija (provereno 2. 12. 2026):** posle dodavanja SaaS proizvoda strana Earnings naloga prikazuje „4.7% for SaaS and Apps, 7.0% for all others“. Za AstroLabe važi **4,7%**, kao u sekciji „Troškovi“; 7% je stopa za WordPress proizvod CatalogOps. Javni cenovnik Freemius-a (izmenjen 4. 10. 2026) navodi nov model: 3,8% + 0,50 USD po transakciji za sve vrste softvera, opada iznad 50.000 USD mesečno, a WordPress i šabloni plaćaju 2,3% više. Postojeći nalozi zadržavaju stari model („Keep your current plan“). Pri ovim cenama stari model je povoljniji za mesečne uplate (19 EUR: oko 0,89 naspram 1,17 EUR), a novi za godišnje (190 EUR: oko 8,93 naspram 7,67 EUR; 0,50 USD računato kao oko 0,45 EUR). Prelazak se za sada ne traži.
 - **Logo i boje (2. 12. 2026, korisnik: „spremi i postavi logo na Freemius“, „ekran za plaćanje … sa bojama AstroLabe“):**
   - **Logo:** AstroLabe znak na tamnoplavoj podlozi, ceo kvadrat bez zaobljenih i providnih uglova (korisnik: zaobljena ikonica „ne leži dobro“), 300 × 300 px. Fajl je `brand/freemius/astrolabe-square-300.png` van repoa, isečen iz `public/icons/astrolabe-maskable-512.png`. Postavljen je kao ikonica proizvoda i logo prodavnice i vidi se uz paket u checkout-u.
-  - **Boje:** u Plans → Customization → „Custom Checkout CSS file“ upisan je fajl `theme/astrolabe/assets/css/freemius-checkout.css` iz repoa sajta. Plava paleta checkout-a (`--fs-ds-blue-*`, dugmad i linkovi) zamenjena je AstroLabe indigo paletom iste svetline: dugme `#5a61e0`, hover `#4950c9`. Freemius traži HTTPS adresu, a sajt još nije na serveru, pa je adresa za sada jsDelivr, vezana za commit `2d0610a`. **Na lansiranju** se menja u `https://astrolabe.online/wp-content/themes/astrolabe/assets/css/freemius-checkout.css`.
+  - **Boje:** u Plans → Customization → „Custom Checkout CSS file“ upisan je fajl `theme/astrolabe/assets/css/freemius-checkout.css` iz repoa sajta. Plava paleta checkout-a (`--fs-ds-blue-*`, dugmad i linkovi) zamenjena je AstroLabe indigo paletom iste svetline: dugme `#5a61e0`, hover `#4950c9`. Freemius traži HTTPS adresu, a sajt još nije na serveru, pa je adresa za sada jsDelivr, vezana za commit `2d0610a`. **Na lansiranju** se menja u `https://astrolabepractice.com/wp-content/themes/astrolabe/assets/css/freemius-checkout.css`.
 - **Mejlovi kupcima (2. 12. 2026, korisnik: „uradi brendiranje mejlova logom i bojama“):** u Store → Emails → Styling postavljeni su:
   - logo sa natpisom: `theme/astrolabe/assets/logo/astrolabe-lockup-day-email.png` iz repoa sajta, PNG 505 × 115 jer mejl klijenti ne prikazuju SVG pouzdano, visina 48 px, alt „AstroLabe“;
   - boje svetle teme aplikacije: zaglavlje belo sa mesinganom linijom `#E5B25C` i naslovom `#10182B`; spoljna pozadina `#EEF0F5`; tekst `#3B475F`; linkovi `#3B46A8`; H2 traka `#F1F2FD`; primarno dugme `#5A61E0` kao u checkout-u; sekundarno `#E5E7FA` sa `#2F3A92`; upozorenje `#A83A52`.
 
-  Logo za sada stiže preko jsDelivr-a (commit `861d226`); **na lansiranju** adresa se menja u `https://astrolabe.online/wp-content/themes/astrolabe/assets/logo/astrolabe-lockup-day-email.png`. Pošiljalac je i dalje `pay@freemius.com`, dok se ne podesi adresa domena sa DKIM-om.
+  Logo za sada stiže preko jsDelivr-a (commit `861d226`); **na lansiranju** adresa se menja u `https://astrolabepractice.com/wp-content/themes/astrolabe/assets/logo/astrolabe-lockup-day-email.png`. Pošiljalac je i dalje `pay@freemius.com`, dok se ne podesi adresa domena sa DKIM-om.
 - **Ostaje za implementaciju:** probni checkout (sandbox), webhook (traži adresu aplikacije), Customer Portal prodavnice i pravni tekstovi. API ključevi (Settings → API & Keys) idu samo u `.env` na serveru, nikad u repo.
 
 ## Stanje posle B1 (2. 12. 2026)
@@ -399,8 +399,8 @@ Freemius je povezan u aplikaciji. Integracija je napisana nova, bez paketa: Lara
 
 **Pre puštanja, u Freemius-u (korisnik):**
 
-- Webhooks → Listeners → „Add Webhook“ → `https://app.astrolabe.online/api/v1/freemius/webhook`, svi događaji;
-- Plans → Customization → „Redirect Checkout to a custom URL“ → `https://app.astrolabe.online/billing/claim` (za kupovinu sa sajta, B3);
+- Webhooks → Listeners → „Add Webhook“ → `https://app.astrolabepractice.com/api/v1/freemius/webhook`, svi događaji;
+- Plans → Customization → „Redirect Checkout to a custom URL“ → `https://app.astrolabepractice.com/billing/claim` (za kupovinu sa sajta, B3);
 - Store → adresa pošiljaoca mejlova kupcima: sada je navedena lična adresa korisnika, a predlog je adresa domena;
 - prodavnici dodati link na Terms i logo;
 - probne sandbox zapise (kupac `b1.trial.check@example.com`) korisnik može da obriše.
@@ -423,6 +423,6 @@ Sajt (repo `astrolabe-website`, commit `28e2a68`) je urađen; korisnik je pre co
   - „Can my clients sign in?“: portal je deo paketa Professional.
 - **Podešavanja:** paketi imaju ACF polje „Freemius plan ID“, a Customizer ima „Freemius product ID“ (47233). Podrazumevani tekstovi u temi daju isto i novoj instalaciji.
 
-Dok korisnik u Freemius-u ne podesi „Redirect Checkout to a custom URL“ → `https://app.astrolabe.online/billing/claim`, kupac posle plaćanja ostaje na Freemius strani. Kupovinu ipak dobija kad se registruje istom adresom, jer je veže webhook ili potvrda adrese.
+Dok korisnik u Freemius-u ne podesi „Redirect Checkout to a custom URL“ → `https://app.astrolabepractice.com/billing/claim`, kupac posle plaćanja ostaje na Freemius strani. Kupovinu ipak dobija kad se registruje istom adresom, jer je veže webhook ili potvrda adrese.
 
 Uočeno, nije menjano: ostala dugmad na sajtu nemaju ikonice. Ako pravilo „svako dugme ima ikonicu“ važi i za sajt, to je posebna izmena.

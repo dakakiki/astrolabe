@@ -592,15 +592,15 @@ describe('a plan bought on the website', () => {
     });
 
     it('claims with the address exactly as the browser has it, only with a signature', async () => {
-        const href = `https://app.astrolabe.online${SIGNED}`;
+        const href = `https://app.astrolabepractice.com${SIGNED}`;
         const sent = serve({ 'POST /subscription/claims': { data: PAGE } });
 
         await expect(claimPurchase(http, href)).resolves.toEqual(PAGE);
         expect(sent).toEqual([{ key: 'POST /subscription/claims', params: undefined, body: { url: href } }]);
 
         expect(claimable(href)).toBe(true);
-        expect(claimable('https://app.astrolabe.online/billing/claim')).toBe(false);
-        expect(claimable('https://app.astrolabe.online/billing/claim?license_id=555')).toBe(false);
+        expect(claimable('https://app.astrolabepractice.com/billing/claim')).toBe(false);
+        expect(claimable('https://app.astrolabepractice.com/billing/claim?license_id=555')).toBe(false);
     });
 
     it('says the plan is active, or the server’s words', async () => {

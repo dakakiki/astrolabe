@@ -481,6 +481,23 @@ Repo `astrolabe-website`, commit `28e2a68`.
 
 - 07: nova sekcija „Stanje posle B3“.
 
+## Domen: astrolabepractice.com (2. 12. 2026)
+
+Domen `astrolabe.online` nije bio slobodan po razumnoj ceni (oko 1.400 USD). Korisnik je kupio **`astrolabepractice.com`** kod Namecheap-a, na sebe kao fizičko lice, sa uključenim Domain Privacy i automatskom obnovom.
+
+Nove adrese:
+- `astrolabepractice.com` — sajt;
+- `app.astrolabepractice.com` — aplikacija;
+- `portal.astrolabepractice.com` — klijentski portal;
+- adrese mejlova `@astrolabepractice.com`.
+
+Lokalne razvojne adrese (`dev.lcl.astrolabe.online` i portal) i imena foldera ostaju ista. Raniji zapisi u ovom changelog-u zadržavaju adresu sa kojom su pisani.
+
+- 02, 07, 09, 12: produkcione adrese.
+- Van specifikacije: `docs/deployment.md`, `deploy/` (podrazumevani hostovi, šablon `.env`), `.env.example`, `config/portal.php`, CORS komentar, STATUS, `docs/legal-review.md`, CLAUDE.md, tekst na strani za preuzimanje kupovine, testovi.
+- Sajt: podrazumevana adresa aplikacije i kontakt mejl, Theme URI, README-ovi i prototip.
+- U Freemius-u: URL prodavnice.
+
 ## Nedostaje dokument 08
 
 U poslatom materijalu nema dokumenta između 07 i 09. Ako postoji, treba ga uskladiti sa ovim izmenama — posebno ako se tiče notifikacija ili izveštaja.

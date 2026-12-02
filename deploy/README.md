@@ -2,7 +2,7 @@
 
 Skripte i konfiguracija za AstroLabe na Hetzner Cloud CX33 (Ubuntu 24.04). Ceo postupak, redosled i razlozi su u [`docs/deployment.md`](../docs/deployment.md); ovde je samo šta je gde.
 
-> Repo je javan: u ovim fajlovima su samo javni hostovi (`app.astrolabe.online`, `portal.astrolabe.online`), putanje i imena korisnika. Adrese servera, lozinke, ključevi i podaci Storage Box-a se zadaju pri pokretanju ili nastaju na samom serveru.
+> Repo je javan: u ovim fajlovima su samo javni hostovi (`app.astrolabepractice.com`, `portal.astrolabepractice.com`), putanje i imena korisnika. Adrese servera, lozinke, ključevi i podaci Storage Box-a se zadaju pri pokretanju ili nastaju na samom serveru.
 
 | Fajl | Šta radi |
 |---|---|

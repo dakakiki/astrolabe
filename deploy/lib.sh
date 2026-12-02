@@ -6,8 +6,8 @@
 
 # shellcheck shell=bash
 
-: "${APP_HOST:=app.astrolabe.online}"
-: "${PORTAL_HOST:=portal.astrolabe.online}"
+: "${APP_HOST:=app.astrolabepractice.com}"
+: "${PORTAL_HOST:=portal.astrolabepractice.com}"
 : "${APP_DIR:=/var/www/astrolabe}"
 : "${REPO_URL:=https://github.com/dakakiki/astrolabe.git}"
 : "${REPO_BRANCH:=main}"

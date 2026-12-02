@@ -8,7 +8,7 @@ return [
     |--------------------------------------------------------------------------
     |
     | None (Phase 8a). The SPA is served from the same host as the API
-    | (app.astrolabe.online), so no other origin needs to read responses; the
+    | (app.astrolabepractice.com), so no other origin needs to read responses; the
     | framework's default would answer "Access-Control-Allow-Origin: *" on
     | every API route. A portal or booking widget on another host (Phase 9)
     | gets its own explicit list here, never "*".

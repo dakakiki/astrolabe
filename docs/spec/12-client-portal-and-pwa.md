@@ -11,7 +11,7 @@
 | Pitanje | Odluka |
 |---|---|
 | Redosled | Beta (8d produkcija, 8e testeri) čeka; prvo portal, zatim PWA za klijente |
-| Adresa portala | **`portal.astrolabe.online`** — poseban origin: svoj kolačić sesije, potpuno odvojen od prijave astrologa, sopstvena PWA. Lokalno nov WAMP vhost (predlog: `dev.lcl.portal.astrolabe.online`) |
+| Adresa portala | **`portal.astrolabepractice.com`** — poseban origin: svoj kolačić sesije, potpuno odvojen od prijave astrologa, sopstvena PWA. Lokalno nov WAMP vhost (predlog: `dev.lcl.portal.astrolabe.online`) |
 | Prijava klijenta | **link na mejl + šestocifreni kod** kao zamena; bez lozinke. Google prijava je kasniji mali dodatak (Google Cloud OAuth klijent + paket `laravel/socialite` uz odobrenje) |
 | Zakazivanje | Da, **pre PWA** — redosled 9a pregled → 9b zakazivanje → 9c PWA |
 | Brend prakse u portalu | **Prikazno ime, logo i jedna glavna boja** (uz proveru kontrasta); „Powered by AstroLabe“ u futeru. Pun brending iz dokumenta 09 (do 5 boja, svetla/tamna varijanta, izvezena karta, mejlovi) — kasnije |
@@ -42,7 +42,7 @@ Svaki deo: kod + migracije + testovi (PHP i Vitest) + dokumentacija, provera u b
 
 ### Poseban origin
 
-- Portal je na `portal.astrolabe.online` (produkcija) i `dev.lcl.portal.astrolabe.online` (lokalno). Ista Laravel aplikacija, rute vezane za domen (`Route::domain(config('portal.domain'))`), isti server.
+- Portal je na `portal.astrolabepractice.com` (produkcija) i `dev.lcl.portal.astrolabe.online` (lokalno). Ista Laravel aplikacija, rute vezane za domen (`Route::domain(config('portal.domain'))`), isti server.
 - **Zaseban kolačić sesije** (`astrolabe_portal_session`, domen samo portal host) i **zasebna tabela sesija** (`portal_sessions`). Razlog za tabelu: postojeća `sessions` se čita po `user_id` (Settings → Security, „odjavi druge uređaje“, suspenzija u 8c1), pa bi sesija klijenta sa istim brojem bila pomešana sa sesijom astrologa.
 - **Poseban guard** `portal` sa provajderom `portal_users`. Middleware portala pre `StartSession` prebacuje ime kolačića i tabelu; rute astrologa i admina ne prihvataju portal sesiju, a rute portala ne prihvataju sesiju astrologa (testovi u oba smera).
 - API portala: `/api/portal/v1/*` samo na portal hostu. Sanctum stateful domeni uključuju portal host; CSRF isti kao u aplikaciji; CORS ostaje isključen.
@@ -106,7 +106,7 @@ Svaki deo: kod + migracije + testovi (PHP i Vitest) + dokumentacija, provera u b
 
 ### Prijava
 
-1. `portal.astrolabe.online/sign-in`: unos e-maila → uvek ista poruka „If this address has access, we sent a sign-in link and code“ (bez otkrivanja da li nalog postoji).
+1. `portal.astrolabepractice.com/sign-in`: unos e-maila → uvek ista poruka „If this address has access, we sent a sign-in link and code“ (bez otkrivanja da li nalog postoji).
 2. Mejl sadrži link (važi 15 minuta, jednom) i šestocifreni kod za slučaj da se mejl otvara na drugom uređaju.
 3. Link otvara stranu sa dugmetom „Sign in“ (POST, isti razlog kao gore); kod se unosi na strani prijave.
 4. Posle prijave: ako nalog ima jednu aktivnu vezu — pravo u tu praksu; ako više — izbor prakse (ime i logo), izbor se pamti u sesiji i menja iz menija.
@@ -212,7 +212,7 @@ Klijent nikad ne vidi: interne i timske beleške i fajlove, zadatke, karte i sni
 |---|---|
 | Pre ili tokom 9a | WAMP vhost `dev.lcl.portal.astrolabe.online` (isti `public/`, `Require local`) i unos u `hosts` — još nije napravljen; 9a je proveren preko `php artisan serve` na `localhost:8100` sa `PORTAL_DOMAIN=localhost` |
 | 9c | odobrenje paketa `minishlink/web-push` — dato 15. 10. 2026 |
-| Produkcija (posle) | DNS zapis `portal.astrolabe.online` → isti server, TLS sertifikat i za portal host; VAPID ključevi (`php artisan portal:push-keys` na serveru, u `.env`) i odlazni HTTPS ka push servisima pregledača (`docs/deployment.md`) |
+| Produkcija (posle) | DNS zapis `portal.astrolabepractice.com` → isti server, TLS sertifikat i za portal host; VAPID ključevi (`php artisan portal:push-keys` na serveru, u `.env`) i odlazni HTTPS ka push servisima pregledača (`docs/deployment.md`) |
 | Google prijava (posle) | Google Cloud projekat, OAuth klijent (redirect na portal host), odobrenje paketa `laravel/socialite` |
 
 ## Kriterijumi prihvatanja
@@ -272,7 +272,7 @@ Klijent nikad ne vidi: interne i timske beleške i fajlove, zadatke, karte i sni
 
 **Provereno u pregledaču (ugrađeni pregledač; aplikacija na `127.0.0.1:8099` sa probnim astrologom, portal na `localhost:8100`):** Settings → Branding (ime, žuta boja → tamni tekst na dugmetu i obaveštenje, SVG logo sa `<script>` i `onclick` — sačuvan bez njih, pregled u obe teme); kartica Client portal → poziv → mejl u `laravel.log` → strana poziva sa logom, imenom i bojom prakse, token uklonjen iz adrese → prihvatanje → Home; Appointments (Upcoming / Past, bez internih napomena i razloga otkazivanja), Shared (tri deljene stavke, bez timskih i privatnih; fajl 200, `application/pdf`, sandbox CSP), Profile (zona Europe/London — vremena se pomeraju; telefon se vidi kod astrologa uz stavku na vremenskoj liniji), Security, odjava, prijava kodom (pogrešan kod → opšta poruka) i linkom (strana sa dugmetom); opoziv iz aplikacije → sledeći klik u portalu vodi na „Your portal is not open at the moment“; ponovni poziv i prihvatanje. Širina 390 px bez bočnog pomeranja na svim ekranima portala u noćnoj i dnevnoj temi (svih pet sekcija staje u red); kolačić sesije portala je httpOnly i samo za portal host.
 
-**Ostaje za 9b i kasnije:** zakazivanje (9b), PWA i push (9c); Google prijava; deljena karta i PDF; vhost `dev.lcl.portal.astrolabe.online` i DNS / TLS za `portal.astrolabe.online` (korisnik); pravnik — pitanja o portalu u `docs/legal-review.md`.
+**Ostaje za 9b i kasnije:** zakazivanje (9b), PWA i push (9c); Google prijava; deljena karta i PDF; vhost `dev.lcl.portal.astrolabe.online` i DNS / TLS za `portal.astrolabepractice.com` (korisnik); pravnik — pitanja o portalu u `docs/legal-review.md`.
 
 ## Stanje posle 9b (15. 10. 2026)
 
@@ -337,7 +337,7 @@ Testovi: `tests/Unit/Booking/SlotSearchTest.php`; `tests/Feature/Booking/*` (rad
 - **Obaveštenja:** astrologu „Move request: …“ (staro i novo vreme, „Confirm or decline“, link na dan termina; ne šalje se ako je zahtev u međuvremenu odgovoren ili zamenjen); klijentu mejl i push „Move request sent“, „Move confirmed“, „Move not confirmed“ (push bez poruke prakse). Potvrđeno pomeranje se klijentu ne javlja još jednom kao „moved by the practice“.
 - **Vremenska linija:** „The client asked in the portal to move it“ (sa starim i novim vremenom), „Move confirmed, as the client asked“, „Move request declined“ (sa traženim vremenom, vremenom koje ostaje i porukom poslatom klijentu).
 
-**Ostaje za 9c i kasnije:** PWA i push (9c; na početku 9c odobrenje paketa `minishlink/web-push`); izbor astrologa u timu, ponavljajući termini, lista čekanja, online avans i plaćanje, javna booking stranica, kontakt podaci prakse u mejlovima klijentu, čuvanje starih odsustava (sada se ne brišu), Notification Center, Markdown u poruci odbijanja (sada se prikazuje kao Markdown, HTML je izbačen); prezentacioni sajt (repo `astrolabe-website`, `theme/astrolabe/inc/defaults.php` ~L127 i `website/prototype/index.html` ~L581) i dalje kaže da klijenti ne mogu da se prijave i da je booking „planned after the beta“ — menja se u tom repou kada korisnik odluči; za validacione razgovore: da li astrolozi žele ručnu potvrdu, koji su im uobičajeni buffer i rok otkazivanja, da li podsetnik klijentu treba i za termine koje upisuje astrolog; Google prijava; deljena karta i PDF; vhost `dev.lcl.portal.astrolabe.online` i DNS / TLS za `portal.astrolabe.online` (korisnik); pravnik — pitanja 16–19 u `docs/legal-review.md`.
+**Ostaje za 9c i kasnije:** PWA i push (9c; na početku 9c odobrenje paketa `minishlink/web-push`); izbor astrologa u timu, ponavljajući termini, lista čekanja, online avans i plaćanje, javna booking stranica, kontakt podaci prakse u mejlovima klijentu, čuvanje starih odsustava (sada se ne brišu), Notification Center, Markdown u poruci odbijanja (sada se prikazuje kao Markdown, HTML je izbačen); prezentacioni sajt (repo `astrolabe-website`, `theme/astrolabe/inc/defaults.php` ~L127 i `website/prototype/index.html` ~L581) i dalje kaže da klijenti ne mogu da se prijave i da je booking „planned after the beta“ — menja se u tom repou kada korisnik odluči; za validacione razgovore: da li astrolozi žele ručnu potvrdu, koji su im uobičajeni buffer i rok otkazivanja, da li podsetnik klijentu treba i za termine koje upisuje astrolog; Google prijava; deljena karta i PDF; vhost `dev.lcl.portal.astrolabe.online` i DNS / TLS za `portal.astrolabepractice.com` (korisnik); pravnik — pitanja 16–19 u `docs/legal-review.md`.
 
 ## Stanje posle 9c (15. 10. 2026)
 
