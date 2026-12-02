@@ -11,7 +11,7 @@ import ThemeToggle from '@/components/ThemeToggle.vue';
 import { formatDateTime } from '@/lib/datetime';
 import { billingMessage, openPortal } from '@/lib/freemius';
 import http from '@/lib/http';
-import { formatLegalDate, LEGAL_DOCUMENTS, privacyNotice } from '@/lib/legal';
+import { formatLegalDate, LEGAL_DOCUMENTS, legalUrl, privacyNotice } from '@/lib/legal';
 import { PLAN_ROUTE, showsUpgrade, subscriptionBanner, trialDaysLeft } from '@/lib/subscription';
 import { useAuthStore } from '@/stores/auth';
 import { useToastStore } from '@/stores/toast';
@@ -190,12 +190,9 @@ async function dismissPrivacyNotice() {
                 </template>
             </nav>
             <nav class="legal-links" :aria-label="t('legal.title')">
-                <RouterLink
-                    v-for="slug in LEGAL_DOCUMENTS"
-                    :key="slug"
-                    :to="{ name: 'legal.show', params: { document: slug } }"
-                    >{{ t(`legal.short.${slug}`) }}</RouterLink
-                >
+                <a v-for="slug in LEGAL_DOCUMENTS" :key="slug" :href="legalUrl(slug)" target="_blank" rel="noopener">{{
+                    t(`legal.short.${slug}`)
+                }}</a>
             </nav>
         </aside>
         <div class="backdrop" :class="{ open: sidebarOpen }" @click="sidebarOpen = false" />
@@ -303,9 +300,7 @@ async function dismissPrivacyNotice() {
                 <div v-if="privacyVersion" class="notice n-info mb-4 items-center" role="status">
                     <div class="flex-1">
                         {{ t('legal.privacyNotice', { date: formatLegalDate(privacyVersion, locale) }) }}
-                        <RouterLink :to="{ name: 'legal.show', params: { document: 'privacy' } }">{{
-                            t('legal.privacyRead')
-                        }}</RouterLink>
+                        <a :href="legalUrl('privacy')" target="_blank" rel="noopener">{{ t('legal.privacyRead') }}</a>
                     </div>
                     <button
                         type="button"

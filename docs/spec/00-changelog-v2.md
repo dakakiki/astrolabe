@@ -498,6 +498,15 @@ Lokalne razvojne adrese (`dev.lcl.astrolabe.online` i portal) i imena foldera os
 - Sajt: podrazumevana adresa aplikacije i kontakt mejl, Theme URI, README-ovi i prototip.
 - U Freemius-u: URL prodavnice.
 
+## Pružalac je fizičko lice; pravni tekstovi na sajtu (2. 12. 2026)
+
+Korisnik: „aplikacija će biti vezana za mene kao fizičko lice“ — Terms, DPA i Privacy Policy su napisani iznova (verzije `2026-12-02`, nacrti): pružalac je **Davor Kikindjanin, fizičko lice u Srbiji** („the Provider“, uz rečenicu da AstroLabe ne vodi firma), kontakt `hello@astrolabepractice.com`, adresa ostaje za popunu. Tekstovi pokrivaju i ono što je nastalo posle oktobra: naplatu preko Freemius-a kao prodavca (paketi, obnova, otkazivanje, promena paketa, neuspela naplata, povraćaj bez garancije, najava promene cene), praksu samo za čitanje i 90 + 30 dana, klijentski portal i push (DPA Prilog 1 i 3), sajt i Bunny Fonts (Privacy). Zatim (korisnik: „postavi na site a linkove iz aplikacije uputi na stranice na sajtu“): tekstovi se čitaju na **sajtu** (`/legal/terms|dpa|privacy/`), koji ih prikazuje iz API-ja aplikacije — izvor i verzije ostaju u aplikaciji; svi linkovi u aplikaciji vode na sajt. U Freemius-u su upisani link na Terms i preusmeravanje posle kupovine. Na sajtu u footeru „AstroLabe Practice“.
+
+- 07: „Potvrđena poslovna postavka“ — fizičko lice; Freemius podešavanja upisana.
+- 11: licenca na ime pružaoca usluge (fizičko lice).
+- 06: pravni tekstovi na sajtu.
+- Van specifikacije: `resources/legal/*/2026-12-02.md`, `SITE_URL`, `LegalDocuments::url()`, ruta `legal.website`, `lib/legal.js` (`legalUrl`), linkovi u aplikaciji, uklonjena strana dokumenta u aplikaciji; sajt (`inc/legal.php`, `legal.php`, footer, bez emoji skripte); `docs/legal-review.md` (pitanja 30–36), STATUS, CLAUDE.md, `docs/deployment.md`.
+
 ## Nedostaje dokument 08
 
 U poslatom materijalu nema dokumenta između 07 i 09. Ako postoji, treba ga uskladiti sa ovim izmenama — posebno ako se tiče notifikacija ili izveštaja.

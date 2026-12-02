@@ -275,7 +275,13 @@ return [
     | the practice opens, whenever a new version appears; the privacy policy
     | is acknowledged instead (a notice that blocks nothing).
     |
+    | People read them on the website (`site_url`/legal/<document>/), which
+    | shows the text this app serves from its public API; every link in the
+    | app, and the app's own old /legal/<document> address, goes there.
+    |
     */
+
+    'site_url' => rtrim((string) env('SITE_URL', 'https://astrolabepractice.com'), '/'),
 
     'legal' => [
         'path' => env('LEGAL_PATH', resource_path('legal')),

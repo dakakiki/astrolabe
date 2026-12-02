@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+    DEFAULT_SITE,
     formatLegalDate,
-    internalPath,
+    legalUrl,
     pendingDocuments,
     privacyNotice,
+    siteUrl,
     versionsOf,
 } from '../../resources/js/lib/legal';
 
@@ -52,16 +54,35 @@ describe('formatLegalDate', () => {
     });
 });
 
-describe('internalPath', () => {
-    it('opens links between the documents inside the app', () => {
-        expect(internalPath('/legal/dpa')).toBe('/legal/dpa');
-        expect(internalPath('/legal/terms#3-your-account')).toBe('/legal/terms#3-your-account');
+describe('siteUrl', () => {
+    const page = (content) => ({
+        querySelector: (selector) =>
+            selector === 'meta[name="astrolabe-site"]' && content !== undefined
+                ? { getAttribute: () => content }
+                : null,
     });
 
-    it('leaves other links to the browser', () => {
-        expect(internalPath('https://www.poverenik.rs')).toBeNull();
-        expect(internalPath('//evil.example')).toBeNull();
-        expect(internalPath('mailto:hello@example.com')).toBeNull();
-        expect(internalPath(null)).toBeNull();
+    it('reads the website the server named, without a trailing slash', () => {
+        expect(siteUrl(page('http://dev.lcl.astrolabe.website/'))).toBe('http://dev.lcl.astrolabe.website');
+    });
+
+    it('falls back to the public website', () => {
+        expect(siteUrl(page(undefined))).toBe(DEFAULT_SITE);
+        expect(siteUrl(page(''))).toBe(DEFAULT_SITE);
+        expect(siteUrl(null)).toBe(DEFAULT_SITE);
+    });
+});
+
+describe('legalUrl', () => {
+    const site = 'https://astrolabepractice.com';
+
+    it('points at the document on the website', () => {
+        expect(legalUrl('terms', { site })).toBe('https://astrolabepractice.com/legal/terms/');
+    });
+
+    it('can name an earlier version and a section', () => {
+        expect(legalUrl('dpa', { site, version: '2026-10-09', hash: '9-where-the-data-is' })).toBe(
+            'https://astrolabepractice.com/legal/dpa/?version=2026-10-09#9-where-the-data-is',
+        );
     });
 });

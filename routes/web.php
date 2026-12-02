@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\V1\LegalDocumentController;
 use App\Http\Controllers\Api\V1\WorkspaceExportController;
 use App\Http\Controllers\Auth\OtherSessionsController;
 use App\Http\Controllers\Auth\RegistrationController;
@@ -21,6 +22,12 @@ Route::get('/api/v1/auth/registration', [RegistrationController::class, 'show'])
 
 // Named so framework redirects (e.g. an expired session) have somewhere to go.
 Route::view('/login', 'app')->name('login');
+
+// The legal documents are read on the website; the app's old addresses (and links in
+// earlier emails) go there, with the version they asked for.
+Route::get('/legal/{document}', [LegalDocumentController::class, 'website'])
+    ->whereIn('document', array_keys(config('astrolabe.legal.documents')))
+    ->name('legal.website');
 
 // The link in the "export ready" email (Phase 8b): signed for a day, and still only
 // for the practice's owner, signed in. A guest is sent to sign in and comes back here.

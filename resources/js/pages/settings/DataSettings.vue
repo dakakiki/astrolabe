@@ -9,7 +9,7 @@ import PracticeExportCard from '@/components/PracticeExportCard.vue';
 import { useForm } from '@/composables/useForm';
 import { formatDateTime } from '@/lib/datetime';
 import http from '@/lib/http';
-import { LEGAL_DOCUMENTS } from '@/lib/legal';
+import { LEGAL_DOCUMENTS, legalUrl } from '@/lib/legal';
 import { useAuthStore } from '@/stores/auth';
 import { useReferenceStore } from '@/stores/reference';
 
@@ -93,23 +93,21 @@ onMounted(() => reference.load().catch(() => {}));
                 :key="agreement.slug"
                 class="flex flex-wrap items-baseline gap-x-3 gap-y-1"
             >
-                <RouterLink :to="{ name: 'legal.show', params: { document: agreement.slug } }" class="font-medium">{{
+                <a :href="legalUrl(agreement.slug)" target="_blank" rel="noopener" class="font-medium">{{
                     t(`legal.documents.${agreement.slug}`)
-                }}</RouterLink>
+                }}</a>
                 <span v-if="agreement.accepted" class="text-sm text-ink-3">
                     {{
                         t(agreement.slug === 'privacy' ? 'settings.data.legal.seen' : 'settings.data.legal.accepted', {
                             date: agreement.on,
                         })
                     }}
-                    <RouterLink
+                    <a
                         v-if="!agreement.current"
-                        :to="{
-                            name: 'legal.show',
-                            params: { document: agreement.slug },
-                            query: { version: agreement.accepted.version },
-                        }"
-                        >{{ t('settings.data.legal.thatVersion') }}</RouterLink
+                        :href="legalUrl(agreement.slug, { version: agreement.accepted.version })"
+                        target="_blank"
+                        rel="noopener"
+                        >{{ t('settings.data.legal.thatVersion') }}</a
                     >
                 </span>
                 <span v-else class="text-sm text-ink-3">{{

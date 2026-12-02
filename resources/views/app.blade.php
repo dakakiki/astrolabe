@@ -9,6 +9,8 @@
         <link rel="icon" href="/favicon.svg" type="image/svg+xml">
         <link rel="apple-touch-icon" href="/apple-touch-icon.png">
         <meta name="theme-color" content="#090d1b">
+        {{-- The website, where the legal documents are read (resources/js/lib/legal.js). --}}
+        <meta name="astrolabe-site" content="{{ config('astrolabe.site_url') }}">
 
         {{-- Apply the stored theme before first paint to avoid a flash of the wrong one.
              The nonce lets it past the Content Security Policy (SecurityHeaders). --}}

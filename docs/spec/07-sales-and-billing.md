@@ -22,16 +22,11 @@ Koraci pre lansiranja sa kraja ovog dokumenta izvršavaju se u Fazi 9, pre pušt
 
 ## Potvrđena poslovna postavka
 
-Komercijalna prodaja SaaS-a obavlja se preko postojeće preduzetničke radnje u Srbiji.
+> **Izmena 2. 12. 2026 (odluka korisnika): AstroLabe je vezan za korisnika kao fizičko lice** — Davor Kikindjanin, Srbija — a ne za preduzetničku radnju. Pružalac usluge u Terms, DPA i Privacy Policy je fizičko lice (verzije `2026-12-02`); kontakt `hello@astrolabepractice.com`, adresa se upisuje pred lansiranje. Na sajtu u footeru stoji „AstroLabe Practice“. Domen je već registrovan na korisnika lično (Namecheap). Da li fizičko lice sme da prodaje pretplatu bez registrovane delatnosti, kako se oporezuju Freemius isplate i na čije ime glase Freemius nalog, PayPal i licenca Swiss Ephemeris — pitanja za pravnika i knjigovođu (`docs/legal-review.md`, pitanja 30–36).
 
-Već postoje:
+Prvobitna postavka (do 2. 12. 2026): komercijalna prodaja SaaS-a preko postojeće preduzetničke radnje u Srbiji, koja već ima devizni poslovni račun, bankovne instrukcije za međunarodni transfer i Freemius nalog za drugi proizvod, sa podešenim isplatama.
 
-- registrovana preduzetnička radnja;
-- devizni poslovni račun;
-- jasne bankovne instrukcije za međunarodni transfer;
-- Freemius nalog radnje, koji se već koristi za drugi proizvod, sa podešenim isplatama.
-
-Freemius isplaćuje sredstva na **PayPal** radnje, mesečno (odluka korisnika 2. 12. 2026: isplate ostaju na PayPal-u, kako su podešene u nalogu; ranije je ovde stajao devizni poslovni račun). Ne planiraju se nova pravna forma, strana firma ili novi račun samo zbog SaaS naplate.
+Freemius isplaćuje sredstva na **PayPal**, mesečno (odluka korisnika 2. 12. 2026: isplate ostaju na PayPal-u, kako su podešene u nalogu; ranije je ovde stajao devizni poslovni račun). Ne planiraju se nova pravna forma, strana firma ili novi račun samo zbog SaaS naplate.
 
 ## Jedini billing provider
 
@@ -45,7 +40,7 @@ Ne planiraju se paralelne integracije sa:
 - PayPal-om kao direktnim merchant rešenjem;
 - sopstvenom obradom kartica.
 
-Freemius radi kao Merchant of Record i prema kupcu vodi checkout, naplatu (kartice i PayPal), PDV i porez na promet (EU, UK, SAD), billing dokumente, refund i chargeback procese. Preduzetnička radnja prima Freemius isplate i evidentira ih u Srbiji prema dokumentaciji i pravilima domaćeg knjigovodstva.
+Freemius radi kao Merchant of Record i prema kupcu vodi checkout, naplatu (kartice i PayPal), PDV i porez na promet (EU, UK, SAD), billing dokumente, refund i chargeback procese. Pružalac usluge (od 2. 12. 2026 fizičko lice — vidi „Potvrđena poslovna postavka“) prima Freemius isplate i evidentira ih u Srbiji prema pravilima koja potvrde knjigovođa i pravnik.
 
 ## Prodajni model
 
@@ -225,10 +220,10 @@ To su statusi lokalne projekcije; Freemius-ovi statusi i događaji se prevode na
 ## Payout i knjigovodstveni tok
 
 - Freemius akumulira prodaju prema svom payout rasporedu (najmanja isplata 100 USD);
-- isplata ide na PayPal radnje, kao i za drugi proizvod na istom nalogu (podešavanje naloga; odluka korisnika 2. 12. 2026);
+- isplata ide na PayPal, kao i za drugi proizvod na istom nalogu (podešavanje naloga; odluka korisnika 2. 12. 2026);
 - payout izveštaji, obračuni ili druga raspoloživa dokumentacija čuvaju se za usaglašavanje, odvojeno po proizvodu;
 - iznos primljen na PayPal usaglašava se sa Freemius payout izveštajem;
-- domaće računovodstveno i poresko evidentiranje vodi se uz postojeće knjigovodstvo radnje.
+- domaće računovodstveno i poresko evidentiranje: kako za fizičko lice, potvrđuje knjigovođa (izmena 2. 12. 2026; ranije uz knjigovodstvo radnje).
 
 ## Otvorene provere
 
@@ -259,7 +254,7 @@ Pre Faze 9, u postojećem Freemius nalogu:
 
 Podešeno 2. 12. 2026 sa korisnikom, u njegovom Freemius nalogu (korisnik je potvrdio svako čuvanje; „No refunds“ je sačuvao sam).
 
-- **Prodavnica AstroLabe** (store ID `23237`), adresa https://astrolabepractice.com. Odvojena je od prodavnice drugog proizvoda (CatalogOps), jer prodavnica nosi svoj naziv, link na Terms koji se vidi u checkout-u, Customer Portal i API ključeve. Link na Terms (`https://app.astrolabepractice.com/legal/terms`) i logo (300 × 300 px, do 200 KB) dodaju se pred lansiranje.
+- **Prodavnica AstroLabe** (store ID `23237`), adresa https://astrolabepractice.com. Odvojena je od prodavnice drugog proizvoda (CatalogOps), jer prodavnica nosi svoj naziv, link na Terms koji se vidi u checkout-u, Customer Portal i API ključeve. Logo je postavljen; link na Terms je upisan 2. 12. 2026: `https://astrolabepractice.com/legal/terms/` (strana sajta koja prikazuje tekst iz aplikacije).
 - **Proizvod AstroLabe**, tip SaaS (product ID `47233`).
 - **Planovi:** samo EUR, „No Trial“, bez obaveznog unosa kartice (trial vodi aplikacija). Professional ima „Include all Solo features“. Aplikacija prepoznaje paket po `unique name`-u ili ID-ju plana.
 
@@ -400,9 +395,9 @@ Freemius je povezan u aplikaciji. Integracija je napisana nova, bez paketa: Lara
 **Pre puštanja, u Freemius-u (korisnik):**
 
 - Webhooks → Listeners → „Add Webhook“ → `https://app.astrolabepractice.com/api/v1/freemius/webhook`, svi događaji;
-- Plans → Customization → „Redirect Checkout to a custom URL“ → `https://app.astrolabepractice.com/billing/claim` (za kupovinu sa sajta, B3);
+- ~~Plans → Customization → „Redirect Checkout to a custom URL“ → `https://app.astrolabepractice.com/billing/claim`~~ — **upisano 2. 12. 2026** (korisnik: „možeš da dodaš … link za redirekciju posle kupovine“); važi samo za checkout otvoren kao strana (kupovina sa sajta), ne za prozor u aplikaciji;
 - Store → adresa pošiljaoca mejlova kupcima: sada je navedena lična adresa korisnika, a predlog je adresa domena;
-- prodavnici dodati link na Terms i logo;
+- ~~prodavnici dodati link na Terms i logo~~ — logo ranije, link na Terms **upisan 2. 12. 2026**: `https://astrolabepractice.com/legal/terms/` (Store → Settings → Terms & Conditions; ulazi u Freemius EULA i checkout);
 - probne sandbox zapise (kupac `b1.trial.check@example.com`) korisnik može da obriše.
 
 Lokalno PHP do Freemius API-ja stiže samo kada je Avast-ovo HTTPS skeniranje isključeno (greška sertifikata, `cURL error 60`); provera sertifikata u kodu ostaje uključena.
@@ -423,6 +418,6 @@ Sajt (repo `astrolabe-website`, commit `28e2a68`) je urađen; korisnik je pre co
   - „Can my clients sign in?“: portal je deo paketa Professional.
 - **Podešavanja:** paketi imaju ACF polje „Freemius plan ID“, a Customizer ima „Freemius product ID“ (47233). Podrazumevani tekstovi u temi daju isto i novoj instalaciji.
 
-Dok korisnik u Freemius-u ne podesi „Redirect Checkout to a custom URL“ → `https://app.astrolabepractice.com/billing/claim`, kupac posle plaćanja ostaje na Freemius strani. Kupovinu ipak dobija kad se registruje istom adresom, jer je veže webhook ili potvrda adrese.
+Preusmeravanje „Redirect Checkout to a custom URL“ → `https://app.astrolabepractice.com/billing/claim` upisano je 2. 12. 2026; dok aplikacija nije na serveru, ta adresa ne odgovara, pa bi kupac sa sajta posle plaćanja video grešku (kupovinu ipak dobija kada se registruje istom adresom). Kupovinu ipak dobija kad se registruje istom adresom, jer je veže webhook ili potvrda adrese.
 
 Uočeno, nije menjano: ostala dugmad na sajtu nemaju ikonice. Ako pravilo „svako dugme ima ikonicu“ važi i za sajt, to je posebna izmena.

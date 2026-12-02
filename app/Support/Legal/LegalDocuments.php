@@ -64,6 +64,19 @@ final class LegalDocuments
     }
 
     /**
+     * Where people read a document: its page on the website (`astrolabe.site_url`,
+     * e.g. https://astrolabepractice.com/legal/terms/), which shows the text this
+     * app serves from `GET /api/v1/legal/{document}`. An earlier version adds
+     * `?version=`.
+     */
+    public static function url(string $slug, ?string $version = null): string
+    {
+        $url = rtrim((string) config('astrolabe.site_url'), '/').'/legal/'.rawurlencode($slug).'/';
+
+        return $version !== null && $version !== '' ? $url.'?version='.rawurlencode($version) : $url;
+    }
+
+    /**
      * Document => current version, e.g. `['terms' => '2026-10-09', …]`.
      *
      * @return array<string, string>

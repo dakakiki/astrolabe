@@ -1,7 +1,8 @@
 /**
  * Terms of Service, Data Processing Agreement and Privacy Policy (Phase 8c).
  * The server decides what is in force and what a person still has to accept
- * (`user.legal` from /me); these helpers only read it and word it.
+ * (`user.legal` from /me); these helpers only read it and word it. The texts
+ * themselves are read on the website (`legalUrl`), which shows what the app serves.
  */
 
 /** The documents, in the order they are listed everywhere. */
@@ -40,10 +41,27 @@ export function formatLegalDate(date, locale) {
     }
 }
 
+/** The website when the page does not name it (`<meta name="astrolabe-site">`, config `astrolabe.site_url`). */
+export const DEFAULT_SITE = 'https://astrolabepractice.com';
+
+/** The website's address, from the page the server rendered. */
+export function siteUrl(doc = globalThis.document) {
+    const content = doc?.querySelector?.('meta[name="astrolabe-site"]')?.getAttribute('content');
+
+    return (content || DEFAULT_SITE).replace(/\/+$/, '');
+}
+
 /**
- * A link inside a document that the app can open itself (`/legal/dpa`,
- * `/legal/terms#3-your-account`), or null for anything else.
+ * Where a document is read: its page on the website, which shows the text the app
+ * serves (`https://astrolabepractice.com/legal/terms/`), optionally an earlier
+ * version and a section. Same as `LegalDocuments::url()` on the server.
  */
-export function internalPath(href) {
-    return typeof href === 'string' && href.startsWith('/') && !href.startsWith('//') ? href : null;
+export function legalUrl(slug, { version = null, hash = null, site = siteUrl() } = {}) {
+    let url = `${site}/legal/${encodeURIComponent(slug)}/`;
+
+    if (version) {
+        url += `?version=${encodeURIComponent(version)}`;
+    }
+
+    return hash ? `${url}#${hash}` : url;
 }

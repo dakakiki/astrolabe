@@ -7,7 +7,7 @@ import AppIcon from '@/components/AppIcon.vue';
 import FormField from '@/components/FormField.vue';
 import { useForm } from '@/composables/useForm';
 import http from '@/lib/http';
-import { versionsOf } from '@/lib/legal';
+import { legalUrl, versionsOf } from '@/lib/legal';
 import { safeRedirect } from '@/router/guard';
 import { useAuthStore } from '@/stores/auth';
 
@@ -199,19 +199,17 @@ async function reloadLegal() {
                     />
                     <i18n-t keypath="auth.register.acceptTerms" tag="span">
                         <template #terms>
-                            <RouterLink :to="{ name: 'legal.show', params: { document: 'terms' } }" target="_blank">{{
+                            <a :href="legalUrl('terms')" target="_blank" rel="noopener">{{
                                 t('legal.documents.terms')
-                            }}</RouterLink>
+                            }}</a>
                         </template>
                         <template #dpa>
-                            <RouterLink :to="{ name: 'legal.show', params: { document: 'dpa' } }" target="_blank">{{
-                                t('legal.documents.dpa')
-                            }}</RouterLink>
+                            <a :href="legalUrl('dpa')" target="_blank" rel="noopener">{{ t('legal.documents.dpa') }}</a>
                         </template>
                         <template #privacy>
-                            <RouterLink :to="{ name: 'legal.show', params: { document: 'privacy' } }" target="_blank">{{
+                            <a :href="legalUrl('privacy')" target="_blank" rel="noopener">{{
                                 t('legal.documents.privacy')
-                            }}</RouterLink>
+                            }}</a>
                         </template>
                     </i18n-t>
                 </label>

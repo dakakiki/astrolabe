@@ -2538,7 +2538,6 @@
     },
     "legal": {
         "title": "Legal",
-        "eyebrow": "Legal",
         "documents": {
             "terms": "Terms of Service",
             "dpa": "Data Processing Agreement",
@@ -2549,16 +2548,7 @@
             "dpa": "DPA",
             "privacy": "Privacy"
         },
-        "versionLine": "Version {version} · in force from {date}",
-        "draftTitle": "Draft under legal review.",
-        "draftBody": "A lawyer is still reviewing this text, and it may change before launch. The parts in [brackets] are filled in then.",
-        "earlierVersion": "This is an earlier version.",
-        "readCurrent": "Read the current one",
-        "contents": "Contents",
-        "versions": "Versions",
-        "notFound": "This document could not be found.",
-        "backToApp": "Back to AstroLabe",
-        "backToSignIn": "Sign in",
+        "opening": "Opening the document on our website …",
         "privacyNotice": "Our Privacy Policy changed on {date}.",
         "privacyRead": "Read it",
         "privacyDismiss": "Got it",

@@ -35,7 +35,7 @@ class LegalDocumentsTest extends TestCase
 
     /**
      * The repository's documents in a scratch folder, plus the given files
-     * (`terms/2026-12-01.md` => contents), as the documents in force.
+     * (`terms/2099-12-01.md` => contents), as the documents in force.
      *
      * @param  array<string, string>  $files
      */
@@ -55,7 +55,7 @@ class LegalDocumentsTest extends TestCase
         LegalDocuments::flush();
     }
 
-    private function newTerms(string $version = '2026-12-01'): void
+    private function newTerms(string $version = '2099-12-01'): void
     {
         $this->publish(["terms/{$version}.md" => "---\ntitle: Terms of Service\neffective: {$version}\nsummary: Clearer cancellation.\n---\n\n## 1. Changed\n\nNew text.\n"]);
     }
@@ -72,8 +72,8 @@ class LegalDocumentsTest extends TestCase
         $terms = $this->getJson('/api/v1/legal/terms')->assertOk();
         $this->assertSame('Terms of Service', $terms->json('data.title'));
         $this->assertTrue($terms->json('data.current'));
-        $this->assertContains('1. Who we are', array_column($terms->json('data.sections'), 'title'));
-        $this->assertStringContainsString('<h2 id="1-who-we-are">', $terms->json('data.html'));
+        $this->assertContains('1. Who provides AstroLabe', array_column($terms->json('data.sections'), 'title'));
+        $this->assertStringContainsString('<h2 id="1-who-provides-astrolabe">', $terms->json('data.html'));
 
         $this->getJson('/api/v1/legal/cookies')->assertNotFound();
         $this->getJson('/api/v1/legal/terms?version=1999-01-01')->assertNotFound();
@@ -88,7 +88,7 @@ class LegalDocumentsTest extends TestCase
 
     public function test_raw_html_and_unsafe_links_are_stripped(): void
     {
-        $this->publish(['privacy/2026-12-01.md' => "---\ntitle: Privacy Policy\n---\n\n<script>alert(1)</script>\n\n[click](javascript:alert(1)) and [ok](/legal/terms)\n"]);
+        $this->publish(['privacy/2099-12-01.md' => "---\ntitle: Privacy Policy\n---\n\n<script>alert(1)</script>\n\n[click](javascript:alert(1)) and [ok](/legal/terms)\n"]);
 
         $html = $this->getJson('/api/v1/legal/privacy')->assertOk()->json('data.html');
 
@@ -103,9 +103,9 @@ class LegalDocumentsTest extends TestCase
         $this->newTerms();
 
         $versions = $this->getJson('/api/v1/legal/terms')
-            ->assertJsonPath('data.version', '2026-12-01')
+            ->assertJsonPath('data.version', '2099-12-01')
             ->json('data.versions.*.version');
-        $this->assertSame(['2026-12-01', $before], array_slice($versions, 0, 2));
+        $this->assertSame(['2099-12-01', $before], array_slice($versions, 0, 2));
         $this->assertContains('2026-10-09', $versions);
 
         $this->getJson('/api/v1/legal/terms?version='.$before)
@@ -192,17 +192,17 @@ class LegalDocumentsTest extends TestCase
         $this->getJson('/api/v1/workspace')->assertOk();
 
         // Accepting is on purpose, in the version shown.
-        $this->postJson('/api/v1/legal/acceptances', ['documents' => ['terms' => '2026-12-01']])
+        $this->postJson('/api/v1/legal/acceptances', ['documents' => ['terms' => '2099-12-01']])
             ->assertUnprocessable()
             ->assertJsonValidationErrors('accept');
         $this->postJson('/api/v1/legal/acceptances', ['documents' => ['terms' => '2026-10-09'], 'accept' => true])
             ->assertUnprocessable()
             ->assertJsonValidationErrors('documents');
 
-        $this->postJson('/api/v1/legal/acceptances', ['documents' => ['terms' => '2026-12-01'], 'accept' => true])
+        $this->postJson('/api/v1/legal/acceptances', ['documents' => ['terms' => '2099-12-01'], 'accept' => true])
             ->assertOk()
             ->assertJsonPath('data.legal.pending', [])
-            ->assertJsonPath('data.legal.accepted.terms.version', '2026-12-01');
+            ->assertJsonPath('data.legal.accepted.terms.version', '2099-12-01');
 
         $this->getJson('/api/v1/clients')->assertOk();
         $this->assertSame(2, LegalAcceptance::query()->where('user_id', $user->id)->where('document', 'terms')->count());
@@ -213,16 +213,16 @@ class LegalDocumentsTest extends TestCase
         $user = User::factory()->withWorkspace()->create();
         $this->actingAs($user);
 
-        $this->publish(['privacy/2026-12-01.md' => "---\ntitle: Privacy Policy\n---\n\nNew.\n"]);
+        $this->publish(['privacy/2099-12-01.md' => "---\ntitle: Privacy Policy\n---\n\nNew.\n"]);
 
         $this->getJson('/api/v1/clients')->assertOk();
         $this->getJson('/api/v1/me')
             ->assertJsonPath('data.user.legal.pending', [])
             ->assertJsonPath('data.user.legal.updated', ['privacy'])
-            ->assertJsonPath('data.user.legal.current.privacy', '2026-12-01');
+            ->assertJsonPath('data.user.legal.current.privacy', '2099-12-01');
 
         // Dismissing the notice needs no "accept".
-        $this->postJson('/api/v1/legal/acceptances', ['documents' => ['privacy' => '2026-12-01']])
+        $this->postJson('/api/v1/legal/acceptances', ['documents' => ['privacy' => '2099-12-01']])
             ->assertOk()
             ->assertJsonPath('data.legal.updated', []);
     }
@@ -255,5 +255,23 @@ class LegalDocumentsTest extends TestCase
         $user->delete();
 
         $this->assertDatabaseCount('legal_acceptances', 0);
+    }
+
+    public function test_the_documents_are_read_on_the_website(): void
+    {
+        config(['astrolabe.site_url' => 'https://astrolabepractice.com']);
+
+        $this->assertSame('https://astrolabepractice.com/legal/terms/', LegalDocuments::url('terms'));
+        $this->assertSame('https://astrolabepractice.com/legal/dpa/?version=2026-10-09', LegalDocuments::url('dpa', '2026-10-09'));
+
+        // The app's own old addresses (links in earlier emails) go there, with the version.
+        $this->get('/legal/privacy')->assertRedirect('https://astrolabepractice.com/legal/privacy/');
+        $this->get('/legal/terms?version=2026-10-09')->assertRedirect('https://astrolabepractice.com/legal/terms/?version=2026-10-09');
+
+        // The SPA tells its links where the website is.
+        $this->get('/login')->assertSee('<meta name="astrolabe-site" content="https://astrolabepractice.com">', false);
+
+        // The website reads the text from the public API.
+        $this->getJson('/api/v1/legal/terms')->assertOk()->assertJsonStructure(['data' => ['html', 'sections', 'versions']]);
     }
 }

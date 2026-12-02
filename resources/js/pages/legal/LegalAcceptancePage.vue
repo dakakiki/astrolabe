@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n';
 import { RouterLink, useRoute, useRouter } from 'vue-router';
 
 import http from '@/lib/http';
-import { formatLegalDate, pendingDocuments, versionsOf } from '@/lib/legal';
+import { formatLegalDate, legalUrl, pendingDocuments, versionsOf } from '@/lib/legal';
 import { safeRedirect } from '@/router/guard';
 import { useAuthStore } from '@/stores/auth';
 import { useToastStore } from '@/stores/toast';
@@ -86,11 +86,12 @@ onMounted(loadDocuments);
                     <span class="text-xs text-ink-3">{{ formatLegalDate(document.effective_on, locale) }}</span>
                 </div>
                 <p v-if="document.summary" class="mt-1 text-sm text-ink-2">{{ document.summary }}</p>
-                <RouterLink
+                <a
                     class="mt-1 inline-block text-sm"
-                    :to="{ name: 'legal.show', params: { document: document.slug } }"
+                    :href="legalUrl(document.slug, { version: document.version })"
                     target="_blank"
-                    >{{ t('legal.accept.read') }}</RouterLink
+                    rel="noopener"
+                    >{{ t('legal.accept.read') }}</a
                 >
             </div>
         </li>

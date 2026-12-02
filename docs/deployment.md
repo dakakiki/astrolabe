@@ -56,8 +56,8 @@ Ništa od ovoga ne ide u repo ni u chat osim onoga što je označeno.
 - [ ] **Domen:** pristup DNS zapisima za `astrolabepractice.com`.
 - [x] **Linux `swetest`:** `scripts/build-swetest.sh` (Faza 8c2) gradi ga iz izvornog koda na fiksiranom commit-u i donosi fajlove efemerida (`sepl_18.se1`, `semo_18.se1`, `seas_18.se1`) uz proveru SHA-256; isti postupak radi u CI-ju od 9. 10. 2026. Adresa izvornog repozitorijuma je u ugovoru o licenci i u GitHub secret-u `SWISSEPH_SOURCE` — ne upisuje se u repo (ugovor, tačka 9); na serveru se zadaje pri pokretanju koraka `swetest`.
 - [x] **Skripte za server:** `deploy/` (4. 11. 2026), proverene u CI-ju.
-- [ ] **Pravni tekstovi:** pravnik je pregledao Terms, DPA i Privacy Policy (`docs/legal-review.md`), podaci radnje i pravila naplate su upisani, a konačna verzija je objavljena kao nov fajl bez `draft: true` — pre prvog korisnika, koji je prihvata pri registraciji.
-- [ ] **Trial i naplata (Freemius):** trial od 14 dana sa ograničenjima i read-only posle njega, paketi, checkout i webhook-ovi (dokument 07) — bez toga trial istekne, a niko ne može da plati. Na serveru: ključevi `FREEMIUS_*` (tabela ispod, `FREEMIUS_SANDBOX=false`); u Freemius-u (proizvod → Integrations → Webhooks) adresa webhook-a **`https://app.astrolabepractice.com/api/v1/freemius/webhook`** za sve događaje (aplikacija proverava `x-signature` tajnim ključem i sama pita API za licencu); probna kupovina u sandbox-u lokalno, zatim kontrolisana prava kupovina na produkciji.
+- [ ] **Pravni tekstovi:** pravnik je pregledao Terms, DPA i Privacy Policy (`docs/legal-review.md`), adresa pružaoca (fizičko lice, od 2. 12. 2026) je upisana, a konačna verzija je objavljena kao nov fajl bez `draft: true` — pre prvog korisnika, koji je prihvata pri registraciji. Tekstovi se čitaju na sajtu (`astrolabepractice.com/legal/…`), koji ih uzima iz API-ja aplikacije: sajt mora da dopre do `https://app.astrolabepractice.com/api/v1/legal/*` (odlazni HTTPS sa Webhosting-a), a aplikacija ima `SITE_URL=https://astrolabepractice.com`.
+- [ ] **Trial i naplata (Freemius):** trial od 14 dana sa ograničenjima i read-only posle njega, paketi, checkout i webhook-ovi (dokument 07) — bez toga trial istekne, a niko ne može da plati. Na serveru: ključevi `FREEMIUS_*` (tabela ispod, `FREEMIUS_SANDBOX=false`); u Freemius-u (proizvod → Integrations → Webhooks) adresa webhook-a **`https://app.astrolabepractice.com/api/v1/freemius/webhook`** za sve događaje (aplikacija proverava `x-signature` tajnim ključem i sama pita API za licencu); probna kupovina u sandbox-u lokalno, zatim kontrolisana prava kupovina na produkciji. **Već upisano u Freemius-u (2. 12. 2026):** link na Terms (`https://astrolabepractice.com/legal/terms/`) i preusmeravanje posle kupovine sa sajta (`https://app.astrolabepractice.com/billing/claim`) — rade čim su sajt i aplikacija na serveru.
 
 ## Server (CX33) — šta radi `deploy/provision.sh`
 
@@ -95,6 +95,7 @@ Pravi ga korak `app` iz `deploy/files/env.template`. Samo nazivi i vrednosti koj
 |---|---|
 | `APP_ENV` / `APP_DEBUG` | `production` / `false` |
 | `APP_URL` | `https://app.astrolabepractice.com` |
+| `SITE_URL` | `https://astrolabepractice.com` (i podrazumevano) — sajt na kome se čitaju Terms, DPA i Privacy Policy; svi linkovi aplikacije vode tamo |
 | `APP_KEY` | napravljen na serveru (korak `app`) — **kopija van servera** (menadžer lozinki): njime su šifrovane 2FA tajne, pa restore na drugoj mašini traži isti |
 | `SESSION_DOMAIN` | **`app.astrolabepractice.com`** — nikako `.astrolabepractice.com`, inače bi WordPress sajt video kolačiće prijave u aplikaciju; postavlja se jednom, pre prvog korisnika |
 | `SANCTUM_STATEFUL_DOMAINS` | `app.astrolabepractice.com` |
@@ -213,7 +214,7 @@ Kada repo postane privatan: deploy ključ samo za čitanje na GitHub-u (ili `git
 
 - Paket **M** (odluka 6. 10. 2026): više WordPress sajtova, svaki sa svojom bazom (5 baza, 5 cron poslova, 50 GB).
 - WordPress za `astrolabepractice.com`, automatska ažuriranja jezgra i dodataka, što manje dodataka.
-- Sajt nema nikakvu vezu sa bazom ni serverom aplikacije — samo linkove ka `https://app.astrolabepractice.com`.
+- Sajt nema vezu sa bazom aplikacije: linkovi ka `https://app.astrolabepractice.com`, a pravne strane (`/legal/terms|dpa|privacy/`) čitaju javni API aplikacije (`/api/v1/legal/*`, bez ključeva, keš 10 minuta i poslednja dobra kopija u WordPress-u). U Customizer-u sajta „App address“ mora biti adresa aplikacije.
 - Otvoreno za sajt (STATUS, stavka 25): SMTP za mejlove sa sajta, politika privatnosti sajta, analitika (preporuka Koko Analytics bez kolačića), naziv radnje i kontakt.
 
 ## Posle podizanja (Faza 8)

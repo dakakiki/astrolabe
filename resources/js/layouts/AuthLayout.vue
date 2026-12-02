@@ -1,11 +1,10 @@
 <script setup>
 import { useI18n } from 'vue-i18n';
-import { RouterLink } from 'vue-router';
 
 import BrandMark from '@/components/BrandMark.vue';
 import ThemeToggle from '@/components/ThemeToggle.vue';
 import WheelArt from '@/components/WheelArt.vue';
-import { LEGAL_DOCUMENTS } from '@/lib/legal';
+import { LEGAL_DOCUMENTS, legalUrl } from '@/lib/legal';
 
 const { t } = useI18n();
 </script>
@@ -28,12 +27,9 @@ const { t } = useI18n();
             </div>
             <slot />
             <nav class="legal-links mt-8" :aria-label="t('legal.title')">
-                <RouterLink
-                    v-for="slug in LEGAL_DOCUMENTS"
-                    :key="slug"
-                    :to="{ name: 'legal.show', params: { document: slug } }"
-                    >{{ t(`legal.documents.${slug}`) }}</RouterLink
-                >
+                <a v-for="slug in LEGAL_DOCUMENTS" :key="slug" :href="legalUrl(slug)" target="_blank" rel="noopener">{{
+                    t(`legal.documents.${slug}`)
+                }}</a>
             </nav>
         </main>
     </div>

@@ -280,8 +280,9 @@ const routes = [
         meta: { admin: true },
     },
 
-    // Terms of Service, Data Processing Agreement, Privacy Policy (Phase 8c): public, and
-    // the screen for a new version, which closes the practice until it is accepted.
+    // Terms of Service, Data Processing Agreement, Privacy Policy (Phase 8c): read on the
+    // website (the app's old address opens it there), and the screen for a new version,
+    // which closes the practice until it is accepted.
     {
         path: '/legal/accept',
         name: 'legal.accept',
@@ -291,7 +292,7 @@ const routes = [
     {
         path: '/legal/:document(terms|dpa|privacy)',
         name: 'legal.show',
-        component: () => import('@/pages/legal/LegalDocumentPage.vue'),
+        component: () => import('@/pages/legal/LegalRedirectPage.vue'),
         meta: { layout: 'bare' },
     },
 

@@ -336,8 +336,14 @@ before starting a phase. The user communicates in Serbian.
   (`RouteProtectionTest`), so export and deleting the practice stay open. A new privacy policy is only a
   notice (`user.legal.updated`). Admins accept nothing. Test users accept the current versions in
   `UserFactory::configure()`.
-- The SPA renders the server's HTML of these files (raw HTML stripped) in `LegalDocumentPage` — the one
-  `v-html` besides `RichText`. Never name the ephemeris library's owner or authors in them (a test checks).
+- People read them on the **website** (since 2 Dec 2026): `astrolabepractice.com/legal/<document>/` (theme
+  `inc/legal.php` in the `astrolabe-website` repo) shows the HTML this app serves from the public
+  `GET /api/v1/legal/{document}` (raw HTML stripped), cached 10 minutes with a last good copy. Every link in the
+  app goes there through `legalUrl()` (`resources/js/lib/legal.js`, the site from `<meta name="astrolabe-site">`
+  = `config('astrolabe.site_url')`, env `SITE_URL`) or `LegalDocuments::url()`; the app's old `/legal/{document}`
+  redirects there (`legal.website`, and the SPA's `LegalRedirectPage`). The source of truth stays here.
+- The provider is an individual (Davor Kikindjanin, Serbia; versions `2026-12-02`), not a company. Never name
+  the ephemeris library's owner or authors in the texts (a test checks).
 
 ## Performance (Phase 8c)
 
