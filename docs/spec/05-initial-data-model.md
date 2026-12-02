@@ -114,11 +114,11 @@ Indeks: `(handled_at, created_at)`. Čita je samo admin operatera.
 
 - `id`, `user_id` (`cascadeOnDelete` — zapis traje koliko i nalog)
 - `document` — `terms`, `dpa`, `privacy`
-- `version` — naziv fajla verzije (`2026-10-09`); tekstovi su u repou, `resources/legal/<dokument>/<verzija>.md`
+- `version` — datum teksta koji je prihvaćen (`2026-12-02`, zaglavlje `updated`); tekstovi su u repou, od 2. 12. 2026 jedan fajl po dokumentu `resources/legal/<dokument>.md` (ranije `resources/legal/<dokument>/<verzija>.md`)
 - `accepted_at`; `ip_address`, nullable; `user_agent`, nullable
 - jedinstven `(user_id, document, version)`
 
-Prihvatanje Terms i DPA (registracija i ekran nove verzije) i „viđeno“ za Privacy Policy. Praksa je zatvorena dok osoba nema red za trenutnu verziju svakog dokumenta koji se prihvata (`legal.accepted`). Dokumenti i verzije se ne čuvaju u bazi.
+Prihvatanje Terms i DPA i „viđeno“ za Privacy Policy, pri registraciji. Od 2. 12. 2026 izmena teksta ne traži novo prihvatanje (nema `legal.accepted` ni ekrana nove verzije). Dokumenti se ne čuvaju u bazi.
 
 ### Pretplata prakse (B1, 2. 12. 2026)
 

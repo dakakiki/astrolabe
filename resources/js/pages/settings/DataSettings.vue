@@ -42,7 +42,6 @@ const agreements = computed(() =>
                       dateStyle: 'medium',
                   })
                 : null,
-            current: accepted?.version === auth.user?.legal?.current?.[slug],
         };
     }),
 );
@@ -102,13 +101,6 @@ onMounted(() => reference.load().catch(() => {}));
                             date: agreement.on,
                         })
                     }}
-                    <a
-                        v-if="!agreement.current"
-                        :href="legalUrl(agreement.slug, { version: agreement.accepted.version })"
-                        target="_blank"
-                        rel="noopener"
-                        >{{ t('settings.data.legal.thatVersion') }}</a
-                    >
                 </span>
                 <span v-else class="text-sm text-ink-3">{{
                     t(agreement.slug === 'privacy' ? 'settings.data.legal.notSeen' : 'settings.data.legal.notYet')

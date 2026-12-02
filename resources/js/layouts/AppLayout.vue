@@ -11,7 +11,7 @@ import ThemeToggle from '@/components/ThemeToggle.vue';
 import { formatDateTime } from '@/lib/datetime';
 import { billingMessage, openPortal } from '@/lib/freemius';
 import http from '@/lib/http';
-import { formatLegalDate, LEGAL_DOCUMENTS, legalUrl, privacyNotice } from '@/lib/legal';
+import { LEGAL_DOCUMENTS, legalUrl } from '@/lib/legal';
 import { PLAN_ROUTE, showsUpgrade, subscriptionBanner, trialDaysLeft } from '@/lib/subscription';
 import { useAuthStore } from '@/stores/auth';
 import { useToastStore } from '@/stores/toast';
@@ -115,9 +115,6 @@ async function signOut() {
     router.push({ name: 'login' });
 }
 
-// A new privacy policy is a notice, not a gate (Phase 8c): read it, then dismiss it.
-const privacyVersion = computed(() => privacyNotice(auth.user));
-
 // The trial and the plans (B1, docs/spec/07 "Settings → Billing"): the owner's Upgrade button while
 // there is something to buy, and a banner for everyone when the trial ends soon, a payment failed,
 // the plan ends or the practice is read-only. Dates on the user's own clock.
@@ -153,15 +150,6 @@ async function updateCard() {
         toast.error(billingMessage(error, t('subscription.billing.portalFailed')));
     } finally {
         portalBusy.value = false;
-    }
-}
-
-async function dismissPrivacyNotice() {
-    try {
-        const { data } = await http.post('/legal/acceptances', { documents: { privacy: privacyVersion.value } });
-        auth.user = data.data;
-    } catch {
-        await auth.load({ force: true });
     }
 }
 </script>
@@ -296,21 +284,6 @@ async function dismissPrivacyNotice() {
                             {{ t('subscription.open') }}
                         </RouterLink>
                     </template>
-                </div>
-                <div v-if="privacyVersion" class="notice n-info mb-4 items-center" role="status">
-                    <div class="flex-1">
-                        {{ t('legal.privacyNotice', { date: formatLegalDate(privacyVersion, locale) }) }}
-                        <a :href="legalUrl('privacy')" target="_blank" rel="noopener">{{ t('legal.privacyRead') }}</a>
-                    </div>
-                    <button
-                        type="button"
-                        class="btn btn-ghost btn-sm"
-                        @click="dismissPrivacyNotice"
-                        v-tip="t('tips.legal.privacyDismiss')"
-                    >
-                        <AppIcon name="confirm" />
-                        {{ t('legal.privacyDismiss') }}
-                    </button>
                 </div>
                 <slot />
             </main>

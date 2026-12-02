@@ -1,8 +1,6 @@
 ---
 title: Privacy Policy
-effective: 2026-12-02
-draft: true
-summary: The controller is an individual, not a company; paying through Freemius; the website astrolabepractice.com.
+updated: 2026-12-02
 ---
 
 This policy explains what personal data AstroLabe keeps about **you as its user** — the astrologer with an account — and about visitors to its website and pages, why, for how long, and what rights you have.
@@ -11,9 +9,7 @@ This policy explains what personal data AstroLabe keeps about **you as its user*
 
 ## 1. Who is responsible
 
-**Davor Kikindjanin**, an individual (natural person) living in the Republic of Serbia, **[address]** ("the Provider", "we", "us"). AstroLabe is not run by a company: the Provider runs it personally and is responsible for your data. Contact for anything about privacy: [hello@astrolabepractice.com](mailto:hello@astrolabepractice.com).
-
-**[Representative in the European Union (Article 27 GDPR), if one is required: name and address — to be confirmed.]**
+**Davor Kikindjanin**, an individual (natural person) living in the Republic of Serbia, Ive Lole Ribara 15, Melenci, Serbia ("the Provider", "we", "us"). AstroLabe is not run by a company: the Provider runs it personally and is responsible for your data. Contact for anything about privacy: [hello@astrolabepractice.com](mailto:hello@astrolabepractice.com).
 
 ## 2. What we keep, why, and on what basis
 
@@ -48,12 +44,12 @@ There are no analytics, advertising or tracking cookies, and the app loads nothi
 
 ## 4. The website astrolabepractice.com
 
-The website, where these documents are published, sets no cookies of its own and uses no analytics. To show its typefaces it loads fonts from **Bunny Fonts** (BunnyWay d.o.o., Slovenia, EU), which receives your IP address and browser to deliver them and sets no cookies. The web server keeps the usual access logs (IP address, time, page, browser) for **[14]** days to keep the website secure. The "Buy" buttons take you to Freemius's checkout, under Freemius's own privacy policy.
+The website, where these documents are published, sets no cookies of its own and uses no analytics. To show its typefaces it loads fonts from **Bunny Fonts** (BunnyWay d.o.o., Slovenia, EU), which receives your IP address and browser to deliver them and sets no cookies. The web server keeps the usual access logs (IP address, time, page, browser) for at most **14 days** to keep the website secure. The "Buy" buttons take you to Freemius's checkout, under Freemius's own privacy policy.
 
 ## 5. Who receives your data
 
 - **Hetzner Online GmbH** (Germany) runs our servers, database and backups, the separate storage for the backup copy, the website and the mailbox through which the app's emails are sent, as our processor under a data processing agreement.
-- **Freemius, Inc.** **[address]**, our reseller, for buying and paying for a plan, as described in section 2.
+- **Freemius, Inc.**, our reseller, for buying and paying for a plan, as described in section 2.
 - **BunnyWay d.o.o.** (Slovenia), only for the website's fonts, as described in section 4.
 - Authorities, only where the law obliges us.
 
@@ -61,7 +57,7 @@ No one else. We have no advertising or analytics partners.
 
 ## 6. Where your data is
 
-On servers in Germany, in the European Union. The Provider lives in the Republic of Serbia and administers the Service from there; **[the safeguards for access from Serbia, a country without an EU adequacy decision, are described in the Data Processing Agreement, section 9]**. Freemius may process your purchase outside the European Union, under the safeguards described in its own privacy policy.
+On servers in Germany, in the European Union. The Provider lives in the Republic of Serbia, a country without an EU adequacy decision, and administers the Service from there; your data itself stays on the servers in Germany. Freemius may process your purchase outside the European Union, under the safeguards described in its own privacy policy.
 
 ## 7. How long we keep it
 
@@ -96,4 +92,4 @@ AstroLabe is for professionals aged 18 or over. Accounts are not meant for child
 
 ## 11. Changes to this policy
 
-Every version has a date, and earlier versions stay readable on this page. When we change this policy, we tell you in the app before it applies.
+We may change this policy, for example when the Service or the law changes. The date at the top of this page shows when it last changed.

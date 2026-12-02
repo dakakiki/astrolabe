@@ -6,15 +6,17 @@ use Carbon\CarbonImmutable;
 use Illuminate\Support\Str;
 
 /**
- * One version of a legal document (Phase 8c): a Markdown file whose name is
- * its version (`2026-10-09.md`) with a short header —
+ * A legal document (Phase 8c; one file each since 2 Dec 2026): `<document>.md`
+ * with a short header —
  *
  *     ---
  *     title: Terms of Service
- *     effective: 2026-10-09
- *     draft: true
- *     summary: What changed, in one sentence.
+ *     updated: 2026-12-02
  *     ---
+ *
+ * A change is made in the file itself, with a new `updated` date; nobody is
+ * notified and nothing is accepted again (user, 2 Dec 2026). The date is also
+ * the "version" a registration records as accepted.
  *
  * The text is ours, kept in the repository and reviewed like code; its HTML
  * is rendered with raw HTML stripped and unsafe links refused all the same.
@@ -28,9 +30,7 @@ final class LegalDocument
         public readonly string $slug,
         public readonly string $version,
         public readonly string $title,
-        public readonly ?CarbonImmutable $effectiveOn,
-        public readonly bool $draft,
-        public readonly ?string $summary,
+        public readonly ?CarbonImmutable $updatedOn,
         public readonly bool $requiresAcceptance,
         public readonly string $markdown,
     ) {}
@@ -50,15 +50,13 @@ final class LegalDocument
             $contents = substr($contents, strlen($match[0]));
         }
 
-        $effective = $header['effective'] ?? null;
+        $updated = ($header['updated'] ?? '') !== '' ? CarbonImmutable::parse($header['updated']) : null;
 
         return new self(
             slug: $slug,
-            version: pathinfo($path, PATHINFO_FILENAME),
+            version: $updated?->toDateString() ?? '',
             title: $header['title'] ?? Str::headline($slug),
-            effectiveOn: $effective ? CarbonImmutable::parse($effective) : null,
-            draft: in_array(strtolower($header['draft'] ?? 'false'), ['true', 'yes', '1'], true),
-            summary: ($header['summary'] ?? '') !== '' ? $header['summary'] : null,
+            updatedOn: $updated,
             requiresAcceptance: $requiresAcceptance,
             markdown: ltrim($contents),
         );
@@ -97,9 +95,7 @@ final class LegalDocument
             'slug' => $this->slug,
             'version' => $this->version,
             'title' => $this->title,
-            'effective_on' => $this->effectiveOn?->toDateString(),
-            'draft' => $this->draft,
-            'summary' => $this->summary,
+            'updated_on' => $this->updatedOn?->toDateString(),
             'requires_acceptance' => $this->requiresAcceptance,
         ];
     }

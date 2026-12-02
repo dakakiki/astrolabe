@@ -39,7 +39,10 @@ describe('paymentDefaults', () => {
     it('leaves the amount empty when nothing is owed, and uses the practice currency without a consultation', () => {
         const paid = { ...consultation, billing: { balance: { amount: 0, currency: 'EUR' } } };
         expect(paymentDefaults({ consultation: paid, today: '2026-10-05' }).amount).toBe('');
-        expect(paymentDefaults({ currency: 'RSD', today: '2026-10-05' })).toMatchObject({ amount: '', currency: 'RSD' });
+        expect(paymentDefaults({ currency: 'RSD', today: '2026-10-05' })).toMatchObject({
+            amount: '',
+            currency: 'RSD',
+        });
     });
 
     it('writes whole units for currencies without decimals', () => {
@@ -66,12 +69,14 @@ describe('signedAmount', () => {
 
 describe('paymentFilters', () => {
     it('sends only what is chosen', () => {
-        expect(paymentFilters({ period: 'this_month', today: '2026-10-05', method: 'cash', search: '  Ana ' })).toEqual({
-            from: '2026-10-01',
-            to: '2026-10-31',
-            method: 'cash',
-            search: 'Ana',
-        });
+        expect(paymentFilters({ period: 'this_month', today: '2026-10-05', method: 'cash', search: '  Ana ' })).toEqual(
+            {
+                from: '2026-10-01',
+                to: '2026-10-31',
+                method: 'cash',
+                search: 'Ana',
+            },
+        );
         expect(paymentFilters({ today: '2026-10-05', clientId: 4, kind: 'refund' })).toEqual({
             client_id: 4,
             kind: 'refund',

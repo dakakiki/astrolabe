@@ -1,56 +1,15 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-    DEFAULT_SITE,
-    formatLegalDate,
-    legalUrl,
-    pendingDocuments,
-    privacyNotice,
-    siteUrl,
-    versionsOf,
-} from '../../resources/js/lib/legal';
-
-const user = (legal) => ({ email_verified: true, legal });
-
-describe('pendingDocuments', () => {
-    it('reads what the server says must be accepted', () => {
-        expect(pendingDocuments(user({ pending: ['terms'], updated: [], current: {} }))).toEqual(['terms']);
-    });
-
-    it('has nothing for guests and the admin', () => {
-        expect(pendingDocuments(null)).toEqual([]);
-        expect(pendingDocuments(user(null))).toEqual([]);
-    });
-});
-
-describe('privacyNotice', () => {
-    it('gives the new privacy policy version until it has been seen', () => {
-        const legal = { pending: [], updated: ['privacy'], current: { privacy: '2026-11-01' } };
-
-        expect(privacyNotice(user(legal))).toBe('2026-11-01');
-        expect(privacyNotice(user({ ...legal, updated: [] }))).toBeNull();
-        expect(privacyNotice(null)).toBeNull();
-    });
-});
+import { DEFAULT_SITE, legalUrl, siteUrl, versionsOf } from '../../resources/js/lib/legal';
 
 describe('versionsOf', () => {
-    it('lists the versions shown, by document', () => {
+    it('lists the dates of the texts shown, by document', () => {
         expect(
             versionsOf([
-                { slug: 'terms', version: '2026-10-09' },
-                { slug: 'dpa', version: '2026-10-09-2' },
+                { slug: 'terms', version: '2026-12-02' },
+                { slug: 'dpa', version: '2026-12-01' },
             ]),
-        ).toEqual({ terms: '2026-10-09', dpa: '2026-10-09-2' });
-    });
-});
-
-describe('formatLegalDate', () => {
-    it('words the date the same in every time zone', () => {
-        expect(formatLegalDate('2026-10-09', 'en-GB')).toBe('9 October 2026');
-    });
-
-    it('leaves a missing date empty', () => {
-        expect(formatLegalDate(null, 'en')).toBe('');
+        ).toEqual({ terms: '2026-12-02', dpa: '2026-12-01' });
     });
 });
 
@@ -80,9 +39,9 @@ describe('legalUrl', () => {
         expect(legalUrl('terms', { site })).toBe('https://astrolabepractice.com/legal/terms/');
     });
 
-    it('can name an earlier version and a section', () => {
-        expect(legalUrl('dpa', { site, version: '2026-10-09', hash: '9-where-the-data-is' })).toBe(
-            'https://astrolabepractice.com/legal/dpa/?version=2026-10-09#9-where-the-data-is',
+    it('can point at a section', () => {
+        expect(legalUrl('dpa', { site, hash: '9-where-the-data-is' })).toBe(
+            'https://astrolabepractice.com/legal/dpa/#9-where-the-data-is',
         );
     });
 });

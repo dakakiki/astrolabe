@@ -542,7 +542,7 @@ describe('a plan bought on the website', () => {
 
         expect(to.name).toBe('billing.claim');
         expect(to.fullPath).toBe(SIGNED);
-        expect(to.meta).toMatchObject({ verified: true, closing: true, legal: true, layout: 'auth' });
+        expect(to.meta).toMatchObject({ verified: true, closing: true, layout: 'auth' });
     });
 
     it('sends a guest to sign in and back to the same address', () => {
@@ -557,14 +557,13 @@ describe('a plan bought on the website', () => {
         expect(returnsToClaim('/settings/plan')).toBe(false);
     });
 
-    it('stays open while the practice is closing or new terms wait', () => {
+    it('stays open while the practice is closing', () => {
         const to = router.resolve(SIGNED);
 
         expect(resolveNavigation(to, owner)).toBe(true);
         expect(
             resolveNavigation(to, { ...owner, workspace: { deletion: { deletes_at: '2027-01-01T00:00:00Z' } } }),
         ).toBe(true);
-        expect(resolveNavigation(to, { user: { email_verified: true, legal: { pending: ['terms'] } } })).toBe(true);
         expect(resolveNavigation(to, { user: { email_verified: false } })).toEqual({ name: 'verify-email' });
     });
 
@@ -664,12 +663,6 @@ describe('a practice deleted for want of a plan', () => {
         expect(resolveNavigation(router.resolve(PLAN_ROUTE), closing)).toBe(true);
         expect(resolveNavigation(router.resolve('/settings/profile'), closing)).toEqual({ name: 'practice-deletion' });
         expect(resolveNavigation(router.resolve('/settings/data'), closing)).toEqual({ name: 'practice-deletion' });
-        // Not while new terms wait: those come first, as before.
-        expect(
-            resolveNavigation(router.resolve(PLAN_ROUTE), {
-                user: { email_verified: true, legal: { pending: ['terms'] } },
-            }),
-        ).toEqual({ name: 'legal.accept', query: { redirect: '/settings/plan' } });
 
         // Its frame asks nothing of the closed practice, and a refusal does not lead away from it.
         expect(source('resources/js/layouts/AppLayout.vue')).toContain(

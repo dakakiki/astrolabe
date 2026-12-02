@@ -28,7 +28,6 @@ use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\FeedbackController;
 use App\Http\Controllers\Api\V1\FreemiusWebhookController;
 use App\Http\Controllers\Api\V1\HealthController;
-use App\Http\Controllers\Api\V1\LegalAcceptanceController;
 use App\Http\Controllers\Api\V1\LegalDocumentController;
 use App\Http\Controllers\Api\V1\MeController;
 use App\Http\Controllers\Api\V1\NoteController;
@@ -175,15 +174,10 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
                 ->middleware('throttle:30,1')
                 ->name('subscription.payments.invoice');
 
-            // A new version of the Terms or the DPA, accepted (Phase 8c); the practice is closed until then.
-            Route::post('/legal/acceptances', [LegalAcceptanceController::class, 'store'])
-                ->middleware('throttle:20,1')
-                ->name('legal.acceptances.store');
-
             // practice.writable: read-only after the trial or plan (docs/spec/07); reads pass.
             // The person's own things below opt out with withoutMiddleware('practice.writable'):
             // they change the person, not the practice (RouteProtectionTest::WRITABLE_WHEN_READ_ONLY).
-            Route::middleware(['practice.active', 'legal.accepted', 'practice.writable'])->group(function () {
+            Route::middleware(['practice.active', 'practice.writable'])->group(function () {
                 // "throttle:engine" marks every endpoint that may start the ephemeris engine.
                 Route::get('/dashboard', DashboardController::class)->middleware('throttle:engine')->name('dashboard');
 

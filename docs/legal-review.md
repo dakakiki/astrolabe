@@ -1,47 +1,43 @@
-# Pravni tekstovi — za pregled pravnika
+# Pravni tekstovi — stanje i otvorena pitanja
 
-Stanje **9. 10. 2026** (Faza 8c2), dopunjeno **13. 11. 2026** (bez zatvorene bete — otvorena registracija i trial; pitanja 23–27) i **2. 12. 2026** (pravila naplate, pitanja 28–29; zatim **pružalac je fizičko lice**, nove verzije sva tri dokumenta, tekstovi na sajtu, pitanja 30–36). Nacrti su na engleskom (interfejs je za sada engleski) i označeni su kao nacrt („Draft under legal review“). Ovaj dokument kaže šta pravnik dobija, šta treba popuniti i koja pitanja su otvorena.
+Stanje **2. 12. 2026**. Ranije: 9. 10. 2026 (Faza 8c2, nacrti za pravnika), dopune 13. 11. 2026 (otvorena registracija i trial, pitanja 23–27) i 2. 12. 2026 (naplata, pitanja 28–29; pružalac je fizičko lice, tekstovi na sajtu, pitanja 30–36).
+
+**Odluka korisnika 2. 12. 2026: pravnika nema** („nema advokata jer ne mogu da priuštim … sve ide kako si napisao“). Tekstovi su **konačni**, bez oznake nacrta. Pitanja ispod ostaju kao zapis rizika: šta bi pravnik proverio, i gde je tekst napisan po najboljem razumevanju razvoja.
 
 ## Šta postoji
 
-| Dokument | Fajl (važeći nacrt) | Na sajtu |
+| Dokument | Fajl | Na sajtu |
 |---|---|---|
-| Terms of Service | `resources/legal/terms/2026-12-02.md` (ranije: `2026-11-13.md`, `2026-10-09.md`) | `astrolabepractice.com/legal/terms/` |
-| Data Processing Agreement (ugovor o obradi, čl. 28 GDPR / čl. 45 ZZPL) | `resources/legal/dpa/2026-12-02.md` (ranije: `2026-10-09.md`) | `astrolabepractice.com/legal/dpa/` |
-| Privacy Policy | `resources/legal/privacy/2026-12-02.md` (ranije: `2026-11-13.md`, `2026-10-09.md`) | `astrolabepractice.com/legal/privacy/` |
+| Terms of Service | `resources/legal/terms.md` | `astrolabepractice.com/legal/terms/` |
+| Data Processing Agreement (ugovor o obradi, čl. 28 GDPR / čl. 45 ZZPL) | `resources/legal/dpa.md` | `astrolabepractice.com/legal/dpa/` |
+| Privacy Policy | `resources/legal/privacy.md` | `astrolabepractice.com/legal/privacy/` |
 
-Od 2. 12. 2026 dokumenti se čitaju na **sajtu**: strana sajta prikazuje tekst koji aplikacija daje kroz javni API (`GET /api/v1/legal/{dokument}`), pa su izvor i verzije i dalje u aplikaciji i prihvata se tačno ono što sajt pokazuje. Svaka verzija ostaje čitljiva (`/legal/terms/?version=2026-10-09`). Svi linkovi u aplikaciji vode na sajt, a stara adresa u aplikaciji (`app…/legal/terms`) preusmerava tamo. Isti link na Terms je upisan i u Freemius (prodavnica → Terms & Conditions), pa ga kupac vidi u checkout-u i Freemius EULA-i.
+Dokumenti se čitaju na **sajtu**: strana prikazuje tekst koji aplikacija daje kroz javni API (`GET /api/v1/legal/{dokument}`), sa datumom poslednje izmene („Last updated …“). Svi linkovi u aplikaciji vode na sajt, stara adresa u aplikaciji (`app…/legal/terms`) preusmerava tamo, a isti link na Terms je u Freemius-u (prodavnica → Terms & Conditions). Ranije verzije (9. 10. i 13. 11. 2026) su samo u istoriji Git-a.
 
-**Pružalac (od 2. 12. 2026): fizičko lice — Davor Kikindjanin, Srbija**, kontakt `hello@astrolabepractice.com`; adresa ostaje za popunu. Tekst kaže da AstroLabe ne vodi firma i da je pružalac druga ugovorna strana („the Provider“, „we“). Ranije verzije su pisane za preduzetničku radnju.
+**Pružalac: fizičko lice — Davor Kikindjanin, Ive Lole Ribara 15, Melenci, Serbia**, `hello@astrolabepractice.com` („the Provider“, uz rečenicu da AstroLabe ne vodi firma). Licenca Swiss Ephemeris glasi na isto ime. Predstavnika u EU nema (odluka korisnika). Kako se isplate primaju (PayPal) se u tekstovima ne pominje — kupcu je bitno samo da naplatu vodi Freemius.
 
-**Uloge:** astrolog je **rukovalac** podacima svojih klijenata, a pružalac (fizičko lice) je njegov **obrađivač**. Za podatke samog astrologa (nalog, prijave, audit log, pretplata) pružalac je rukovalac. Hetzner Online GmbH je podobrađivač (server, baza, backup i kopija backup-a, sajt, sandučić za slanje mejlova). Freemius, Inc. prodaje pretplatu kao merchant of record i za podatke o kupovini je zaseban rukovalac. Bunny Fonts (BunnyWay d.o.o., Slovenija) dobija IP adresu posetioca sajta zbog fontova.
+**Uloge:** astrolog je **rukovalac** podacima svojih klijenata, a pružalac je njegov **obrađivač**. Za podatke samog astrologa (nalog, prijave, audit log, pretplata) pružalac je rukovalac. Hetzner Online GmbH je podobrađivač (server, baza, backup i kopija backup-a, sajt, sandučić za slanje mejlova). Freemius, Inc. prodaje pretplatu kao merchant of record i za podatke o kupovini je zaseban rukovalac. Bunny Fonts (BunnyWay d.o.o., Slovenija) dobija IP adresu posetioca sajta zbog fontova.
 
-## Kako radi prihvatanje
+## Kako radi prihvatanje i izmena
 
 - Pri registraciji astrolog štiklira: „I accept the Terms of Service and the Data Processing Agreement, and I have read the Privacy Policy.“ Bez toga nalog ne nastaje.
-- Čuva se tabela `legal_acceptances`: dokument, verzija, vreme, IP adresa i pregledač, dok nalog postoji. Audit log beleži isti događaj (12 meseci).
+- Čuva se tabela `legal_acceptances`: dokument, datum teksta, vreme, IP adresa i pregledač, dok nalog postoji. Audit log beleži isti događaj (12 meseci).
 - Ako se tekst promenio dok je formular bio otvoren, registracija se odbija i traži ponovno čitanje.
-- **Nova verzija Terms ili DPA:** praksa se zatvara dok je astrolog ne prihvati (ekran „Please review the updated terms“). Izvoz podataka i brisanje prakse ostaju dostupni i bez prihvatanja.
-- **Nova verzija Privacy Policy:** samo obaveštenje u aplikaciji („Our Privacy Policy changed on …“). Ništa se ne zatvara, a čuva se ko ju je video.
-- Nova verzija se objavljuje kao nov fajl sa datumom u nazivu, pregleda se kao kod i ide uz deploy. Pravnikova konačna verzija biće nova verzija, pa je svi korisnici prihvataju ponovo.
+- **Izmena (odluka korisnika 2. 12. 2026):** menja se tekst u fajlu i datum `updated` u zaglavlju — **bez obaveštenja i bez ponovnog prihvatanja**. Terms (tačka 14) i Privacy (tačka 11) kažu da datum na vrhu pokazuje poslednju izmenu. Ostaje samo ono što tekstovi posebno obećavaju: najava promene cene 30 dana (Terms 9) i novog podobrađivača 30 dana mejlom (DPA 6, čl. 28 GDPR) — ručno.
 
-## Šta treba popuniti (u tekstu u `[uglastim zagradama]`)
+## Upisane vrednosti (2. 12. 2026, bez pravnika)
 
-- adresa pružaoca (Terms 1 i 16, DPA uvod, Privacy 1) — vidi pitanje 31; ime i kontakt su upisani (2. 12. 2026);
-- adresa Freemius, Inc. (Privacy 5);
-- grad nadležnog suda (Terms, tačka 15);
-- iznos ograničenja odgovornosti (Terms, tačka 13) — predlog: veće od iznosa plaćenog za uslugu u poslednjih 12 meseci i 50 EUR;
-- rokovi obaveštenja: prekid usluge (predlog 30 dana), promena cene (predlog 30 dana), nova verzija Terms (predlog 14 dana), nov podobrađivač (predlog 30 dana), najava revizije (predlog 30 dana);
-- osoba koja preuzima obaveštavanje, izvoz i brisanje ako pružalac umre ili trajno ne može da radi, i rok izvoza (Terms 12, DPA 10; predlog 30 dana) — pitanje 33;
-- predstavnik u EU, ako je potreban (Privacy 1) — pitanje 35;
-- pravo potrošača na odustanak (Terms 9, „Refunds“) — pitanja 23 i 28;
-- da li su push servisi pregledača podobrađivači (DPA Prilog 3) — pitanje 21;
-- standardne ugovorne klauzule za pristup iz Srbije (DPA 9, Privacy 6) — pitanje 1;
-- rok čuvanja server logova sajta (Privacy 4, predlog 14 dana).
+- adresa pružaoca (Terms 1 i 16, DPA uvod, Privacy 1); bez predstavnika u EU;
+- sud u **Zrenjaninu** (Terms 15), uz zaštitu prava i suda zemlje korisnika gde je propisana;
+- ograničenje odgovornosti: veće od plaćenog za uslugu u poslednjih 12 meseci i **50 EUR** (Terms 13);
+- rokovi: prekid usluge 30 dana, promena cene 30 dana, nov podobrađivač 30 dana, najava revizije 30 dana, izvoz posle smrti ili nesposobnosti pružaoca 30 dana;
+- osoba za slučaj da pružalac umre ili trajno ne može da radi: „imenovana pismeno unapred“ (Terms 12, DPA 10) — **korisnik treba zaista da je imenuje** (pismo sa uputstvom i načinom pristupa, kod nje ili kod beležnika); ime se ne objavljuje;
+- standardne ugovorne klauzule EK, modul 2, deo DPA-a po referenci, za pristup iz Srbije (DPA 9); Privacy 6 kaže da pružalac radi iz Srbije, a podaci ostaju u Nemačkoj;
+- server logovi sajta najviše 14 dana (Privacy 4) — **podesiti na Webhosting-u pri podizanju sajta**;
+- pravo potrošača na odustanak: samo opšta rečenica da obavezna prava ostaju (Terms 9);
+- push servisi pregledača: opisani u DPA Prilogu 3, bez odluke da li su podobrađivači.
 
-Upisano 2. 12. 2026 (ranije u zagradama): deo o plaćenim paketima i preprodavcu (Terms 9, Privacy 2 i 5), rok čuvanja prakse bez paketa (90 + 30 dana — Terms 10, DPA 10, Privacy 7).
-
-## Pitanja za pravnika
+## Pitanja (zapis rizika — pravnika nema)
 
 1. **Prenos podataka iz EU u Srbiju.** Podaci su na serverima u Nemačkoj, ali pružalac je u Srbiji, a Srbija nema odluku Evropske komisije o adekvatnosti. Pristup operatera iz Srbije (održavanje servera, baza) verovatno je prenos u treću zemlju za astrologe iz EU. U nacrtu DPA-a (tačka 9) predloženo je da Standardne ugovorne klauzule EK, modul 2 (rukovalac → obrađivač), budu deo DPA-a. Da li je to dovoljno, i šta još treba (procena uticaja prenosa)?
 2. **Predstavnik u EU (čl. 27 GDPR).** Da li pružalac iz Srbije koji nudi uslugu astrolozima u EU mora da imenuje predstavnika u EU? Ako mora, ko i gde se navodi?
@@ -120,7 +116,9 @@ Korisnik je odlučio da AstroLabe bude vezan za njega kao fizičko lice, a ne za
 - **Infinicons** (thomasmirnig.com) — austrijski preduzetnik: puna adresa; Lemon Squeezy kao zaseban rukovalac.
 - PopClip, Marked, GoatCounter — primeri bez adrese u tekstu (u EU nije u skladu sa obavezom identifikacije).
 
-U nacrte je odatle uneto: odvojen ugovor o usluzi i kupovina kod Freemius-a (Terms 9), zaštita potrošača iz zemlje korisnika (Terms 15), stepenovano ograničenje odgovornosti sa donjim pragom (Terms 13), „nije arhiva — čuvajte svoj izvoz“ (Terms 11), osoba za kontinuitet (Terms 12, DPA 10), najava nove verzije Terms [14] dana (Terms 14) i mesto za predstavnika u EU (Privacy 1). Kontinuitet niko od primera nema; uzor su terapeuti (npr. craigleetherapy.co.uk, „continuity arrangements“).
+U nacrte je odatle uneto: odvojen ugovor o usluzi i kupovina kod Freemius-a (Terms 9), zaštita potrošača iz zemlje korisnika (Terms 15), stepenovano ograničenje odgovornosti sa donjim pragom (Terms 13), „nije arhiva — čuvajte svoj izvoz“ (Terms 11), osoba za kontinuitet (Terms 12, DPA 10), najava nove verzije Terms [14] dana (Terms 14) i mesto za predstavnika u EU (Privacy 1). Kontinuitet niko od primera nema; uzor su terapeuti (npr. craigleetherapy.co.uk, „continuity arrangements“). Najavu nove verzije i mesto za predstavnika u EU je korisnik posle ukinuo (vidi ispod).
+
+**Odgovori korisnika (2. 12. 2026):** pravnika nema i tekstovi idu kako su napisani; adresa Ive Lole Ribara 15, Melenci (31); licenca Swiss Ephemeris na lično ime, a PayPal se nigde ne pominje (30); predstavnika u EU nema (2 i 35); izmena tekstova bez obaveštenja i ponovnog prihvatanja (samo novi datum). Osoba za kontinuitet (33) se imenuje privatno, van tekstova. Pitanja 1, 3–29, 30 (registracija delatnosti i porez), 32, 34 i 36 ostaju otvorena kao rizik.
 
 ## Šta tekst ne sme da sadrži
 

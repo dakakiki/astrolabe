@@ -1,15 +1,13 @@
 ---
 title: Terms of Service
-effective: 2026-12-02
-draft: true
-summary: AstroLabe is provided by an individual, not a company; paid plans through our reseller Freemius; what happens when a trial or plan ends.
+updated: 2026-12-02
 ---
 
 These Terms of Service ("Terms") govern your use of AstroLabe, a practice-management service for professional astrologers at app.astrolabepractice.com, with a client portal at portal.astrolabepractice.com ("the Service"). Please read them together with the [Data Processing Agreement](/legal/dpa), which covers the personal data of your clients that you keep in AstroLabe, and the [Privacy Policy](/legal/privacy), which explains how your own data is handled.
 
 ## 1. Who provides AstroLabe
 
-The Service is provided by **Davor Kikindjanin**, an individual (natural person) living in the Republic of Serbia, **[address]** ("the Provider", "we", "us"). AstroLabe is not run by a company: the Provider runs it personally and is the other party to these Terms. Where these Terms say "we", they mean the Provider. You can reach us at [hello@astrolabepractice.com](mailto:hello@astrolabepractice.com).
+The Service is provided by **Davor Kikindjanin**, an individual (natural person) living in the Republic of Serbia, Ive Lole Ribara 15, Melenci, Serbia ("the Provider", "we", "us"). AstroLabe is not run by a company: the Provider runs it personally and is the other party to these Terms. Where these Terms say "we", they mean the Provider. You can reach us at [hello@astrolabepractice.com](mailto:hello@astrolabepractice.com).
 
 ## 2. Who may use AstroLabe
 
@@ -75,8 +73,8 @@ You must not:
 - **Cancelling.** You can cancel at any time in Settings → Plan & billing → Manage billing. Cancelling stops the next renewal; your plan stays fully available until the end of the period you paid for.
 - **Changing plans.** You can move between Solo and Professional at any time; Freemius charges or credits the difference for the rest of the period. When you move from Professional to Solo, your client portal is paused: your clients cannot sign in or book and receive nothing from it, and appointments already booked stay in your calendar. Moving back to Professional opens the portal again for the same clients, without new invitations.
 - **Failed payments.** If a renewal cannot be charged — for example because a card has expired — you keep full access for **14 days** while Freemius tries again, and we tell you by email. If the payment still fails, the practice becomes read-only (section 10).
-- **Refunds.** There is no money-back guarantee, because you can try AstroLabe for 14 days without giving any payment details. We may refund a payment, in full or in part, where we consider it fair; refunds are made through Freemius. A full refund ends the plan at once. This does not limit any right to a refund that mandatory law gives you. **[Right of withdrawal for consumers — to be confirmed.]**
-- **Price changes.** We will tell you at least **[30]** days before a new price applies to your next renewal, so that you can cancel before it does.
+- **Refunds.** There is no money-back guarantee, because you can try AstroLabe for 14 days without giving any payment details. We may refund a payment, in full or in part, where we consider it fair; refunds are made through Freemius. A full refund ends the plan at once. This does not limit any right to a refund that mandatory law gives you.
+- **Price changes.** We will tell you at least **30 days** before a new price applies to your next renewal, so that you can cancel before it does.
 
 ## 10. When a trial or plan ends
 
@@ -95,25 +93,25 @@ You must not:
 
 - **You** may stop at any time: cancel your plan, and delete your practice in Settings → Your data. It closes at once and is deleted for good after 30 days, during which you can cancel the deletion and export your data. Deleting your practice does not cancel a paid subscription by itself — cancel it first in Settings → Plan & billing.
 - **We** may end the agreement if you seriously or repeatedly breach these Terms, after telling you why and, where the breach can be put right, giving you a reasonable time to do so.
-- If we decide to stop offering the Service, we will tell you at least **[30]** days in advance, so you can export your data, and no further renewals will be charged.
-- If the Provider dies or becomes permanently unable to run the Service, a person the Provider has named in writing in advance (**[name — to be arranged]**) will tell you by email, keep the export of your data available for at least **[30]** days, stop further renewals, and then have your data deleted. That person is bound to confidentiality and may access the Service only as far as these steps need.
+- If we decide to stop offering the Service, we will tell you at least **30 days** in advance, so you can export your data, and no further renewals will be charged.
+- If the Provider dies or becomes permanently unable to run the Service, a person the Provider has named in writing in advance will tell you by email, keep the export of your data available for at least **30 days**, stop further renewals, and then have your data deleted. That person is bound to confidentiality and may access the Service only as far as these steps need.
 - When the agreement ends, your data is deleted as described in the Data Processing Agreement.
 
 ## 13. Liability
 
 - We are liable without limitation for damage caused intentionally or through gross negligence, and for injury to life, body or health.
 - For slight negligence we are liable only for breaching an essential duty under these Terms — one on which you could rely for the Service to work — and only for the damage typical of such a contract and foreseeable when it was made.
-- Otherwise, to the extent the law allows, we are not liable for indirect or consequential loss (such as lost profits or lost clients), and our total liability under these Terms is limited to the higher of **[the amount you paid for the Service in the 12 months before the event]** and **[EUR 50]**.
+- Otherwise, to the extent the law allows, we are not liable for indirect or consequential loss (such as lost profits or lost clients), and our total liability under these Terms is limited to the higher of the amount you paid for the Service in the 12 months before the event and **EUR 50**.
 - You are responsible for the data you enter and for the lawfulness of keeping it, and you will hold us harmless from claims of third parties (including your clients) that arise from your breach of these Terms or of data protection law.
 
 ## 14. Changes to these Terms
 
-We may change these Terms, for example when the law changes or the Service changes. Every version has a date and earlier versions stay readable on this page. We will tell you about a new version in the app and by email at least **[14]** days before it applies to you, unless the law requires the change sooner. Changes to these Terms or to the Data Processing Agreement must be accepted before you continue to use your practice; if you do not agree, you can still export your data, cancel your plan and delete your practice.
+We may change these Terms, for example when the law changes or the Service changes. The date at the top of this page shows when they last changed, and the text published here is the one in force. If you do not agree with a change, you can export your data, cancel your plan and delete your practice.
 
 ## 15. Law and disputes
 
-These Terms are governed by the law of the Republic of Serbia. Disputes will be decided by the competent court in **[city]**. Where mandatory law of the country you live in protects you more, or gives you the right to another court, that protection stays with you. Before going to court, please write to us — most problems can be solved that way.
+These Terms are governed by the law of the Republic of Serbia. Disputes will be decided by the competent court in Zrenjanin. Where mandatory law of the country you live in protects you more, or gives you the right to another court, that protection stays with you. Before going to court, please write to us — most problems can be solved that way.
 
 ## 16. Contact
 
-**Davor Kikindjanin**, **[address]**, Republic of Serbia — [hello@astrolabepractice.com](mailto:hello@astrolabepractice.com).
+**Davor Kikindjanin**, Ive Lole Ribara 15, Melenci, Serbia — [hello@astrolabepractice.com](mailto:hello@astrolabepractice.com).

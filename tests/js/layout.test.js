@@ -18,11 +18,11 @@ describe('layoutOf', () => {
         expect(layoutOf({ layout: 'unknown' })).toBe('app');
     });
 
-    it('shows the legal documents and the not-found page without the app shell', () => {
+    it('opens the legal documents (on the website) and the not-found page without the app shell', () => {
         for (const path of ['/legal/terms', '/legal/dpa', '/legal/privacy', '/no/such/page']) {
             expect(layoutOf(router.resolve(path).meta)).toBe('bare');
         }
-        expect(layoutOf(router.resolve('/legal/accept').meta)).toBe('auth');
+        expect(layoutOf(router.resolve('/login').meta)).toBe('auth');
         expect(layoutOf(router.resolve('/clients').meta)).toBe('app');
     });
 });

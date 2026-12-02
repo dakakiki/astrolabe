@@ -11,9 +11,9 @@ use Illuminate\Validation\ValidationException;
 
 /**
  * Records that a person accepted (Terms, DPA) or saw (privacy policy) the
- * versions they were shown — at registration and on the "updated terms"
- * screen (Phase 8c). The versions come from the page, so a document that
- * changed while the page was open is refused rather than accepted unread.
+ * texts they were shown at registration (Phase 8c), by the date of each text.
+ * The dates come from the page, so a document that changed while the page was
+ * open is refused rather than accepted unread. Later changes ask for nothing.
  */
 class AcceptLegalDocuments
 {

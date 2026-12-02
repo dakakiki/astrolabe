@@ -507,6 +507,12 @@ Korisnik: „aplikacija će biti vezana za mene kao fizičko lice“ — Terms, 
 - 06: pravni tekstovi na sajtu.
 - Van specifikacije: `resources/legal/*/2026-12-02.md`, `SITE_URL`, `LegalDocuments::url()`, ruta `legal.website`, `lib/legal.js` (`legalUrl`), linkovi u aplikaciji, uklonjena strana dokumenta u aplikaciji; sajt (`inc/legal.php`, `legal.php`, footer, bez emoji skripte); `docs/legal-review.md` (pitanja 30–36), STATUS, CLAUDE.md, `docs/deployment.md`.
 
+Isti dan, posle toga (korisnik): „nema advokata … sve ide kako si napisao“, adresa **Ive Lole Ribara 15, Melenci**, licenca Swiss Ephemeris na lično ime, **bez predstavnika u EU**, PayPal se nigde ne pominje — tekstovi su konačni (bez oznake nacrta; sud u Zrenjaninu, rokovi kao u predlogu). Zatim: „skloni notifikacije za promene u terms i ostalim legal stranicama — kada radimo izmenu samo ćeš ažurirati datum“: jedan tekst po dokumentu (`resources/legal/<dokument>.md`, zaglavlje `updated`), bez ranijih verzija, bez ekrana „Please review the updated terms“, bez zatvaranja prakse (`legal.accepted`) i bez obaveštenja o novoj Privacy Policy; tekstovi kažu da datum na vrhu pokazuje poslednju izmenu. Prihvatanje pri registraciji ostaje.
+
+- 02: pravni dokumenti — izmena bez obaveštenja i ponovnog prihvatanja; Settings → Your data bez linka na verziju.
+- 05: `legal_acceptances.version` = datum teksta; jedan fajl po dokumentu.
+- 06: pravni dokumenti — konačni, bez pravnika i predstavnika u EU.
+
 ## Nedostaje dokument 08
 
 U poslatom materijalu nema dokumenta između 07 i 09. Ako postoji, treba ga uskladiti sa ovim izmenama — posebno ako se tiče notifikacija ili izveštaja.

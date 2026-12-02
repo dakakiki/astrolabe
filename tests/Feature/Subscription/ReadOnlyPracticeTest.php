@@ -150,9 +150,6 @@ class ReadOnlyPracticeTest extends TestCase
         // Reaches the controller: there is no such notification.
         $this->api('POST', 'notifications/999999/read')->assertNotFound();
 
-        // Accepting new terms is not refused either (here it lacks the documents).
-        $this->api('POST', 'legal/acceptances')->assertUnprocessable();
-
         $this->api('POST', 'workspace/deletion', ['password' => 'password'])->assertOk();
         $this->api('DELETE', 'workspace/deletion')->assertOk();
     }

@@ -7,18 +7,13 @@ import { legalUrl } from '@/lib/legal';
 
 /**
  * The legal documents are read on the website (it shows the text this app serves). A link
- * to the app's own address (`/legal/terms?version=…#…`) opens there; the server does the
- * same for a full page load (`legal.website`).
+ * to the app's own address (`/legal/terms#…`) opens there; the server does the same for a
+ * full page load (`legal.website`).
  */
 const { t } = useI18n();
 const route = useRoute();
 
-const target = computed(() =>
-    legalUrl(route.params.document, {
-        version: typeof route.query.version === 'string' ? route.query.version : null,
-        hash: route.hash ? route.hash.slice(1) : null,
-    }),
-);
+const target = computed(() => legalUrl(route.params.document, { hash: route.hash ? route.hash.slice(1) : null }));
 
 onMounted(() => window.location.replace(target.value));
 </script>

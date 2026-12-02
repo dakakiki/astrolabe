@@ -102,8 +102,6 @@ class RouteProtectionTest extends TestCase
         'api/v1/workspace/exports/{export}/download GET|HEAD',
         'api/v1/workspace/deletion POST',
         'api/v1/workspace/deletion DELETE',
-        // Accepting new terms (Phase 8c) — closed practices accept nothing, but it opens nothing either.
-        'api/v1/legal/acceptances POST',
         // Plan & billing (docs/spec/07, B2): a read-only practice, or one the sweep scheduled for
         // deletion, is kept by paying — so paying is never closed.
         'api/v1/subscription GET|HEAD',
@@ -130,26 +128,9 @@ class RouteProtectionTest extends TestCase
     }
 
     /**
-     * New terms close exactly what a closing practice closes (Phase 8c): someone
-     * who does not accept them can still see who they are, export and leave.
-     */
-    public function test_new_terms_close_the_same_routes_as_a_closing_practice(): void
-    {
-        foreach ($this->apiRoutes() as $route) {
-            $middleware = $route->gatherMiddleware();
-
-            $this->assertSame(
-                in_array('practice.active', $middleware, true),
-                in_array('legal.accepted', $middleware, true),
-                $route->uri().' '.implode('|', $route->methods()),
-            );
-        }
-    }
-
-    /**
      * Writable while the practice is read-only (docs/spec/07): the person's own settings,
      * the bell and the Feedback button change the person, not the practice. Their own
-     * account (Fortify), the export, the deletion and new terms sit outside the group.
+     * account (Fortify), the export and the deletion sit outside the group.
      */
     private const WRITABLE_WHEN_READ_ONLY = [
         'api/v1/feedback POST',

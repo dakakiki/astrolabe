@@ -26,9 +26,9 @@ class UserResource extends JsonResource
             'is_admin' => $this->isAdmin(),
             // Always complete: stored values laid over the defaults.
             'notification_preferences' => $this->notificationPreferences()->toArray(),
-            // Terms, DPA and privacy policy (Phase 8c): what blocks the practice until accepted,
-            // what changed since last seen, and what was accepted. The admin accepts nothing.
-            'legal' => $this->isAdmin() ? null : LegalDocuments::stateFor($this->resource),
+            // Terms, DPA and privacy policy (Phase 8c): what was accepted at registration. Changes
+            // ask for nothing again (2 Dec 2026). The admin accepts nothing.
+            'legal' => $this->isAdmin() ? null : ['accepted' => LegalDocuments::acceptedBy($this->resource)],
         ];
     }
 }

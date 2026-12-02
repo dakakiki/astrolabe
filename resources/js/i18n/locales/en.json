@@ -535,7 +535,6 @@
                 "title": "Terms and privacy",
                 "accepted": "accepted on {date}",
                 "seen": "seen on {date}",
-                "thatVersion": "the version you accepted",
                 "notYet": "not accepted yet",
                 "notSeen": "not seen yet"
             }
@@ -2548,22 +2547,7 @@
             "dpa": "DPA",
             "privacy": "Privacy"
         },
-        "opening": "Opening the document on our website …",
-        "privacyNotice": "Our Privacy Policy changed on {date}.",
-        "privacyRead": "Read it",
-        "privacyDismiss": "Got it",
-        "accept": {
-            "eyebrow": "Updated terms",
-            "title": "Please review the updated terms",
-            "intro": "We changed the documents below. Your practice opens again as soon as you accept them; nothing in it has changed.",
-            "read": "Read it",
-            "agree": "I have read and accept: {documents}.",
-            "submit": "Accept and continue",
-            "done": "Thank you — the new terms are accepted.",
-            "leaveOwner": "Don't agree? You can still download your practice's data and delete the practice in",
-            "leaveMember": "Don't agree? Sign out and talk to the owner of the practice.",
-            "yourData": "Settings → Your data"
-        }
+        "opening": "Opening the document on our website …"
     },
     "clientPortal": {
         "title": "Client portal",
@@ -2803,12 +2787,6 @@
             "linkSave": "Save the link",
             "open": "Open in a new tab",
             "remove": "Remove this file or link"
-        },
-        "legal": {
-            "accept": {
-                "submit": "Accept the updated terms and open your practice"
-            },
-            "privacyDismiss": "Hide this notice"
         },
         "nav": {
             "feedback": "Tell us what works and what does not",

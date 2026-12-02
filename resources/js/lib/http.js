@@ -21,7 +21,6 @@ export function ensureCsrfCookie() {
 
 let onUnauthenticated = () => {};
 let onPracticeClosed = () => {};
-let onLegalPending = () => {};
 let onSubscriptionRefusal = () => {};
 
 /** Called when the API reports the session has ended (401), e.g. to show the sign-in screen. */
@@ -32,11 +31,6 @@ export function setUnauthenticatedHandler(handler) {
 /** Called when the practice turns out to be scheduled for deletion (403 with that code, Phase 8b). */
 export function setPracticeClosedHandler(handler) {
     onPracticeClosed = handler;
-}
-
-/** Called when new terms must be accepted before the practice opens (403 with that code, Phase 8c). */
-export function setLegalPendingHandler(handler) {
-    onLegalPending = handler;
 }
 
 /**
@@ -67,10 +61,6 @@ http.interceptors.response.use(
 
         if (status === 403 && error.response?.data?.code === 'practice_pending_deletion') {
             onPracticeClosed();
-        }
-
-        if (status === 403 && error.response?.data?.code === 'legal_acceptance_required') {
-            onLegalPending();
         }
 
         if (status === 403 && REFUSAL_CODES.includes(error.response?.data?.code)) {

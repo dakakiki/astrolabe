@@ -82,14 +82,13 @@ Poseban nalog operatera (pravi se samo komandom `admin:create`, nije član nijed
 
 ### Pravni dokumenti i prihvatanje — Faza 8c2, implementirano
 
-Odluke korisnika 9. 10. 2026: nacrte piše razvoj (na engleskom), pregleda ih pravnik; verzija je datum; nova verzija uslova ponovo se prihvata. Detalji i pitanja za pravnika: `docs/legal-review.md`.
+Odluke korisnika 9. 10. 2026: nacrte piše razvoj (na engleskom), pregleda ih pravnik; verzija je datum; nova verzija uslova ponovo se prihvata. **Izmena 2. 12. 2026 (korisnik):** pravnika nema, tekstovi su konačni (pružalac je fizičko lice — Davor Kikindjanin, Ive Lole Ribara 15, Melenci; bez predstavnika u EU); svaki dokument je jedan tekst sa datumom poslednje izmene, a izmena se **ne najavljuje i ne prihvata ponovo** — menja se tekst i datum. Otvorena pitanja: `docs/legal-review.md`.
 
-- **Tri dokumenta:** Terms of Service, Data Processing Agreement (astrolog je rukovalac podacima svojih klijenata, AstroLabe obrađivač, Hetzner podobrađivač; čl. 28 GDPR i čl. 45 ZZPL) i Privacy Policy (podaci samog astrologa). Javne strane `/legal/terms`, `/legal/dpa` i `/legal/privacy`, sa sadržajem, datumom verzije i ranijim verzijama (`?version=`); dok ih pravnik ne odobri, nose oznaku „Draft under legal review“. Linkovi su ispod formulara za prijavu i registraciju i na dnu levog menija.
-- **Registracija:** obavezno štikliranje „I accept the Terms of Service and the Data Processing Agreement, and I have read the Privacy Policy“. Čuvaju se verzije koje je strana prikazala, vreme, IP adresa i pregledač. Ako se dokument promenio dok je formular bio otvoren, registracija se odbija uz poruku i nove verzije.
-- **Nova verzija Terms ili DPA:** praksa se zatvara (kao kod zakazanog brisanja) i svaki ekran vodi na „Please review the updated terms“: koji dokumenti, datum, šta je promenjeno, link za čitanje, štikliranje i „Accept and continue“, pa nazad na ekran sa kog je došao. Ko se ne slaže, i dalje može da preuzme izvoz i obriše praksu (Settings → Your data ostaje otvoren) ili da se odjavi.
-- **Nova verzija Privacy Policy:** samo obaveštenje iznad sadržaja („Our Privacy Policy changed on …“ — Read it / Got it); ništa se ne zatvara, a „Got it“ se beleži.
-- **Settings → Your data:** „Terms and privacy“ — koja verzija svakog dokumenta je prihvaćena (ili viđena) i kada, sa linkom na tu verziju.
-- Operater (admin) ne prihvata uslove. Svako prihvatanje je i u audit log-u (`legal_accepted`, nazivi i verzije dokumenata).
+- **Tri dokumenta:** Terms of Service, Data Processing Agreement (astrolog je rukovalac podacima svojih klijenata, AstroLabe obrađivač, Hetzner podobrađivač; čl. 28 GDPR i čl. 45 ZZPL) i Privacy Policy (podaci samog astrologa). Čitaju se na sajtu, `astrolabepractice.com/legal/terms|dpa|privacy/` (od 2. 12. 2026), sa sadržajem i datumom poslednje izmene („Last updated …“); sajt tekst uzima iz aplikacije. Linkovi su ispod formulara za prijavu i registraciju i na dnu levog menija i vode na sajt.
+- **Registracija:** obavezno štikliranje „I accept the Terms of Service and the Data Processing Agreement, and I have read the Privacy Policy“. Čuvaju se datumi tekstova koje je strana prikazala, vreme, IP adresa i pregledač. Ako se dokument promenio dok je formular bio otvoren, registracija se odbija uz poruku.
+- **Izmena dokumenta (od 2. 12. 2026):** bez obaveštenja, bez zatvaranja prakse i bez ponovnog prihvatanja (ranije: ekran „Please review the updated terms“ i obaveštenje o novoj Privacy Policy — uklonjeni). Na strani se menja datum „Last updated“. Najava promene cene (30 dana, Terms 9) i novog podobrađivača (30 dana, DPA 6) ostaje — mejlom, ručno.
+- **Settings → Your data:** „Terms and privacy“ — kada je koji dokument prihvaćen (ili viđen) pri registraciji, sa linkom na dokument.
+- Operater (admin) ne prihvata uslove. Svako prihvatanje je i u audit log-u (`legal_accepted`, nazivi dokumenata i datumi tekstova).
 
 ## Klijenti
 

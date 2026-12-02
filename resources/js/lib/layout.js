@@ -1,7 +1,7 @@
 /**
  * Which layout a route is drawn in, from its `meta.layout`:
- * - 'auth' — the sign-in card (login, registration, legal acceptance …);
- * - 'bare' — no layout at all: the page draws its own header (legal documents, not found);
+ * - 'auth' — the sign-in card (login, registration …);
+ * - 'bare' — no layout at all: the page draws its own header (the legal redirect, not found);
  * - anything else — 'app', the sidebar and top bar.
  *
  * App.vue maps the name to a component. Kept as a name rather than a lookup with `??`,

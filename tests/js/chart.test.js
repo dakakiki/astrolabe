@@ -70,7 +70,10 @@ describe('spread', () => {
     });
 
     it('keeps every pair at least the minimum gap apart, in zodiac order', () => {
-        const points = [0.5, 2, 3, 3.5, 7, 40, 44, 45, 200, 355, 358].map((longitude, i) => ({ key: `p${i}`, longitude }));
+        const points = [0.5, 2, 3, 3.5, 7, 40, 44, 45, 200, 355, 358].map((longitude, i) => ({
+            key: `p${i}`,
+            longitude,
+        }));
         const display = spread(points, 6);
         const shown = points.map((point) => display[point.key]);
 

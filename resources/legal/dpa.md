@@ -1,11 +1,9 @@
 ---
 title: Data Processing Agreement
-effective: 2026-12-02
-draft: true
-summary: The processor is an individual, not a company; covers the client portal and what happens to the data when a plan ends.
+updated: 2026-12-02
 ---
 
-This Data Processing Agreement ("DPA") is part of the [Terms of Service](/legal/terms) between you, the astrologer who uses AstroLabe for their practice ("you", the **controller**), and **Davor Kikindjanin**, an individual (natural person) living in the Republic of Serbia, **[address]** ("the Provider", "we", the **processor**). AstroLabe is not run by a company: the Provider runs it personally. This DPA applies to the personal data of your clients and of the people connected to them that you keep in AstroLabe, including the client portal, and fulfils Article 28 of the EU General Data Protection Regulation (GDPR) and Article 45 of the Serbian Law on Personal Data Protection (ZZPL). Terms such as *personal data*, *processing*, *controller*, *processor*, *data subject* and *personal data breach* have the meaning given in those laws.
+This Data Processing Agreement ("DPA") is part of the [Terms of Service](/legal/terms) between you, the astrologer who uses AstroLabe for their practice ("you", the **controller**), and **Davor Kikindjanin**, an individual (natural person) living in the Republic of Serbia, Ive Lole Ribara 15, Melenci, Serbia ("the Provider", "we", the **processor**). AstroLabe is not run by a company: the Provider runs it personally. This DPA applies to the personal data of your clients and of the people connected to them that you keep in AstroLabe, including the client portal, and fulfils Article 28 of the EU General Data Protection Regulation (GDPR) and Article 45 of the Serbian Law on Personal Data Protection (ZZPL). Terms such as *personal data*, *processing*, *controller*, *processor*, *data subject* and *personal data breach* have the meaning given in those laws.
 
 ## 1. Subject matter and duration
 
@@ -33,7 +31,7 @@ We take the technical and organisational measures described in Annex 2 and keep 
 ## 6. Sub-processors
 
 - You authorise us to use the sub-processors listed in Annex 3.
-- We will tell you at least **[30]** days before adding or replacing a sub-processor, by email and in the app. If you object on reasonable data protection grounds and we cannot resolve it, you may end the agreement and export your data before the change applies.
+- We will tell you at least **30 days** before adding or replacing a sub-processor, by email. If you object on reasonable data protection grounds and we cannot resolve it, you may end the agreement and export your data before the change applies.
 - We bind each sub-processor by contract to data protection obligations at least as strict as those in this DPA, and we remain responsible to you for them.
 
 ## 7. Helping you with your clients' requests
@@ -46,7 +44,7 @@ We will notify you without undue delay, and at the latest within **48 hours** of
 
 ## 9. Where the data is
 
-Your data is stored and backed up on servers in Germany (European Union), operated by our sub-processor. The Provider lives in the Republic of Serbia and administers the Service from there; where this access from Serbia counts as a transfer to a third country, it is covered by **[the European Commission's Standard Contractual Clauses, module 2 (controller to processor), which form part of this DPA]**. We do not transfer the data anywhere else, except that a notification a client chooses to receive on their device passes through that device's push service, as set out in Annex 3.
+Your data is stored and backed up on servers in Germany (European Union), operated by our sub-processor. The Provider lives in the Republic of Serbia and administers the Service from there; where this access from Serbia counts as a transfer to a third country, it is covered by the European Commission's Standard Contractual Clauses (Implementing Decision (EU) 2021/914), module 2 (controller to processor), which are part of this DPA by reference: you are the data exporter, the Provider is the data importer, Annexes 1 to 3 of this DPA are the annexes to the Clauses, and for Clauses 17 and 18 the law and the courts of the EU country where you are established apply. We do not transfer the data anywhere else, except that a notification a client chooses to receive on their device passes through that device's push service, as set out in Annex 3.
 
 ## 10. When the agreement ends, and other deletion
 
@@ -56,12 +54,12 @@ Your data is stored and backed up on servers in Germany (European Union), operat
 - A client you delete permanently is removed at once, together with their client portal account if they have no access to another practice. Other deleted items are removed for good 30 days after deletion. Files are removed from the disk together with their records.
 - Client portal: single-use sign-in links and codes are removed a day after they are used or expire; finished invitations after 30 days; portal sessions, and the notification subscriptions of their devices, after 30 days without activity; a portal account with no access to any practice 30 days after its last access ended.
 - Encrypted backups, including the copy on separate storage, are kept for 14 days and are not changed; deleted data therefore disappears from them at the latest 14 days after it was deleted.
-- If the Provider dies or becomes permanently unable to run the Service, the person named for that case in the Terms (section 12), bound to confidentiality, tells you, keeps the export of your data available for at least **[30]** days and then has the data deleted as above — and does nothing else with it.
+- If the Provider dies or becomes permanently unable to run the Service, the person named for that case in the Terms (section 12), bound to confidentiality, tells you, keeps the export of your data available for at least **30 days** and then has the data deleted as above — and does nothing else with it.
 - We keep nothing else, unless the law requires us to keep it.
 
 ## 11. Demonstrating compliance and audits
 
-On request we give you the information needed to show that we meet this DPA. You may audit our compliance, or have it audited by an independent auditor bound to confidentiality, once a year with at least **[30]** days' notice, at your own cost, in a way that does not disclose other customers' data. Where our written information answers your questions, it replaces an on-site audit.
+On request we give you the information needed to show that we meet this DPA. You may audit our compliance, or have it audited by an independent auditor bound to confidentiality, once a year with at least **30 days'** notice, at your own cost, in a way that does not disclose other customers' data. Where our written information answers your questions, it replaces an on-site audit.
 
 ## 12. Liability and order of precedence
 
@@ -108,4 +106,4 @@ Liability is governed by the Terms, without limiting what each party owes to dat
 |---|---|---|
 | Hetzner Online GmbH, Industriestr. 25, 91710 Gunzenhausen, Germany | Servers, database and backups, the separate storage for the backup copy, and the mailbox through which the app's emails are sent | Germany (EU) |
 
-**Push services.** When a client turns on notifications on a device, each notification is sent, encrypted for that device, through the push service of the device's browser: Google (Chrome, Android), Apple (Safari, iPhone), Mozilla (Firefox) or Microsoft (Edge). The service cannot read the notification; it sees the subscription address, the time and the size of the message. The client chooses the service by choosing the browser. **[Whether these services are sub-processors — to be confirmed.]**
+**Push services.** When a client turns on notifications on a device, each notification is sent, encrypted for that device, through the push service of the device's browser: Google (Chrome, Android), Apple (Safari, iPhone), Mozilla (Firefox) or Microsoft (Edge). The service cannot read the notification; it sees the subscription address, the time and the size of the message. The client chooses the service by choosing the browser.

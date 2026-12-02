@@ -7,22 +7,19 @@ use App\Support\Legal\LegalDocument;
 use App\Support\Legal\LegalDocuments;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 
 /**
  * The Terms of Service, the Data Processing Agreement and the Privacy Policy
  * (Phase 8c), public. The website shows them from this API on its own pages
- * (`LegalDocuments::url()`), and the app links there. An earlier version stays
- * readable (`?version=`), so anyone can see exactly what they accepted.
+ * (`LegalDocuments::url()`), and the app links there. Each has one text, with
+ * the date of its last change.
  */
 class LegalDocumentController extends Controller
 {
     /** The app's old address of a document (`/legal/terms`) → its page on the website. */
-    public function website(Request $request, string $document): RedirectResponse
+    public function website(string $document): RedirectResponse
     {
-        $version = $request->query('version');
-
-        return redirect()->away(LegalDocuments::url($document, is_string($version) ? $version : null));
+        return redirect()->away(LegalDocuments::url($document));
     }
 
     public function index(): JsonResponse
@@ -32,26 +29,12 @@ class LegalDocumentController extends Controller
         ]);
     }
 
-    public function show(Request $request, string $document): JsonResponse
+    public function show(string $document): JsonResponse
     {
-        $version = $request->query('version');
-        $found = is_string($version) && $version !== ''
-            ? LegalDocuments::find($document, $version)
-            : LegalDocuments::current($document);
+        $found = LegalDocuments::current($document);
 
         abort_if($found === null, 404);
 
-        $current = LegalDocuments::current($document);
-
-        return response()->json([
-            'data' => $found->summaryArray() + $found->render() + [
-                'current' => $found->version === $current?->version,
-                'versions' => array_map(fn (LegalDocument $version) => [
-                    'version' => $version->version,
-                    'effective_on' => $version->effectiveOn?->toDateString(),
-                    'summary' => $version->summary,
-                ], LegalDocuments::versions($document)),
-            ],
-        ]);
+        return response()->json(['data' => $found->summaryArray() + $found->render()]);
     }
 }

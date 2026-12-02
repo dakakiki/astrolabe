@@ -4,12 +4,7 @@ import { createPinia } from 'pinia';
 import App from './App.vue';
 import router from './router';
 import i18n, { setLocale } from './i18n';
-import {
-    setLegalPendingHandler,
-    setPracticeClosedHandler,
-    setSubscriptionRefusalHandler,
-    setUnauthenticatedHandler,
-} from './lib/http';
+import { setPracticeClosedHandler, setSubscriptionRefusalHandler, setUnauthenticatedHandler } from './lib/http';
 import { refusalToast } from './lib/subscription';
 import { tip } from './lib/tooltip';
 import { useAuthStore } from './stores/auth';
@@ -39,15 +34,6 @@ setPracticeClosedHandler(async () => {
 
     if (!router.currentRoute.value.meta.closing) {
         router.push({ name: 'practice-deletion' });
-    }
-});
-
-// New terms were published while the app was open: accept them first (Phase 8c).
-setLegalPendingHandler(async () => {
-    await auth.load({ force: true });
-
-    if (router.currentRoute.value.name !== 'legal.accept') {
-        router.push({ name: 'legal.accept', query: { redirect: router.currentRoute.value.fullPath } });
     }
 });
 

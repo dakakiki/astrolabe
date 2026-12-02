@@ -19,7 +19,9 @@ describe('astrologerState', () => {
         expect(astrologerState(base)).toBe('active');
         expect(astrologerState({ ...base, email_verified: false })).toBe('unverified');
         expect(astrologerState({ ...base, practice: { deletes_at: '2026-11-07T12:00:00Z' } })).toBe('closing');
-        expect(astrologerState({ ...base, email_verified: false, suspended_at: '2026-10-09T08:00:00Z' })).toBe('suspended');
+        expect(astrologerState({ ...base, email_verified: false, suspended_at: '2026-10-09T08:00:00Z' })).toBe(
+            'suspended',
+        );
         expect(astrologerState({ ...base, practice: null })).toBe('active');
     });
 
@@ -49,9 +51,17 @@ describe('the trial or plan (B1)', () => {
             tone: 'b-ok',
         });
         expect(subscriptionState({ status: 'past_due', plan: 'professional' }, now)).toMatchObject({ key: 'pastDue' });
-        expect(subscriptionState({ status: 'cancelled', plan: 'professional' }, now)).toMatchObject({ key: 'cancelled' });
-        expect(subscriptionState({ status: 'expired', plan: null }, now)).toMatchObject({ key: 'trialEnded', tone: 'b-danger' });
-        expect(subscriptionState({ status: 'expired', plan: 'solo' }, now)).toMatchObject({ key: 'planEnded', plan: 'solo' });
+        expect(subscriptionState({ status: 'cancelled', plan: 'professional' }, now)).toMatchObject({
+            key: 'cancelled',
+        });
+        expect(subscriptionState({ status: 'expired', plan: null }, now)).toMatchObject({
+            key: 'trialEnded',
+            tone: 'b-danger',
+        });
+        expect(subscriptionState({ status: 'expired', plan: 'solo' }, now)).toMatchObject({
+            key: 'planEnded',
+            plan: 'solo',
+        });
         expect(subscriptionState(null, now)).toBeNull();
     });
 

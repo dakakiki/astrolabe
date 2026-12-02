@@ -4,19 +4,18 @@ namespace App\Support\Legal;
 
 use App\Models\LegalAcceptance;
 use App\Models\User;
-use Illuminate\Support\Collection;
 
 /**
- * The legal documents and their versions (Phase 8c; config `astrolabe.legal`).
- * Versions are files in `<path>/<document>/<version>.md`, and the newest one
- * is in force — publishing a new version is adding a file. A person must have
- * accepted the current version of every document that needs acceptance
- * (Terms, DPA) before their practice opens; a new privacy policy is only a
- * notice until they have seen it.
+ * The legal documents (Phase 8c; config `astrolabe.legal`): one Markdown file
+ * each, `<path>/<document>.md`, with the date of its last change.
+ *
+ * Since 2 Dec 2026 a change is only a new text and date (user: no notices, no
+ * accepting again). The Terms and the DPA are accepted once, at registration,
+ * and that acceptance is recorded with the date of the text the page showed.
  */
 final class LegalDocuments
 {
-    /** @var array<string, array<string, list<LegalDocument>>> versions per document, newest first, per path */
+    /** @var array<string, array<string, LegalDocument>> documents by slug, per path */
     private static array $loaded = [];
 
     /**
@@ -27,34 +26,13 @@ final class LegalDocuments
         return array_keys(config('astrolabe.legal.documents'));
     }
 
-    /**
-     * Every version of a document, newest first.
-     *
-     * @return list<LegalDocument>
-     */
-    public static function versions(string $slug): array
-    {
-        return self::load()[$slug] ?? [];
-    }
-
     public static function current(string $slug): ?LegalDocument
     {
-        return self::versions($slug)[0] ?? null;
-    }
-
-    public static function find(string $slug, string $version): ?LegalDocument
-    {
-        foreach (self::versions($slug) as $document) {
-            if ($document->version === $version) {
-                return $document;
-            }
-        }
-
-        return null;
+        return self::load()[$slug] ?? null;
     }
 
     /**
-     * The documents in force, in the configured order.
+     * The documents, in the configured order.
      *
      * @return list<LegalDocument>
      */
@@ -66,18 +44,16 @@ final class LegalDocuments
     /**
      * Where people read a document: its page on the website (`astrolabe.site_url`,
      * e.g. https://astrolabepractice.com/legal/terms/), which shows the text this
-     * app serves from `GET /api/v1/legal/{document}`. An earlier version adds
-     * `?version=`.
+     * app serves from `GET /api/v1/legal/{document}`.
      */
-    public static function url(string $slug, ?string $version = null): string
+    public static function url(string $slug): string
     {
-        $url = rtrim((string) config('astrolabe.site_url'), '/').'/legal/'.rawurlencode($slug).'/';
-
-        return $version !== null && $version !== '' ? $url.'?version='.rawurlencode($version) : $url;
+        return rtrim((string) config('astrolabe.site_url'), '/').'/legal/'.rawurlencode($slug).'/';
     }
 
     /**
-     * Document => current version, e.g. `['terms' => '2026-10-09', …]`.
+     * Document => the date of its text, e.g. `['terms' => '2026-12-02', …]` — what a
+     * registration records as accepted.
      *
      * @return array<string, string>
      */
@@ -87,89 +63,30 @@ final class LegalDocuments
     }
 
     /**
-     * Where the person stands: what blocks the practice until accepted, what
-     * changed since they last saw it, and the newest version they accepted of
-     * each document. Admins accept nothing (they are the operator).
+     * What the person accepted (or, for the privacy policy, saw) at registration:
+     * document => the date of that text and when. Admins accept nothing.
      *
-     * @return array{pending: list<string>, updated: list<string>, current: array<string, string>, accepted: array<string, array{version: string, accepted_at: string}>}
+     * @return array<string, array{version: string, accepted_at: string}>
      */
-    public static function stateFor(User $user): array
+    public static function acceptedBy(User $user): array
     {
-        $current = self::currentVersions();
-        $accepted = self::acceptedBy($user);
-
-        $missing = fn (string $slug) => ! isset($current[$slug]) ? false : ! $accepted->contains(
-            fn (LegalAcceptance $row) => $row->document === $slug && $row->version === $current[$slug],
-        );
-
-        // Versions are dates, so the highest is the newest.
-        $latest = $accepted->sortByDesc('version')->unique('document')->mapWithKeys(fn (LegalAcceptance $row) => [
-            $row->document => ['version' => $row->version, 'accepted_at' => $row->accepted_at->toIso8601ZuluString()],
-        ]);
-
-        $pending = [];
-        $updated = [];
-        foreach (self::inForce() as $document) {
-            if ($missing($document->slug)) {
-                $document->requiresAcceptance ? $pending[] = $document->slug : $updated[] = $document->slug;
-            }
-        }
-
-        return [
-            'pending' => $pending,
-            'updated' => $updated,
-            'current' => $current,
-            'accepted' => $latest->all(),
-        ];
-    }
-
-    /**
-     * The documents that must be accepted before the practice opens.
-     *
-     * @return list<string>
-     */
-    public static function pendingFor(User $user): array
-    {
-        if ($user->isAdmin()) {
-            return [];
-        }
-
-        $required = array_filter(self::inForce(), fn (LegalDocument $document) => $document->requiresAcceptance);
-        if ($required === []) {
-            return [];
-        }
-
-        $done = LegalAcceptance::query()
-            ->where('user_id', $user->getKey())
-            ->where(function ($query) use ($required) {
-                foreach ($required as $document) {
-                    $query->orWhere(fn ($query) => $query->where('document', $document->slug)->where('version', $document->version));
-                }
-            })
-            ->pluck('document')
-            ->all();
-
-        return array_values(array_diff(array_map(fn (LegalDocument $document) => $document->slug, $required), $done));
-    }
-
-    /**
-     * @return Collection<int, LegalAcceptance>
-     */
-    private static function acceptedBy(User $user): Collection
-    {
-        return $user->relationLoaded('legalAcceptances')
+        $rows = $user->relationLoaded('legalAcceptances')
             ? $user->legalAcceptances
             : $user->legalAcceptances()->get();
+
+        return $rows->sortByDesc('accepted_at')->unique('document')->mapWithKeys(fn (LegalAcceptance $row) => [
+            $row->document => ['version' => $row->version, 'accepted_at' => $row->accepted_at->toIso8601ZuluString()],
+        ])->all();
     }
 
-    /** Forget what was read (tests that publish a version). */
+    /** Forget what was read (tests that publish their own text). */
     public static function flush(): void
     {
         self::$loaded = [];
     }
 
     /**
-     * @return array<string, list<LegalDocument>>
+     * @return array<string, LegalDocument>
      */
     private static function load(): array
     {
@@ -177,11 +94,11 @@ final class LegalDocuments
 
         return self::$loaded[$path] ??= collect(config('astrolabe.legal.documents'))
             ->map(function (array $settings, string $slug) use ($path) {
-                $files = glob($path.DIRECTORY_SEPARATOR.$slug.DIRECTORY_SEPARATOR.'*.md') ?: [];
-                rsort($files, SORT_STRING);
+                $file = $path.DIRECTORY_SEPARATOR.$slug.'.md';
 
-                return array_map(fn (string $file) => LegalDocument::fromFile($slug, $file, (bool) ($settings['acceptance'] ?? false)), $files);
+                return is_file($file) ? LegalDocument::fromFile($slug, $file, (bool) ($settings['acceptance'] ?? false)) : null;
             })
+            ->filter()
             ->all();
     }
 }

@@ -30,7 +30,13 @@ describe('birth form state', () => {
     });
 
     it('sends hand-entered coordinates and zone', () => {
-        const state = { ...emptyBirth(), mode: 'manual', latitude: '43.1', longitude: '21.7', birth_timezone: 'Europe/Belgrade' };
+        const state = {
+            ...emptyBirth(),
+            mode: 'manual',
+            latitude: '43.1',
+            longitude: '21.7',
+            birth_timezone: 'Europe/Belgrade',
+        };
 
         expect(birthToPayload(state)).toMatchObject({
             latitude: '43.1',

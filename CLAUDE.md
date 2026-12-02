@@ -323,27 +323,25 @@ before starting a phase. The user communicates in Serbian.
 
 ## Legal documents (Phase 8c)
 
-- Terms of Service, the Data Processing Agreement and the Privacy Policy are Markdown files in
-  `resources/legal/<document>/<version>.md` (version = date; a short header: title, effective, draft,
-  summary). The newest file is in force (`AppSupportLegalLegalDocuments`). Publishing a new version
-  is adding a file — never edit a published one, people accepted exactly that text. `docs/legal-review.md`
-  lists the placeholders and the lawyer's questions.
-- Registration needs `accept_terms` and the versions the page showed (`legal`); `AcceptLegalDocuments`
-  writes `legal_acceptances` (version, time, IP, browser) and the audit event. A version that changed in
-  between is refused, never accepted unread.
-- `legal.accepted` (`EnsureLegalAccepted`) closes the practice until the current Terms and DPA are accepted:
-  403 `legal_acceptance_required`. It sits on exactly the routes `practice.active` does
-  (`RouteProtectionTest`), so export and deleting the practice stay open. A new privacy policy is only a
-  notice (`user.legal.updated`). Admins accept nothing. Test users accept the current versions in
-  `UserFactory::configure()`.
+- Terms of Service, the Data Processing Agreement and the Privacy Policy are one Markdown file each,
+  `resources/legal/<document>.md`, with a short header (`title`, `updated` = date of the last change);
+  `App\Support\Legal\LegalDocuments`. **A change is made in the file itself, with a new `updated` date —
+  nobody is notified and nothing is accepted again** (user, 2 Dec 2026; there is no lawyer review, the texts
+  are final). Changing a price still needs the 30 days' notice the Terms promise, and a new sub-processor
+  the DPA's 30 days by email (GDPR Art. 28) — both by hand. `docs/legal-review.md` keeps the open questions.
+- Registration needs `accept_terms` and the dates of the texts the page showed (`legal`); `AcceptLegalDocuments`
+  writes `legal_acceptances` (that date as `version`, time, IP, browser) and the audit event. A text that
+  changed while the form was open is refused, never accepted unread. Admins accept nothing. Test users
+  accept the current texts in `UserFactory::configure()`. `/me` sends only `user.legal.accepted`.
 - People read them on the **website** (since 2 Dec 2026): `astrolabepractice.com/legal/<document>/` (theme
   `inc/legal.php` in the `astrolabe-website` repo) shows the HTML this app serves from the public
   `GET /api/v1/legal/{document}` (raw HTML stripped), cached 10 minutes with a last good copy. Every link in the
   app goes there through `legalUrl()` (`resources/js/lib/legal.js`, the site from `<meta name="astrolabe-site">`
   = `config('astrolabe.site_url')`, env `SITE_URL`) or `LegalDocuments::url()`; the app's old `/legal/{document}`
   redirects there (`legal.website`, and the SPA's `LegalRedirectPage`). The source of truth stays here.
-- The provider is an individual (Davor Kikindjanin, Serbia; versions `2026-12-02`), not a company. Never name
-  the ephemeris library's owner or authors in the texts (a test checks).
+- The provider is an individual (Davor Kikindjanin, Ive Lole Ribara 15, Melenci, Serbia;
+  hello@astrolabepractice.com), not a company; no EU representative (user's decision). Never name the
+  ephemeris library's owner or authors in the texts (a test checks).
 
 ## Performance (Phase 8c)
 

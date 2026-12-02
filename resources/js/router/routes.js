@@ -214,8 +214,6 @@ const routes = [
                 path: 'data',
                 name: 'settings.data',
                 component: () => import('@/pages/settings/DataSettings.vue'),
-                // Open while new terms wait for acceptance: export and leave (Phase 8c).
-                meta: { legal: true },
             },
         ],
     },
@@ -281,14 +279,7 @@ const routes = [
     },
 
     // Terms of Service, Data Processing Agreement, Privacy Policy (Phase 8c): read on the
-    // website (the app's old address opens it there), and the screen for a new version,
-    // which closes the practice until it is accepted.
-    {
-        path: '/legal/accept',
-        name: 'legal.accept',
-        component: () => import('@/pages/legal/LegalAcceptancePage.vue'),
-        meta: { verified: true, legal: true, layout: 'auth' },
-    },
+    // website; the app's old address opens them there. Changes ask for nothing again.
     {
         path: '/legal/:document(terms|dpa|privacy)',
         name: 'legal.show',
@@ -297,12 +288,12 @@ const routes = [
     },
 
     // A plan bought on the website comes back here with Freemius' signed query (B2): the owner
-    // claims it for the practice. Open while the practice is closing or new terms wait, like paying.
+    // claims it for the practice. Open while the practice is closing, like paying.
     {
         path: '/billing/claim',
         name: 'billing.claim',
         component: () => import('@/pages/billing/ClaimPurchasePage.vue'),
-        meta: { verified: true, closing: true, legal: true, layout: 'auth' },
+        meta: { verified: true, closing: true, layout: 'auth' },
     },
 
     // A practice scheduled for deletion shows only this (Phase 8b).

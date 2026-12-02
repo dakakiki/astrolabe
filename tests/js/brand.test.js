@@ -120,7 +120,9 @@ describe('preview themes', () => {
         const start = css.indexOf(selector);
         const body = css.slice(start, css.indexOf('}', start));
 
-        return Object.fromEntries([...body.matchAll(/(--[\w-]+):\s*(#[0-9a-f]{6})/gi)].map(([, name, value]) => [name, value.toLowerCase()]));
+        return Object.fromEntries(
+            [...body.matchAll(/(--[\w-]+):\s*(#[0-9a-f]{6})/gi)].map(([, name, value]) => [name, value.toLowerCase()]),
+        );
     };
     const night = block(':root {');
     const day = { ...night, ...block(":root[data-theme='day'] {") };

@@ -73,7 +73,13 @@ describe('groupByDay', () => {
     it('groups by the day on the viewer’s clock, which may not be the UTC day', () => {
         const days = groupByDay(events, 'Europe/Belgrade');
 
-        expect(days.map((day) => day.day)).toEqual(['2026-10-20', '2026-10-23', '2026-10-24', '2026-10-26', '2026-10-27']);
+        expect(days.map((day) => day.day)).toEqual([
+            '2026-10-20',
+            '2026-10-23',
+            '2026-10-24',
+            '2026-10-26',
+            '2026-10-27',
+        ]);
         expect(groupByDay(events, 'UTC').map((day) => [day.day, day.events.length])).toEqual([
             ['2026-10-20', 1],
             ['2026-10-23', 1],
