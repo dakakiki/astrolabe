@@ -31,7 +31,7 @@ Već postoje:
 - jasne bankovne instrukcije za međunarodni transfer;
 - Freemius nalog radnje, koji se već koristi za drugi proizvod, sa podešenim isplatama.
 
-Freemius isplaćuje sredstva na postojeći devizni poslovni račun. Ne planiraju se nova pravna forma, strana firma ili novi račun samo zbog SaaS naplate.
+Freemius isplaćuje sredstva na **PayPal** radnje, mesečno (odluka korisnika 2. 12. 2026: isplate ostaju na PayPal-u, kako su podešene u nalogu; ranije je ovde stajao devizni poslovni račun). Ne planiraju se nova pravna forma, strana firma ili novi račun samo zbog SaaS naplate.
 
 ## Jedini billing provider
 
@@ -123,7 +123,7 @@ Astrolozi su cenovno osetljiva grupa. Raspon 19–49 EUR treba proveriti u razgo
 
 Stanje 25. 9. 2026, prema javnim cenovnicima:
 
-- **Freemius:** 4,7% na cenu proizvoda (bez PDV-a) za SaaS, plus troškovi obrade plaćanja, prosečno oko 3,5% na ceo iznos koji kupac plati; bez mesečne naknade. Procenat opada tek iznad 50.000 USD mesečno. Najmanja isplata 100 USD; isplate bankovnim transferom, Wise-om, Payoneer-om ili PayPal-om.
+- **Freemius:** 4,7% na cenu proizvoda (bez PDV-a) za SaaS (potvrđeno u nalogu 2. 12. 2026 — vidi „Stanje u Freemius-u“), plus troškovi obrade plaćanja, prosečno oko 3,5% na ceo iznos koji kupac plati; bez mesečne naknade. Procenat opada tek iznad 50.000 USD mesečno. Najmanja isplata 100 USD; isplate bankovnim transferom, Wise-om, Payoneer-om ili PayPal-om.
 - **Paddle** (za poređenje): 5% + 0,50 USD po transakciji, sve uključeno.
 
 Za kupca u EU sa 20% PDV-a: Solo mesečno (19 EUR) ~1,69 EUR kod Freemius-a naspram ~1,40–1,59 EUR kod Paddle-a; Solo godišnje (190 EUR) ~16,90 naspram ~10–12 EUR. Paddle je pri ovim cenama nešto jeftiniji; odlučila je prednost jednog naloga i već podešenih isplata. Stvarni troškovi obrade vide se u prodajama postojećeg Freemius naloga.
@@ -225,9 +225,9 @@ To su statusi lokalne projekcije; Freemius-ovi statusi i događaji se prevode na
 ## Payout i knjigovodstveni tok
 
 - Freemius akumulira prodaju prema svom payout rasporedu (najmanja isplata 100 USD);
-- isplata ide na postojeći devizni poslovni račun preduzetničke radnje, kao i za drugi proizvod na istom nalogu;
+- isplata ide na PayPal radnje, kao i za drugi proizvod na istom nalogu (podešavanje naloga; odluka korisnika 2. 12. 2026);
 - payout izveštaji, obračuni ili druga raspoloživa dokumentacija čuvaju se za usaglašavanje, odvojeno po proizvodu;
-- iznos primljen na devizni račun usaglašava se sa Freemius payout izveštajem;
+- iznos primljen na PayPal usaglašava se sa Freemius payout izveštajem;
 - domaće računovodstveno i poresko evidentiranje vodi se uz postojeće knjigovodstvo radnje.
 
 ## Otvorene provere
@@ -244,7 +244,7 @@ Pre Faze 9, u postojećem Freemius nalogu:
 ## Koraci pre lansiranja
 
 1. U postojećem Freemius nalogu dodati SaaS proizvod za AstroLabe — **urađeno 2. 12. 2026** (vidi „Stanje u Freemius-u“).
-2. Proveriti isplate i bankovne instrukcije (već podešene za drugi proizvod).
+2. Isplate: PayPal, mesečno, podešeno na nivou naloga i važi i za AstroLabe — **potvrđeno 2. 12. 2026**.
 3. Kreirati planove i cene: Solo i Professional, mesečno i godišnje, u EUR bez PDV-a. Studio tek sa timovima. — **urađeno 2. 12. 2026**.
 4. Podesiti pravila otkazivanja (do kraja plaćenog perioda) i povraćaja (bez garancije). Trial vodi aplikacija, ne Freemius. — Povraćaj („No refunds“) i plan bez triala **urađeni 2. 12. 2026**; otkazivanje se proverava na probnom checkout-u.
 5. Preuzeti Freemius integraciju iz drugog projekta i integrisati checkout (sajt i Settings → Billing), preuzimanje kupovine i Customer Portal.
@@ -269,6 +269,6 @@ Podešeno 2. 12. 2026 sa korisnikom, u njegovom Freemius nalogu (korisnik je pot
 | Professional | `professional` | 83183 | 125991 | 29 EUR | 290 EUR |
 
 - **Povraćaj:** „No refunds“. Uz to Freemius kupcu prikazuje svoj standardni tekst, koji ulazi u njegove uslove prodaje: pun povraćaj u roku od 14 dana ako proizvod nije preuzet, posle toga po proceni. Tekst je pisan za proizvode koji se preuzimaju, pa ga treba pokazati pravniku (pitanja 23 i 28 u `docs/legal-review.md`).
-- **Isplate** su podešene na nivou naloga, pa važe i za ovu prodavnicu: **PayPal, mesečno** — isplata 10. u mesecu, prag 100 USD, kupovina se potvrđuje dva meseca posle kupovine. Sekcija „Payout i knjigovodstveni tok“ predviđa devizni poslovni račun; način isplate bira korisnik.
-- **Provizija:** strana Earnings naloga prikazuje Freemius rev-share od **7%** na svu prodaju, a sekcija „Troškovi“ računa sa 4,7% za SaaS (javni cenovnik iz septembra 2026). Kod Freemius-a treba proveriti koji procenat važi za ovaj proizvod.
+- **Isplate** su podešene na nivou naloga, pa važe i za ovu prodavnicu: **PayPal, mesečno** — isplata 10. u mesecu, prag 100 USD, kupovina se potvrđuje dva meseca posle kupovine. Korisnik je 2. 12. 2026 odlučio da isplate ostaju na PayPal-u (sekcije „Potvrđena poslovna postavka“ i „Payout i knjigovodstveni tok“ su usklađene).
+- **Provizija (provereno 2. 12. 2026):** posle dodavanja SaaS proizvoda strana Earnings naloga prikazuje „4.7% for SaaS and Apps, 7.0% for all others“. Za AstroLabe važi **4,7%**, kao u sekciji „Troškovi“; 7% je stopa za WordPress proizvod CatalogOps. Javni cenovnik Freemius-a (izmenjen 4. 10. 2026) navodi nov model: 3,8% + 0,50 USD po transakciji za sve vrste softvera, opada iznad 50.000 USD mesečno, a WordPress i šabloni plaćaju 2,3% više. Postojeći nalozi zadržavaju stari model („Keep your current plan“). Pri ovim cenama stari model je povoljniji za mesečne uplate (19 EUR: oko 0,89 naspram 1,17 EUR), a novi za godišnje (190 EUR: oko 8,93 naspram 7,67 EUR; 0,50 USD računato kao oko 0,45 EUR). Prelazak se za sada ne traži.
 - **Ostaje za implementaciju:** probni checkout (sandbox), webhook (traži adresu aplikacije), Customer Portal prodavnice, pravni tekstovi i ikonica proizvoda. API ključevi (Settings → API & Keys) idu samo u `.env` na serveru, nikad u repo.
