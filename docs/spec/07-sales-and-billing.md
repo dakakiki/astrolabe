@@ -274,6 +274,11 @@ Podešeno 2. 12. 2026 sa korisnikom, u njegovom Freemius nalogu (korisnik je pot
 - **Logo i boje (2. 12. 2026, korisnik: „spremi i postavi logo na Freemius“, „ekran za plaćanje … sa bojama AstroLabe“):**
   - **Logo:** AstroLabe znak na tamnoplavoj podlozi, ceo kvadrat bez zaobljenih i providnih uglova (korisnik: zaobljena ikonica „ne leži dobro“), 300 × 300 px. Fajl je `brand/freemius/astrolabe-square-300.png` van repoa, isečen iz `public/icons/astrolabe-maskable-512.png`. Postavljen je kao ikonica proizvoda i logo prodavnice i vidi se uz paket u checkout-u.
   - **Boje:** u Plans → Customization → „Custom Checkout CSS file“ upisan je fajl `theme/astrolabe/assets/css/freemius-checkout.css` iz repoa sajta. Plava paleta checkout-a (`--fs-ds-blue-*`, dugmad i linkovi) zamenjena je AstroLabe indigo paletom iste svetline: dugme `#5a61e0`, hover `#4950c9`. Freemius traži HTTPS adresu, a sajt još nije na serveru, pa je adresa za sada jsDelivr, vezana za commit `2d0610a`. **Na lansiranju** se menja u `https://astrolabe.online/wp-content/themes/astrolabe/assets/css/freemius-checkout.css`.
+- **Mejlovi kupcima (2. 12. 2026, korisnik: „uradi brendiranje mejlova logom i bojama“):** u Store → Emails → Styling postavljeni su:
+  - logo sa natpisom: `theme/astrolabe/assets/logo/astrolabe-lockup-day-email.png` iz repoa sajta, PNG 505 × 115 jer mejl klijenti ne prikazuju SVG pouzdano, visina 48 px, alt „AstroLabe“;
+  - boje svetle teme aplikacije: zaglavlje belo sa mesinganom linijom `#E5B25C` i naslovom `#10182B`; spoljna pozadina `#EEF0F5`; tekst `#3B475F`; linkovi `#3B46A8`; H2 traka `#F1F2FD`; primarno dugme `#5A61E0` kao u checkout-u; sekundarno `#E5E7FA` sa `#2F3A92`; upozorenje `#A83A52`.
+
+  Logo za sada stiže preko jsDelivr-a (commit `861d226`); **na lansiranju** adresa se menja u `https://astrolabe.online/wp-content/themes/astrolabe/assets/logo/astrolabe-lockup-day-email.png`. Pošiljalac je i dalje `pay@freemius.com`, dok se ne podesi adresa domena sa DKIM-om.
 - **Ostaje za implementaciju:** probni checkout (sandbox), webhook (traži adresu aplikacije), Customer Portal prodavnice i pravni tekstovi. API ključevi (Settings → API & Keys) idu samo u `.env` na serveru, nikad u repo.
 
 ## Stanje posle B1 (2. 12. 2026)
