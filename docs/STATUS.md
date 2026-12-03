@@ -363,9 +363,20 @@ Hosting i produkcija se od 4. 11. 2026 vode u **posebnoj sesiji**, odvojeno od f
 - **Server:** CX33 se ni u konzoli nije mogao naručiti. Korisnik je izabrao **CPX22, Nürnberg, Ubuntu 24.04, Backups** (23,89 EUR mesečno bez PDV-a).
   - Uz server: **Cloud Firewall** (ulaz 22, 80, 443 i ICMP) i Claudov ključ `astrolabe-claude-deploy`; korisnikov lični ključ dolazi u koraku `users`.
   - **A/AAAA za `app.` i `portal.`** su postavljeni.
-  - SSH kao `root` radi; na serveru ništa nije pokrenuto.
+  - Koraci `system`, `users` (korisnik postavio `sudo` lozinku za `ops` i proverio prijavu), `mariadb` (11.8.10), `tools`, `app`, `database`, `web` i `tls` su urađeni, svako preuzimanje uz odobrenje. Let's Encrypt uslove korisnik je prihvatio izričito; nalog je bez mejla, jer LE od 2025. ne šalje upozorenja o isteku.
+  - HTTPS radi za `app.` i `portal.`, a sertifikat se obnavlja sam.
+  - `places` (GeoNames) se uvozi u pozadini.
+  - **`swetest` čeka kupovinu licence** (korisnik, 3. 12. 2026); do tada health javlja `engine: false`. Putanje su već u `.env`, pa je posle licence dovoljan korak `swetest`.
+  - Folder `storage/app/private/attachments` aplikacija pravi tek pri prvom upload-u, pa je health javljao `storage: false`. Sada ga pravi `fix_permissions`.
   - Veličine MariaDB-a i PHP-FPM-a se od sada računaju iz RAM-a (`deploy/lib.sh`, korak `memory` posle rescale-a).
-- **Sledeće:** korisnik uvozi sajt; korak 2 ispod (`system` → `users`), uz odobrenje preuzimanja.
+- **Sledeće:**
+  - korisnik uvozi sajt;
+  - mejl (`set-env.sh`, lozinku kuca korisnik) i probni mejl;
+  - admin nalog;
+  - `backup:run` / `backup:restore --verify`;
+  - Storage Box i `offsite`;
+  - `check`, UptimeRobot, `finish`;
+  - posle licence `swetest` i `ephemeris:benchmark`.
 
 Adrese servera su samo u chatu i Hetzner konzoli, ne u repou.
 

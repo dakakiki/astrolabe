@@ -212,6 +212,9 @@ step_tools() {
 # made by PHP-FPM, the worker or a deploy can be written by both; other users see nothing.
 fix_permissions() {
     local dir
+    # Client files: the app makes this folder at the first upload, but the health
+    # check ("storage") needs it from the start (3 Dec 2026, first server).
+    install -d -o "$DEPLOY_USER" -g "$RUN_USER" "$APP_DIR/storage/app/private/attachments"
     for dir in "$APP_DIR/storage" "$APP_DIR/bootstrap/cache"; do
         chgrp -R "$RUN_USER" "$dir"
         chmod -R u+rwX,g+rwX,o-rwx "$dir"
