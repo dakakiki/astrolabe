@@ -171,6 +171,25 @@ export function returnsToClaim(redirect) {
 }
 
 /**
+ * The address a website buyer paid with, read from a claim return address
+ * (`/billing/claim?…&email=…`), or ''. Registration fills it in so the account is made
+ * with the address the plan waits for; the claim itself trusts only the signature.
+ */
+export function claimEmail(redirect) {
+    if (!returnsToClaim(redirect)) {
+        return '';
+    }
+
+    try {
+        const email = new URL(redirect, 'https://claim.invalid').searchParams.get('email') ?? '';
+
+        return /^[^\s@]+@[^\s@]+$/.test(email) ? email : '';
+    } catch {
+        return '';
+    }
+}
+
+/**
  * The website's purchase comes back to `/billing/claim` with Freemius' signed query. The server
  * checks the signature on the address exactly as the browser has it, so the page sends
  * `location.href` untouched. Without a signature there is nothing to claim.

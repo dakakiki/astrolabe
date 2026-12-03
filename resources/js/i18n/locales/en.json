@@ -112,6 +112,7 @@
             "login": "Sign in",
             "invitedSub": "You are invited to AstroLabe. Set up your practice in a minute.",
             "emailFromInvitation": "The address your invitation was sent to.",
+            "emailFromPurchase": "The address you paid with — your plan is waiting for an account with it.",
             "invitation": {
                 "missing": "Accounts are by invitation for now. Please use the link from your invitation email.",
                 "invalid": "This invitation link is not valid. Please use the link from your invitation email.",

@@ -420,4 +420,10 @@ Sajt (repo `astrolabe-website`, commit `28e2a68`) je urađen; korisnik je pre co
 
 Preusmeravanje „Redirect Checkout to a custom URL“ → `https://app.astrolabepractice.com/billing/claim` upisano je 2. 12. 2026; dok aplikacija nije na serveru, ta adresa ne odgovara, pa bi kupac sa sajta posle plaćanja video grešku (kupovinu ipak dobija kada se registruje istom adresom). Kupovinu ipak dobija kad se registruje istom adresom, jer je veže webhook ili potvrda adrese.
 
+**Dopuna 3. 12. 2026** (korisnik: „ako posetilac odmah plati sa sajta … kako će da zna koji mu je nalog?“). Nalog je onaj sa adresom kojom je platio. Da bi kupac to znao pre i posle plaćanja, urađene su tri izmene (sve preporuke):
+
+- **Sajt:** ispod dugmadi „Buy“ stoji „After a successful purchase, create your AstroLabe account with the same email address — your plan will be waiting for it.“ (ACF polje „Line under the Buy buttons“; prikazuje se samo kada paketi imaju dugme za kupovinu).
+- **Aplikacija:** registracija posle strane `/billing/claim` unapred upisuje adresu kojom je kupac platio (polje `email` iz potpisanog Freemius povratka), uz napomenu ispod polja. Polje ostaje izmenljivo, jer preuzimanje kupovine proverava samo potpis.
+- **Freemius:** mejl „New subscription“ ima odeljak „Your AstroLabe account“: „Sign in or create your account at app.astrolabepractice.com with this email address — your plan is waiting for it.“ Prijava u Freemius-ov Customer Portal ostaje isključena u mejlu posle kupovine, jer kartica, računi i otkazivanje idu iz aplikacije („Manage billing“).
+
 Uočeno, nije menjano: ostala dugmad na sajtu nemaju ikonice. Ako pravilo „svako dugme ima ikonicu“ važi i za sajt, to je posebna izmena.

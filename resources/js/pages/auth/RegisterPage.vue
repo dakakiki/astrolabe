@@ -7,6 +7,7 @@ import AppIcon from '@/components/AppIcon.vue';
 import FormField from '@/components/FormField.vue';
 import { useForm } from '@/composables/useForm';
 import http from '@/lib/http';
+import { claimEmail } from '@/lib/freemius';
 import { legalUrl, versionsOf } from '@/lib/legal';
 import { safeRedirect } from '@/router/guard';
 import { useAuthStore } from '@/stores/auth';
@@ -20,10 +21,12 @@ const token = typeof route.query.invitation === 'string' ? route.query.invitatio
 // Where the account was made for (a plan bought on the website, B2): back there once verified.
 const redirect = safeRedirect(route.query.redirect);
 const back = redirect ? { redirect } : {};
+// The address that plan was paid with: the account is made with it, so the plan finds it.
+const paidWith = claimEmail(redirect);
 
 const form = useForm({
     name: '',
-    email: '',
+    email: paidWith,
     workspace_name: '',
     password: '',
     password_confirmation: '',
@@ -134,7 +137,13 @@ async function reloadLegal() {
                 v-slot="{ id, aria }"
                 :label="t('auth.fields.email')"
                 :error="form.errors.value.email"
-                :hint="invited ? t('auth.register.emailFromInvitation') : null"
+                :hint="
+                    invited
+                        ? t('auth.register.emailFromInvitation')
+                        : paidWith
+                          ? t('auth.register.emailFromPurchase')
+                          : null
+                "
             >
                 <input
                     :id="id"

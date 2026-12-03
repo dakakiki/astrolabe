@@ -11,6 +11,7 @@ import {
     CheckoutUnavailable,
     checkoutOptions,
     claimable,
+    claimEmail,
     claimPurchase,
     downloadInvoice,
     fileNameOf,
@@ -555,6 +556,16 @@ describe('a plan bought on the website', () => {
         expect(returnsToClaim(SIGNED)).toBe(true);
         expect(returnsToClaim('/billing/claimed')).toBe(false);
         expect(returnsToClaim('/settings/plan')).toBe(false);
+    });
+
+    it('gives registration the address the plan was paid with', () => {
+        expect(claimEmail(SIGNED)).toBe('ana@example.com');
+        expect(claimEmail('/billing/claim?email=b%2Btag%40example.com&signature=1')).toBe('b+tag@example.com');
+        // Only from a claim, and only something that looks like an address.
+        expect(claimEmail('/settings/plan?email=ana%40example.com')).toBe('');
+        expect(claimEmail('/billing/claim?email=not-an-address&signature=1')).toBe('');
+        expect(claimEmail('/billing/claim?signature=1')).toBe('');
+        expect(claimEmail(null)).toBe('');
     });
 
     it('stays open while the practice is closing', () => {
