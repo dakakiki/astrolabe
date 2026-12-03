@@ -321,7 +321,7 @@ Testovi posle Faze 9c: **761 PHP** (7109 provera) i **400 Vitest** — za PWA i 
 20. Odloženo iz Faze 8a: pregled događaja prakse za vlasnika (timovi); (rok čuvanja audit log-a — 12 meseci — rešen u 8b); obavezan 2FA za praksu (ako beta pokaže potrebu); passkeys; `npm audit` prijava u razvojnom alatu `concurrently` (čeka verziju bez ranjivog `shell-quote`). Napomena: testovi pišu u isti `storage/logs/laravel.log` kao lokalni sajt (npr. „Health check failed“ iz testova) — nije greška.
 21. Odloženo iz Faze 8b: kopija backup-a van servera i restore na novoj mašini (8d) — **odlučeno 4. 11. 2026:** Storage Box BX11 odmah, `deploy/bin/backup-offsite.sh` + health stavka `backup_offsite`, probni restore na privremenom serveru pre bete (postupak u `docs/deployment.md`); u adminu (8c ili Faza 9) pregled zakazanih brisanja prakse i izvoza (samo metapodaci); brisanje sopstvenog naloga člana koji nije vlasnik i prenos vlasništva (timovi); uvoz izvoza nazad u aplikaciju (nije planiran — izvoz je za prelazak i čuvanje); pravnik treba da potvrdi rokove (30 dana, 12 meseci, 14 dana backup-a) za Privacy Policy (8c).
 22. Odloženo iz Faze 8c1: mejl astrologu „nova prijava sa novog uređaja“; pregled zakazanih brisanja i izvoza u adminu; više admin naloga sa ulogama (sada svi admini jednaki, uklanjaju se samo kroz bazu); obaveštenje svim korisnicima (baner), pretplate, zbirna statistika (Faza 9); uklanjanje admin naloga komandom (`admin:delete`) ako zatreba. Lokalno: ugrađeni Claude browser i dalje ne učitava `/build/assets`, pa admin proveravamo u Chrome-u preko `php artisan serve` na `127.0.0.1:8099` (vidi „Ključne odluke“, 8c1).
-23. **Licenca Swiss Ephemeris — izmenjen ugovor (29. 9. 2026, izdanje „September 2026“, pročitan 9. 10. 2026):** cena ista (CHF 700, neograničen broj projekata), ali **važi 6 godina** pa se obnavlja (ranije 99 godina); nova tačka 3 — API usluge drugim firmama traže njihovu licencu i prijavu korisnika (AstroLabe nije pogođen dok API služi samo sopstvenom interfejsu); tačka 9 sada imenom navodi firmu i autore. Korisnik potpisuje ovo izdanje. Spec 11 i STATUS i dalje pominju nosioca prava kao davaoca licence (planiranje kupovine) — repo postaje privatan na kraju razvoja; README više nema link sa imenom autora.
+23. **Licenca Swiss Ephemeris — izmenjen ugovor (29. 9. 2026, izdanje „September 2026“, pročitan 9. 10. 2026):** cena ista (CHF 700, neograničen broj projekata), ali **važi 6 godina** pa se obnavlja (ranije 99 godina); nova tačka 3 — API usluge drugim firmama traže njihovu licencu i prijavu korisnika (AstroLabe nije pogođen dok API služi samo sopstvenom interfejsu); tačka 9 sada imenom navodi firmu i autore. Korisnik potpisuje ovo izdanje. Spec 11 i STATUS i dalje pominju nosioca prava kao davaoca licence (planiranje kupovine) — repo postaje privatan na kraju razvoja; README više nema link sa imenom autora. **Dopuna 30. 11. 2026** (korisnik je primetio promenu; pročitano 3. 12. 2026): cena, 6 godina i postupak su isti. Nova tačka 16 — obnova ne košta više od prvobitne cene (uz švajcarsku inflaciju), a verovatno od 2030. dolazi godišnja pretplata; nova tačka 13 — binding-i za druge jezike (AstroLabe koristi `swetest` CLI, ne pogađa nas); prenos je sada tačka 15, a sud tačka 17 (Meilen, kanton Cirih). Korisnik potpisuje izdanje sa dopunom (dokument 11).
 24. Odloženo iz Faze 8c2: ~~pravnik~~ — pravnika nema, tekstovi su konačni od 2. 12. 2026 (otvorena pitanja ostaju kao rizik u `docs/legal-review.md`); prevod pravnih tekstova ako interfejs bude na srpskom; šablon obaveštenja za klijente astrologa; brži CSV za vrlo velike prakse (danas ~1,7 s za 7.832 uplate — čitanje bez Eloquent modela); merenje na CX33 (8d); `AGENTS.md` nije ažuriran od Faze 5 (CLAUDE.md je merodavan).
 25. **Prezentacioni sajt (9. 10. 2026):** logo A izabran i u aplikaciji; WordPress tema u repou `astrolabe-website`. Rešeno 2. 12. 2026: kontakt `hello@astrolabepractice.com`, u footeru „AstroLabe Practice“, a Privacy Policy aplikacije (na sajtu `/legal/privacy/`) pokriva i sajt. Naslov sajta „AstroLabe Practice“, podnaslov „Practice management for professional astrologers“ (2. 12. 2026, korisnik). Otvoreno: Open Graph slike, SMTP za mejlove sa sajta na Webhosting-u, analitika (preporuka Koko Analytics bez kolačića — nije instalirana). Aplikacija navodi IBM Plex Mono u `--mono`, ali ga `vite.config.js` ne učitava.
 26. **Za portal korisnik priprema** WAMP vhost `dev.lcl.portal.astrolabe.online` (isti `public/`, `Require local`) i unos u `hosts` — 9a je proveren bez njega (`php artisan serve` na `localhost:8100`, vidi „Gde je šta“). Kasnije: DNS i TLS za `portal.astrolabepractice.com` (`docs/deployment.md` već navodi host i `.env`, od 9c i VAPID ključeve), za Google prijavu Google Cloud OAuth klijent i `laravel/socialite`. (Odobrenje za `minishlink/web-push` dato 15. 10. 2026.)
@@ -337,7 +337,7 @@ Testovi posle Faze 9c: **761 PHP** (7109 provera) i **400 Vitest** — za PWA i 
 
 Faze 0–7 su završene (Faza 6 u tri dela: 6a, 6b, 6c; Faza 7 u pet delova: 7a tranziti, 7b uplate, 7c obaveštenja, 7d kalendar neba, 7e sinastrija i kompozit). U **Fazi 8 — zatvorena beta** urađeni su **8a — bezbednost i audit**, **8b — životni ciklus podataka**, **8c1 — admin operatera i Feedback** (8. 10. 2026) i **8c2 — pravni dokumenti, performanse i Linux `swetest` u CI-ju** (9. 10. 2026). **U toku od 3. 12. 2026: 8d — podizanje produkcije** po `docs/deployment.md` (Hetzner Cloud CPX22, Ubuntu 24.04, MariaDB 11.8, Nginx + PHP 8.3-FPM, `scripts/build-swetest.sh`, cron i worker, mejl preko porta 587 sa SPF / DKIM / DMARC, backup sa ključem van servera i Storage Box, restore na novoj mašini, admin nalog, monitor na `/api/v1/health`). Za 8d korisnik daje pristup (Hetzner projekat i SSH, DNS za `astrolabepractice.com`, SMTP sandučić) — podaci servera se ne upisuju u repo. Odluke za 8d su donete 4. 11. 2026, a skripte su spremne — vidi „Plan 8d“ (redosled kada server bude spreman); 8d se vodi u posebnoj sesiji za hosting. Posle 8d: ~~8e — beta~~ (otpala 13. 11. 2026) — **puštanje** kada su licenca, konačni pravni tekstovi i naplata sa trialom gotovi (`docs/deployment.md`, „Puštanje“).
 
-Paralelno (korisnik): narudžba Swiss Ephemeris licence (izdanje ugovora iz septembra 2026 — 6 godina), Hetzner nalog i AVV, dogovaranje razgovora sa astrolozima, pravnik za Privacy / Terms / ugovor o obradi (`docs/legal-review.md`), WAMP vhost za portal (otvoreno 26).
+Paralelno (korisnik): narudžba Swiss Ephemeris licence (izdanje ugovora iz septembra 2026, dopuna 30. 11. 2026 — 6 godina), Hetzner nalog i AVV, dogovaranje razgovora sa astrolozima, pravnik za Privacy / Terms / ugovor o obradi (`docs/legal-review.md`), WAMP vhost za portal (otvoreno 26).
 
 ### Plan 8d — produkcija (odluke korisnika 4. 11. 2026; server CPX22 napravljen 3. 12. 2026)
 
@@ -356,8 +356,8 @@ Hosting i produkcija se od 4. 11. 2026 vode u **posebnoj sesiji**, odvojeno od f
 - **DNS** ostaje kod Namecheap-a (BasicDNS) i u njemu su:
   - za apex i `www`: A/AAAA → Webhosting, `autoconfig` CNAME → `mail.your-server.de`;
   - MX → Webhosting server;
-  - SPF `v=spf1 a mx ~all`, DKIM (selektor sa konsoleH-a), DMARC `p=none` (posle probnih mejlova → `p=quarantine`).
-- Sandučići `admin@`, `hello@`, `no-reply@` napravljeni.
+  - SPF `v=spf1 a mx ~all`, DKIM (selektor sa konsoleH-a), DMARC `p=quarantine` (posle probnog mejla; ranije `p=none`).
+- Sandučići `admin@`, `hello@`, `no-reply@`, `ops@` (adresa operatera) i `portal.astro@` (prvi nalog astrologa za proveru) napravljeni.
 - **SSL** za sajt: Let's Encrypt preko konsoleH-a (DNS provera), HTTPS preusmerenje uključeno.
 - Lokalni WordPress je spreman za migraciju: Customizer `astrolabe_app_url` uklonjen, pa važi podrazumevani `https://app.astrolabepractice.com`.
 - **Server:** CX33 se ni u konzoli nije mogao naručiti. Korisnik je izabrao **CPX22, Nürnberg, Ubuntu 24.04, Backups** (23,89 EUR mesečno bez PDV-a).
@@ -365,18 +365,21 @@ Hosting i produkcija se od 4. 11. 2026 vode u **posebnoj sesiji**, odvojeno od f
   - **A/AAAA za `app.` i `portal.`** su postavljeni.
   - Koraci `system`, `users` (korisnik postavio `sudo` lozinku za `ops` i proverio prijavu), `mariadb` (11.8.10), `tools`, `app`, `database`, `web` i `tls` su urađeni, svako preuzimanje uz odobrenje. Let's Encrypt uslove korisnik je prihvatio izričito; nalog je bez mejla, jer LE od 2025. ne šalje upozorenja o isteku.
   - HTTPS radi za `app.` i `portal.`, a sertifikat se obnavlja sam.
-  - `places` (GeoNames) se uvozi u pozadini.
-  - **`swetest` čeka kupovinu licence** (korisnik, 3. 12. 2026); do tada health javlja `engine: false`. Putanje su već u `.env`, pa je posle licence dovoljan korak `swetest`.
+  - `places` (GeoNames): 5.235.087 mesta i 9.479.203 imena.
+  - **Mejl:** SMTP preko Webhosting-a (port 587, pošiljalac `no-reply@`, lozinku je upisao korisnik preko `set-env.sh --secret`), `OPERATOR_EMAIL` = `ops@`. Probni mejl je stigao u Gmail inbox, a SPF, DKIM i DMARC su PASS.
+  - **Admin** nalog „Operator“ (`admin@`); lozinku i 2FA postavio je korisnik.
+  - **Prvi nalog astrologa** (`portal.astro@`): poziv iz admina, registracija, potvrda mejla i 2FA. Registracija na serveru ostaje `invite` do dana puštanja.
+  - `backup:run` i `backup:restore --verify` prolaze; zaglavlja bezbednosti na `app.` i `portal.` su proverena.
+  - **`swetest` čeka kupovinu licence** (korisnik, 3. 12. 2026); do tada health javlja `engine: false` (sve ostale stavke su `true`). Putanje su već u `.env`, pa je posle licence dovoljan korak `swetest`. Ugovor je ponovo pročitan 3. 12. 2026: dopuna od 30. 11. 2026 ne menja cenu, trajanje ni postupak (stavka 23; dokument 11).
   - Folder `storage/app/private/attachments` aplikacija pravi tek pri prvom upload-u, pa je health javljao `storage: false`. Sada ga pravi `fix_permissions`.
   - Veličine MariaDB-a i PHP-FPM-a se od sada računaju iz RAM-a (`deploy/lib.sh`, korak `memory` posle rescale-a).
 - **Sledeće:**
   - korisnik uvozi sajt;
-  - mejl (`set-env.sh`, lozinku kuca korisnik) i probni mejl;
-  - admin nalog;
-  - `backup:run` / `backup:restore --verify`;
   - Storage Box i `offsite`;
-  - `check`, UptimeRobot, `finish`;
-  - posle licence `swetest` i `ephemeris:benchmark`.
+  - UptimeRobot (korisnik), TLS ocena (uz OK);
+  - posle licence `swetest`, `ephemeris:benchmark` i merenje pretrage mesta;
+  - `check`, pa `finish`;
+  - probni restore na privremenom serveru.
 
 Adrese servera su samo u chatu i Hetzner konzoli, ne u repou.
 

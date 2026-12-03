@@ -57,7 +57,7 @@ Ništa od ovoga ne ide u repo ni u chat osim onoga što je označeno.
 
 ## Pre podizanja
 
-- [ ] **Swiss Ephemeris Professional License** kupljena (odluka: pre prvog korisnika; dokument 11, „Detalji odluke“). Bez nje se aplikacija ne pušta korisnicima. Potpisuje se izdanje ugovora iz **septembra 2026** (važi 6 godina, pa se obnavlja — upisati datum obnove u kalendar). Server sme da se podigne i pre licence, dok mu pristupa samo developer.
+- [ ] **Swiss Ephemeris Professional License** kupljena (odluka: pre prvog korisnika; dokument 11, „Detalji odluke“). Bez nje se aplikacija ne pušta korisnicima. Potpisuje se izdanje ugovora iz **septembra 2026 sa dopunom od 30. 11. 2026** (važi 6 godina, pa se obnavlja po ceni ne većoj od prvobitne — tačka 16; upisati datum obnove u kalendar). Server sme da se podigne i pre licence, dok mu pristupa samo developer.
 - [ ] **Hetzner nalog:** Cloud projekat, Webhosting paket, Storage Box, potpisan AVV / DPA.
 - [ ] **Domen:** pristup DNS zapisima za `astrolabepractice.com`.
 - [x] **Linux `swetest`:** `scripts/build-swetest.sh` (Faza 8c2) gradi ga iz izvornog koda na fiksiranom commit-u i donosi fajlove efemerida (`sepl_18.se1`, `semo_18.se1`, `seas_18.se1`) uz proveru SHA-256; isti postupak radi u CI-ju od 9. 10. 2026. Adresa izvornog repozitorijuma je u ugovoru o licenci i u GitHub secret-u `SWISSEPH_SOURCE` — ne upisuje se u repo (ugovor, tačka 9); na serveru se zadaje pri pokretanju koraka `swetest`.

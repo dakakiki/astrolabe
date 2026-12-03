@@ -513,6 +513,13 @@ Isti dan, posle toga (korisnik): „nema advokata … sve ide kako si napisao“
 - 05: `legal_acceptances.version` = datum teksta; jedan fajl po dokumentu.
 - 06: pravni dokumenti — konačni, bez pravnika i predstavnika u EU.
 
+## Licenca Swiss Ephemeris — dopuna ugovora od 30. 11. 2026 (3. 12. 2026)
+
+Korisnik: „imam utisak da su nešto menjali“. Ugovor je sada „Edition September 2026 update 30 Nov 2026“ (17 tačaka). Cena (CHF 700, neograničen broj projekata), trajanje od 6 godina i postupak kupovine su isti. Nova je tačka 16 (obnova ne košta više od prvobitne cene, uz švajcarsku inflaciju; verovatno godišnja pretplata od 2030) i tačka 13 (binding-i za druge jezike — ne tiče se `swetest` CLI-ja). Prenos i sud su prenumerisani (15 i 17, sud u Meilenu).
+
+- 11: „Detalji odluke“ — dopuna ugovora, licenca pre puštanja umesto pre zatvorene bete, link na aktuelno izdanje preko stranice sa cenom.
+- Van specifikacije: STATUS (stavka 23, „Stanje 3. 12. 2026“), `docs/deployment.md` (lista pre puštanja).
+
 ## Nedostaje dokument 08
 
 U poslatom materijalu nema dokumenta između 07 i 09. Ako postoji, treba ga uskladiti sa ovim izmenama — posebno ako se tiče notifikacija ili izveštaja.

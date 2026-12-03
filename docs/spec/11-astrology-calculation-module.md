@@ -45,14 +45,21 @@ Placidus je podrazumevani sistem većine zapadnih astrologa. Ako ga nemaš, proi
 
 - **Razvoj:** koristi se besplatna AGPL verzija. Aplikaciju lokalno koristi samo developer, pa obaveza objavljivanja koda nije aktivirana; GitHub repo je ionako javan tokom razvoja.
 - **Pre Faze 8 (zatvorena beta)** kupuje se Professional License, najkasnije pre nego što iko osim developera pristupi aplikaciji.
-- **Uslovi (ugovor, izdanje septembar 2026 — `secont_e_2609.pdf`, izmenjen 29. 9. 2026; pročitan i upoređen 9. 10. 2026):**
+- **Zatvorene bete nema (13. 11. 2026):** licenca se kupuje pre puštanja, a `swetest` se na produkcijski server instalira tek posle kupovine. Do tada server nema Swiss Ephemeris (health `engine: false`), pa ga nalozi za proveru (admin, prvi astrolog) i ne koriste.
+- **Uslovi (ugovor, izdanje septembar 2026 — `secont_e_2609.pdf`, izmenjen 29. 9. 2026; pročitan i upoređen 9. 10. 2026; dopuna 30. 11. 2026 pročitana 3. 12. 2026 — vidi ispod):**
   - cena CHF 700 za neograničen broj projekata licenciranog; iznos se pri plaćanju preračunava u EUR;
-  - **važi 6 godina**, zatim se obnavlja ili se korišćenje u web servisima i distribuiranom softveru prekida (tačka 4; izdanje iz juna 2026 je navodilo 99 godina) — obnova pada oko 2032, uslove obnove proveriti pri kupovini;
+  - **važi 6 godina**, zatim se obnavlja ili se korišćenje u web servisima i distribuiranom softveru prekida (tačka 4; izdanje iz juna 2026 je navodilo 99 godina) — obnova pada oko 2032;
   - izričito pokriva softver na serveru kome krajnji korisnici pristupaju iz browsera, što je naš SaaS slučaj (tačka 2);
   - **nova tačka 3:** ako licencirani nudi API usluge trećima (firmi koja nije njegova), ta firma mora kupiti sopstvenu licencu pre korišćenja, to se jasno navodi u dokumentaciji API-ja, a licencirani javlja identitet i kontakt svakog korisnika API-ja. AstroLabe API služi samo sopstvenom interfejsu (i budućem portalu klijenata u browseru), pa ovo ne važi; javni API za druge firme ili integracije bi ga aktivirali;
-  - licenca se može preneti trećem uz obaveštenje mejlom (tačka 14); sud za sporove je u kantonu Cirih (tačka 15);
+  - licenca se može preneti trećem uz obaveštenje mejlom (tačka 15; ranije 14); sud za sporove je u Meilenu, kanton Cirih (tačka 17; ranije 15);
+  - **dopuna 30. 11. 2026** („Edition September 2026 update 30 Nov 2026“, 17 tačaka; cena, trajanje i postupak isti):
+    - **nova tačka 16 — obnova:** posle 6 godina cena obnove nije veća od prvobitne, uz moguće usklađivanje sa inflacijom u Švajcarskoj; davalac licence verovatno od 2030. ili ranije uvodi godišnju pretplatu po sličnoj ceni;
+    - **nova tačka 13 — jezički binding-i i portovi** (PHP, Python, Java, Node) moraju poštovati dvojno licenciranje, bez dodatnih naknada. AstroLabe poziva `swetest` CLI, pa ga ovo ne pogađa;
+    - tačka 2 dodaje da se i distribuirana aplikacija koja proračun traži od servera smatra aplikacijom sa Swiss Ephemeris-om; tačka 4 — softver instaliran kod krajnjeg korisnika sme i posle isteka da se koristi lokalno (nas se ne tiče);
+    - tačka 14 — licenca važi tek posle pune uplate i kontrapotpisa;
+    - stranica o licenciranju: izbor licence mora biti napravljen **pre nego što se aktivira javni servis** sa tim softverom.
   - licenca se ugovara na pružaoca usluge iz dokumenta 07 — od 2. 12. 2026 fizičko lice (Davor Kikindjanin), ranije preduzetnička radnja; ime na licenci treba da bude isto kao u Terms.
-- **Postupak:** popuniti i potpisati [ugovor](https://www.astro.com/swisseph/secont_e.pdf) → poslati na `order@astro.com` → platiti u [shopu](https://www.astro.com/swisseph/swephprice_e.htm) → Astrodienst kontrapotpisuje. Licenca važi tek posle uplate. Kontrapotpisan ugovor čuva se uz projektnu dokumentaciju.
+- **Postupak:** popuniti i potpisati ugovor (link na aktuelno izdanje je na [stranici sa cenom](https://www.astro.com/swisseph/swephprice_e.htm)) → poslati na `order@astro.com` → platiti u [shopu](https://www.astro.com/swisseph/swephprice_e.htm) → Astrodienst kontrapotpisuje. Licenca važi tek posle uplate. Kontrapotpisan ugovor čuva se uz projektnu dokumentaciju.
 - **Obaveze iz ugovora koje utiču na proizvod:**
   - tačka 9: u aplikaciji, dokumentaciji i promociji **ne pominju se** firma nosilac prava ni autori biblioteke (izdanje iz septembra 2026 ih navodi imenom), izuzeci samo uz pismenu dozvolu; oznake „Swiss Ephemeris“ i „Swiss Ephemeris Inside“ su dozvoljene (tačka 6), pa prikaz engine-a i verzije ispod karte ostaje. Zato adresa izvornog repozitorijuma (sadrži korisničko ime autora) nije u kodu ni u README-u: CI je čita iz GitHub Actions secret-a `SWISSEPH_SOURCE`, a server iz promenljive okruženja pri build-u (Faza 8c2);
   - tačka 10: copyright napomene u izvornom kodu, bibliotekama i fajlovima efemerida ne smeju se uklanjati ni menjati;
