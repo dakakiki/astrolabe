@@ -41,6 +41,24 @@
 : "${OFFSITE_ENV:=/etc/astrolabe/offsite.env}"
 : "${OFFSITE_MARKER:=${APP_DIR}/storage/app/private/offsite-backup.ok}"
 
+# Memory: MariaDB's cache and the number of PHP workers follow the server's RAM
+# (Hetzner CPX22 with 4 GB from 3 Dec 2026; after a rescale, `provision.sh memory`).
+# MariaDB gets 40% in steps of 128 MB, at most 3 GB — the whole database (~1.9 GB,
+# almost all GeoNames) fits in that. What is left after the cache and ~1 GB for the
+# system, the queue worker and builds goes to PHP workers at ~100 MB each, 6 to 20.
+# 4 GB (MemTotal ~3800 MB): 1408 MB and 13 workers; 8 GB: 3072 MB and 20 workers.
+: "${MEM_MB:=$(awk '/^MemTotal:/ { print int($2 / 1024); exit }' /proc/meminfo 2>/dev/null || echo 8192)}"
+if [ -z "${DB_BUFFER_POOL_MB:-}" ]; then
+    DB_BUFFER_POOL_MB=$((MEM_MB * 2 / 5 / 128 * 128))
+    [ "$DB_BUFFER_POOL_MB" -le 3072 ] || DB_BUFFER_POOL_MB=3072
+    [ "$DB_BUFFER_POOL_MB" -ge 512 ] || DB_BUFFER_POOL_MB=512
+fi
+if [ -z "${FPM_MAX_CHILDREN:-}" ]; then
+    FPM_MAX_CHILDREN=$(((MEM_MB - DB_BUFFER_POOL_MB - 1024) / 100))
+    [ "$FPM_MAX_CHILDREN" -le 20 ] || FPM_MAX_CHILDREN=20
+    [ "$FPM_MAX_CHILDREN" -ge 6 ] || FPM_MAX_CHILDREN=6
+fi
+
 # Values that are secrets: never on a command line, never printed.
 SECRET_KEYS="APP_KEY DB_PASSWORD MAIL_PASSWORD BACKUP_KEY VAPID_PRIVATE_KEY"
 
@@ -96,6 +114,8 @@ render() {
         -e "s|__NGINX_LOG_DIR__|${NGINX_LOG_DIR}|g" \
         -e "s|__OFFSITE_ENV__|${OFFSITE_ENV}|g" \
         -e "s|__ROOT_LOGIN__|${ROOT_LOGIN:-prohibit-password}|g" \
+        -e "s|__DB_BUFFER_POOL_MB__|${DB_BUFFER_POOL_MB}|g" \
+        -e "s|__FPM_MAX_CHILDREN__|${FPM_MAX_CHILDREN}|g" \
         "$template" >"$tmp"
     if grep -q '__[A-Z][A-Z_]*__' "$tmp"; then
         rm -f "$tmp"

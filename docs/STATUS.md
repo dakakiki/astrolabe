@@ -297,7 +297,7 @@ Testovi posle Faze 9c: **761 PHP** (7109 provera) i **400 Vitest** — za PWA i 
 1. **Validacioni razgovori sa 5 astrologa** (dokument 01). Korisnik je odlučio da se Faza 6 gradi pre njih, kao predlog; razgovori i dalje mogu promeniti redosled i podrazumevane vrednosti. U razgovore idu i pitanja 3–5 iz dokumenta 11 (sistem kuća po metodi, orbi, značaj PDF-a), a iz 6a: da li su usluge sa cenom i avansom korisne pre uplata, i koje vrste veza astrolozi koriste.
 2. **Hiron:** rešeno 25. 9. 2026 — `seas_18.se1` preuzet uz odobrenje; na produkciju ide zajedno sa ostalim fajlovima efemerida.
 3. **Srpski prevod interfejsa:** infrastruktura je spremna, dodaje se na zahtev.
-4. **Produkcija (8d — čeka server; zatvorene bete nema od 13. 11. 2026, na serveru `REGISTRATION_MODE=invite` do dana puštanja):** odluke 4. 11. 2026 i redosled su u „Plan 8d“ (Claude preko SSH-a, Storage Box odmah, UptimeRobot, skripte `deploy/` urađene); od korisnika čeka Hetzner (još ništa), DNS i adrese. Server izabran 6. 10. 2026 (Hetzner Cloud CX33 za aplikaciju, Webhosting za WordPress i mejl); plan podizanja je u `docs/deployment.md` (server, `.env`, redosled, cron i worker, mejl preko porta 587 sa SPF / DKIM / DMARC, backup, deploy, upload granice). Pre podizanja: licenca i Linux `swetest`; Webhosting M i fajlovi klijenata na disku CX33 su odlučeni 6. 10. 2026. Lokalno još prelazak na MariaDB 11.8.
+4. **Produkcija (8d — u toku od 3. 12. 2026; zatvorene bete nema od 13. 11. 2026, na serveru `REGISTRATION_MODE=invite` do dana puštanja):** odluke 4. 11. 2026 i redosled su u „Plan 8d“ (Claude preko SSH-a, Storage Box odmah, UptimeRobot, skripte `deploy/` urađene). Webhosting M, DNS, mejl i SSL sajta, server **CPX22** (CX33 nije bio dostupan) i DNS za `app.` i `portal.` su urađeni 3. 12. 2026 — vidi „Plan 8d“, „Stanje 3. 12. 2026“. Prvobitni izbor 6. 10. 2026: Hetzner Cloud CX33 za aplikaciju, Webhosting za WordPress i mejl; plan podizanja je u `docs/deployment.md` (server, `.env`, redosled, cron i worker, mejl preko porta 587 sa SPF / DKIM / DMARC, backup, deploy, upload granice). Pre podizanja: licenca i Linux `swetest`; Webhosting M i fajlovi klijenata na disku CX33 su odlučeni 6. 10. 2026. Lokalno još prelazak na MariaDB 11.8.
 5. **Linux build `swetest`-a:** rešeno 9. 10. 2026 — `scripts/build-swetest.sh`, radi u CI-ju; na serveru isti postupak (8d).
 6. **Dokument 08** nedostaje u specifikaciji.
 7. Odloženo iz Faze 4: oznake, prilozi i istorija izmena na beleškama; thumbnail-ovi i antivirus (ako ih beta zatraži). Uklanjanje EXIF podataka je urađeno u 8a, brisanje fajlova sa diska posle 30 dana u 8b.
@@ -335,11 +335,11 @@ Testovi posle Faze 9c: **761 PHP** (7109 provera) i **400 Vitest** — za PWA i 
 
 **Faza 9c je završena (15. 10. 2026; commit `7761c55`) — time je plan klijentskog portala iz `docs/spec/12-client-portal-and-pwa.md` (9a, 9b, 9c) završen.** Otvoreno iz 9b i 9c (stavke 28 i 29): pravnik (pitanja 16–22), prezentacioni sajt, pitanja za validacione razgovore.
 
-Faze 0–7 su završene (Faza 6 u tri dela: 6a, 6b, 6c; Faza 7 u pet delova: 7a tranziti, 7b uplate, 7c obaveštenja, 7d kalendar neba, 7e sinastrija i kompozit). U **Fazi 8 — zatvorena beta** urađeni su **8a — bezbednost i audit**, **8b — životni ciklus podataka**, **8c1 — admin operatera i Feedback** (8. 10. 2026) i **8c2 — pravni dokumenti, performanse i Linux `swetest` u CI-ju** (9. 10. 2026). **Na čekanju (beta odložena): 8d — podizanje produkcije** po `docs/deployment.md` (Hetzner Cloud CX33, Ubuntu 24.04, MariaDB 11.8, Nginx + PHP 8.3-FPM, `scripts/build-swetest.sh`, cron i worker, mejl preko porta 587 sa SPF / DKIM / DMARC, backup sa ključem van servera i Storage Box, restore na novoj mašini, admin nalog, monitor na `/api/v1/health`). Za 8d korisnik daje pristup (Hetzner projekat i SSH, DNS za `astrolabepractice.com`, SMTP sandučić) — podaci servera se ne upisuju u repo. Odluke za 8d su donete 4. 11. 2026, a skripte su spremne — vidi „Plan 8d“ (redosled kada server bude spreman); 8d se vodi u posebnoj sesiji za hosting. Posle 8d: ~~8e — beta~~ (otpala 13. 11. 2026) — **puštanje** kada su licenca, konačni pravni tekstovi i naplata sa trialom gotovi (`docs/deployment.md`, „Puštanje“).
+Faze 0–7 su završene (Faza 6 u tri dela: 6a, 6b, 6c; Faza 7 u pet delova: 7a tranziti, 7b uplate, 7c obaveštenja, 7d kalendar neba, 7e sinastrija i kompozit). U **Fazi 8 — zatvorena beta** urađeni su **8a — bezbednost i audit**, **8b — životni ciklus podataka**, **8c1 — admin operatera i Feedback** (8. 10. 2026) i **8c2 — pravni dokumenti, performanse i Linux `swetest` u CI-ju** (9. 10. 2026). **U toku od 3. 12. 2026: 8d — podizanje produkcije** po `docs/deployment.md` (Hetzner Cloud CPX22, Ubuntu 24.04, MariaDB 11.8, Nginx + PHP 8.3-FPM, `scripts/build-swetest.sh`, cron i worker, mejl preko porta 587 sa SPF / DKIM / DMARC, backup sa ključem van servera i Storage Box, restore na novoj mašini, admin nalog, monitor na `/api/v1/health`). Za 8d korisnik daje pristup (Hetzner projekat i SSH, DNS za `astrolabepractice.com`, SMTP sandučić) — podaci servera se ne upisuju u repo. Odluke za 8d su donete 4. 11. 2026, a skripte su spremne — vidi „Plan 8d“ (redosled kada server bude spreman); 8d se vodi u posebnoj sesiji za hosting. Posle 8d: ~~8e — beta~~ (otpala 13. 11. 2026) — **puštanje** kada su licenca, konačni pravni tekstovi i naplata sa trialom gotovi (`docs/deployment.md`, „Puštanje“).
 
 Paralelno (korisnik): narudžba Swiss Ephemeris licence (izdanje ugovora iz septembra 2026 — 6 godina), Hetzner nalog i AVV, dogovaranje razgovora sa astrolozima, pravnik za Privacy / Terms / ugovor o obradi (`docs/legal-review.md`), WAMP vhost za portal (otvoreno 26).
 
-### Plan 8d — produkcija (odluke korisnika 4. 11. 2026; server još nije spreman)
+### Plan 8d — produkcija (odluke korisnika 4. 11. 2026; server CPX22 napravljen 3. 12. 2026)
 
 Hosting i produkcija se od 4. 11. 2026 vode u **posebnoj sesiji**, odvojeno od funkcionalnosti. Ceo postupak: `docs/deployment.md`; skripte: `deploy/` (`deploy/README.md`).
 
@@ -350,7 +350,24 @@ Hosting i produkcija se od 4. 11. 2026 vode u **posebnoj sesiji**, odvojeno od f
 3. **UptimeRobot Free** na `https://app.astrolabepractice.com/api/v1/health` (i `https://portal.astrolabepractice.com/manifest.webmanifest`), alarm na adresu van domena.
 4. **`deploy/` odmah**, sa shellcheck-om i proverom Nginx-a u CI-ju.
 
-**Još nije spremno — korisnik javlja (13. 11. 2026: „verovatno sledeće nedelje“):** Hetzner (još ništa: Cloud projekat, Webhosting M, Storage Box, AVV). **CX33** je 13. 11. 2026 na sajtu označen kao trenutno nedostupan, sada 8,99 EUR i samo Nürnberg / Helsinki. Preporuka: Nürnberg, a ako ga nema, CPX22 za betu (detalji: `docs/deployment.md`, „Dostupnost CX33“); gde su DNS zapisi za `astrolabepractice.com`; adrese — pošiljalac, operater i UptimeRobot, admin nalog, Let's Encrypt (predlog je u `docs/deployment.md`, „Šta korisnik priprema“). I dalje važi **„nemoj pokretati deployment, server nije spreman“**: ništa na serveru, DNS-u ni u konzolama dok korisnik ne kaže da je server spreman i ne da pristup.
+**Stanje 3. 12. 2026 (sesija „GoLive Server“; korisnik dao pristup Hetzner konzoli, konsoleH-u i Namecheap-u):**
+
+- **Webhosting M** je naručen (bez SSH-a; sajt ide preko All-in-One WP Migration).
+- **DNS** ostaje kod Namecheap-a (BasicDNS) i u njemu su:
+  - za apex i `www`: A/AAAA → Webhosting, `autoconfig` CNAME → `mail.your-server.de`;
+  - MX → Webhosting server;
+  - SPF `v=spf1 a mx ~all`, DKIM (selektor sa konsoleH-a), DMARC `p=none` (posle probnih mejlova → `p=quarantine`).
+- Sandučići `admin@`, `hello@`, `no-reply@` napravljeni.
+- **SSL** za sajt: Let's Encrypt preko konsoleH-a (DNS provera), HTTPS preusmerenje uključeno.
+- Lokalni WordPress je spreman za migraciju: Customizer `astrolabe_app_url` uklonjen, pa važi podrazumevani `https://app.astrolabepractice.com`.
+- **Server:** CX33 se ni u konzoli nije mogao naručiti. Korisnik je izabrao **CPX22, Nürnberg, Ubuntu 24.04, Backups** (23,89 EUR mesečno bez PDV-a).
+  - Uz server: **Cloud Firewall** (ulaz 22, 80, 443 i ICMP) i Claudov ključ `astrolabe-claude-deploy`; korisnikov lični ključ dolazi u koraku `users`.
+  - **A/AAAA za `app.` i `portal.`** su postavljeni.
+  - SSH kao `root` radi; na serveru ništa nije pokrenuto.
+  - Veličine MariaDB-a i PHP-FPM-a se od sada računaju iz RAM-a (`deploy/lib.sh`, korak `memory` posle rescale-a).
+- **Sledeće:** korisnik uvozi sajt; korak 2 ispod (`system` → `users`), uz odobrenje preuzimanja.
+
+Adrese servera su samo u chatu i Hetzner konzoli, ne u repou.
 
 **Urađeno bez servera (4. 11. 2026):**
 
@@ -383,10 +400,10 @@ Hosting i produkcija se od 4. 11. 2026 vode u **posebnoj sesiji**, odvojeno od f
 **Redosled kada server bude spreman.** Svako preuzimanje ide uz odobrenje, sa izvorom i veličinom; uslovi Let's Encrypt-a uz izričit OK.
 
 0. Korisnik: spisak „Šta korisnik priprema“ u `docs/deployment.md` (Hetzner i AVV, adrese, sandučić, DNS, lični SSH ključ, menadžer lozinki).
-1. Claude (uz OK) pravi deploy ključ na računaru korisnika. Korisnik pravi CX33 sa oba ključa i Cloud Firewall, IP javlja u chatu, a DNS zapisi A/AAAA za `app.` i `portal.` se postavljaju odmah.
+1. ~~Claude (uz OK) pravi deploy ključ na računaru korisnika. Korisnik pravi server sa ključem i Cloud Firewall, IP javlja u chatu, a DNS zapisi A/AAAA za `app.` i `portal.` se postavljaju odmah.~~ Urađeno 3. 12. 2026 (CPX22; vidi „Stanje 3. 12. 2026“).
 2. `system` → `users`; korisnik `passwd ops` i proveri svoju prijavu.
 3. `mariadb` → `tools` → `app`; korisnik čuva `APP_KEY` i `BACKUP_KEY` u menadžeru lozinki.
-4. `swetest` → `database` → `places` (u pozadini) → `web` → `ephemeris:benchmark` (merenje na CX33, stavka 24).
+4. `swetest` → `database` → `places` (u pozadini) → `web` → `ephemeris:benchmark` (merenje na CPX22, stavka 24; izmeriti i pretragu mesta, jer baza ne staje cela u keš od 1.408 MB).
 5. `tls` (uz OK korisnika).
 6. Mejl: `set-env.sh`, lozinku kuca korisnik; SPF / DKIM / DMARC; probni mejl.
 7. Admin nalog (lozinku i 2FA postavlja korisnik), prvi nalog astrologa i provera funkcija; portal i pravi push na telefonu (stavka 29).

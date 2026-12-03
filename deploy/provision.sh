@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Sets up a fresh Ubuntu 24.04 server (Hetzner Cloud CX33) for AstroLabe, one step
+# Sets up a fresh Ubuntu 24.04 server (Hetzner Cloud CPX22) for AstroLabe, one step
 # at a time, as root. The deploy/ folder is copied to the server first (scp); the
 # steps clone the rest.
 #
@@ -22,6 +22,8 @@
 #   offsite   key and settings for the nightly copy to the Storage Box
 #   finish    root can no longer sign in (OWNER_VERIFIED=yes)
 #   check     what runs, versions, health
+#
+#   memory    after a rescale: MariaDB's cache and the PHP workers follow the new RAM
 #
 # Each step that downloads says what before it starts and runs only when asked
 # for, so downloads are approved step by step. Every step can run again.
@@ -145,7 +147,7 @@ EOF
     apt-get update
     apt-get -y install mariadb-server mariadb-client
 
-    install -m 0644 "$FILES/mariadb/90-astrolabe.cnf" /etc/mysql/mariadb.conf.d/90-astrolabe.cnf
+    render "$FILES/mariadb/90-astrolabe.cnf" /etc/mysql/mariadb.conf.d/90-astrolabe.cnf
     systemctl enable mariadb >/dev/null
     systemctl restart mariadb
     version="$(mariadb -N -e 'SELECT VERSION()')"
@@ -171,7 +173,7 @@ GRANT ALL PRIVILEGES ON \`${DB_NAME}\`.* TO '${DB_USER}'@'localhost', '${DB_USER
 GRANT ALL PRIVILEGES ON \`${DB_NAME}\_restore\_check\`.* TO '${DB_USER}'@'localhost', '${DB_USER}'@'127.0.0.1';
 FLUSH PRIVILEGES;
 SQL
-    info "MariaDB $version: database '$DB_NAME', user '$DB_USER' (password only in $DB_SECRET and the app's .env)."
+    info "MariaDB $version: database '$DB_NAME', user '$DB_USER' (password only in $DB_SECRET and the app's .env), cache ${DB_BUFFER_POOL_MB} MB of ${MEM_MB} MB RAM."
 }
 
 step_tools() {
@@ -337,9 +339,9 @@ step_web() {
     systemctl restart astrolabe-worker
 
     if [ -f "$CERT_DIR/fullchain.pem" ]; then
-        info "PHP-FPM, Nginx (HTTP and HTTPS), worker and cron are running."
+        info "PHP-FPM (up to ${FPM_MAX_CHILDREN} workers), Nginx (HTTP and HTTPS), worker and cron are running."
     else
-        info "PHP-FPM, Nginx (HTTP only until the tls step), worker and cron are running."
+        info "PHP-FPM (up to ${FPM_MAX_CHILDREN} workers), Nginx (HTTP only until the tls step), worker and cron are running."
     fi
 }
 
@@ -440,6 +442,9 @@ step_check() {
     mariadb --version
     nginx -v 2>&1
     printf 'Node.js %s, npm %s\n' "$(node --version 2>/dev/null)" "$(npm --version 2>/dev/null)"
+    printf 'RAM %s MB: MariaDB cache %s MB, PHP workers up to %s\n' "$MEM_MB" \
+        "$(mariadb -N -e 'SELECT @@innodb_buffer_pool_size DIV 1048576' 2>/dev/null || true)" \
+        "$(sed -n 's/^pm\.max_children = //p' "$FPM_DIR/pool.d/astrolabe.conf" 2>/dev/null || true)"
     ufw status | head -n 8
     for key in MAIL_HOST MAIL_USERNAME MAIL_PASSWORD OPERATOR_EMAIL BACKUP_OFFSITE_MARKER; do
         [ -n "$(get_env "$ENV_FILE" "$key")" ] || warn "$key is empty in .env."
@@ -447,11 +452,25 @@ step_check() {
     (cd "$APP_DIR" && as_user "$RUN_USER" php artisan health:check) || true
 }
 
+# After a rescale in the Hetzner console: the same files, sized for the new RAM.
+step_memory() {
+    [ -f /etc/mysql/mariadb.conf.d/90-astrolabe.cnf ] || die "Run the mariadb step first."
+    render "$FILES/mariadb/90-astrolabe.cnf" /etc/mysql/mariadb.conf.d/90-astrolabe.cnf
+    systemctl restart mariadb
+    if [ -f "$FPM_DIR/pool.d/astrolabe.conf" ]; then
+        render "$FILES/php/fpm-pool.conf" "$FPM_DIR/pool.d/astrolabe.conf"
+        "php-fpm${PHP_VERSION}" -t
+        systemctl restart "php${PHP_VERSION}-fpm"
+        systemctl try-restart astrolabe-worker
+    fi
+    info "RAM ${MEM_MB} MB: MariaDB cache ${DB_BUFFER_POOL_MB} MB, PHP workers up to ${FPM_MAX_CHILDREN}."
+}
+
 main() {
     require_root
     local step="${1:-}"
     case "$step" in
-    system | users | mariadb | tools | app | swetest | database | places | web | tls | offsite | finish | check)
+    system | users | mariadb | tools | app | swetest | database | places | web | tls | offsite | finish | check | memory)
         "step_$step"
         ;;
     *)

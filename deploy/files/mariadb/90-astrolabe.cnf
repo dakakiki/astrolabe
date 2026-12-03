@@ -2,8 +2,9 @@
 [mysqld]
 # Only the app on this server talks to the database.
 bind-address = 127.0.0.1
-# CX33 (8 GB): the whole database (~1.9 GB, almost all GeoNames) stays in memory.
-innodb_buffer_pool_size = 3G
+# Follows the server's RAM (deploy/lib.sh): 1408 MB on 4 GB; on 8 GB the whole
+# database (~1.9 GB, almost all GeoNames) stays in memory with 3072 MB.
+innodb_buffer_pool_size = __DB_BUFFER_POOL_MB__M
 innodb_log_file_size = 512M
 character-set-server = utf8mb4
 collation-server = utf8mb4_unicode_ci

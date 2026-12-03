@@ -9,6 +9,7 @@
 #    only index.php runs, dot files stay hidden, other host names get nothing.
 # 3. systemd accepts the units.
 # 4. set_env / get_env keep values exactly.
+# 5. MariaDB's cache and the PHP workers follow the server's RAM.
 #
 # Needs nginx, curl, openssl and systemd-analyze (all on GitHub's Ubuntu runners).
 
@@ -173,6 +174,30 @@ check "a value with spaces and symbols is quoted" "MAIL_PASSWORD='$tricky'" "$(g
 check "it reads back unchanged" "$tricky" "$(get_env "$env_file" MAIL_PASSWORD)"
 check "a similar name is left alone" "keep" "$(get_env "$env_file" MAIL_PASSWORD_OLD)"
 check "a new key is added once" "1 base64:AbC+/9==" "$(grep -c '^BACKUP_KEY=' "$env_file") $(get_env "$env_file" BACKUP_KEY)"
+
+# --- 5. memory sizes -----------------------------------------------------------
+# "<RAM MB>:<MariaDB cache MB> <PHP workers>" — MemTotal as the servers report it.
+sizes() {
+    (
+        unset DB_BUFFER_POOL_MB FPM_MAX_CHILDREN
+        MEM_MB=$1
+        # shellcheck source=SCRIPTDIR/../lib.sh
+        source "$deploy/lib.sh"
+        printf '%s %s' "$DB_BUFFER_POOL_MB" "$FPM_MAX_CHILDREN"
+    )
+}
+check "4 GB (CPX22): cache and workers" "1408 13" "$(sizes 3814)"
+check "8 GB (CPX32, CX33): the whole database in memory" "3072 20" "$(sizes 7751)"
+check "16 GB: the cache stays at 3 GB" "3072 20" "$(sizes 15620)"
+check "2 GB: the smallest sizes" "640 6" "$(sizes 1916)"
+(
+    DB_BUFFER_POOL_MB=1408
+    FPM_MAX_CHILDREN=13
+    render "$deploy/files/mariadb/90-astrolabe.cnf" "$work/memory.cnf"
+    render "$deploy/files/php/fpm-pool.conf" "$work/memory-pool.conf"
+)
+check "the MariaDB file gets the cache size" "1408M" "$(sed -n 's/^innodb_buffer_pool_size = //p' "$work/memory.cnf")"
+check "the PHP-FPM pool gets the workers" "13" "$(sed -n 's/^pm\.max_children = //p' "$work/memory-pool.conf")"
 
 echo
 if [ "$failures" -gt 0 ]; then
