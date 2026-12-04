@@ -5,6 +5,7 @@ import { RouterLink } from 'vue-router';
 
 import AppIcon from '@/components/AppIcon.vue';
 import FormField from '@/components/FormField.vue';
+import PlanLockNote from '@/components/PlanLockNote.vue';
 import ToggleRow from '@/components/ToggleRow.vue';
 import { useForm } from '@/composables/useForm';
 import {
@@ -20,6 +21,7 @@ import {
     SLOT_STEP_CHOICES,
 } from '@/lib/availability';
 import http from '@/lib/http';
+import { featureLock } from '@/lib/subscription';
 import { useAuthStore } from '@/stores/auth';
 import { useToastStore } from '@/stores/toast';
 
@@ -30,6 +32,10 @@ import { useToastStore } from '@/stores/toast';
  * or cancel, and a note they read when booking. The owner changes it; members
  * see it. The panel on top says from the saved rules whether clients can book
  * now, and what is missing if not.
+ *
+ * The public booking page (docs/spec/12, "Javna stranica za zakazivanje") is the
+ * same booking for people who are not clients yet: the owner switches it on and
+ * gets its address to share. Like the portal, it needs the Professional plan.
  */
 const { t } = useI18n();
 const auth = useAuthStore();
@@ -43,6 +49,10 @@ const form = useForm(policyForm(null));
 const state = computed(() => bookingState(policy.value));
 const isAstrologer = computed(() => policy.value?.astrologer?.id === auth.user.id);
 const stateTone = computed(() => ({ open: 'n-ok', incomplete: 'n-warn', off: 'n-neutral' })[state.value.state]);
+const portalLock = computed(() => featureLock(auth.workspace?.subscription, 'portal'));
+const publicOpen = computed(() =>
+    Boolean(policy.value?.public_page && state.value.state === 'open' && !portalLock.value),
+);
 
 const noticeChoices = computed(() => choicesWith(MIN_NOTICE_CHOICES, form.data.min_notice_minutes));
 const daysChoices = computed(() => choicesWith(MAX_DAYS_CHOICES, form.data.max_days_ahead));
@@ -166,7 +176,27 @@ async function save() {
                             </a>
                         </dd>
                     </template>
+
+                    <dt>{{ t('settings.booking.status.publicPage') }}</dt>
+                    <dd>
+                        <template v-if="publicOpen && policy.public_url">
+                            <a :href="policy.public_url" target="_blank" rel="noopener noreferrer" class="break-all">
+                                {{ policy.public_url }}
+                            </a>
+                            <div class="text-xs text-ink-3">{{ t('settings.booking.status.publicPageHint') }}</div>
+                        </template>
+                        <template v-else-if="policy.public_page">{{
+                            t('settings.booking.status.publicPageWaiting')
+                        }}</template>
+                        <template v-else>{{ t('settings.booking.status.publicPageOff') }}</template>
+                    </dd>
                 </dl>
+                <PlanLockNote
+                    v-if="portalLock"
+                    class="mt-3"
+                    :reason="portalLock"
+                    :message="t('subscription.locks.portal')"
+                />
             </template>
         </div>
     </section>
@@ -192,6 +222,15 @@ async function save() {
                         :description="t('settings.booking.confirmHint')"
                         :disabled="!auth.isOwner || !policy"
                     />
+                    <ToggleRow
+                        v-model="form.data.public_page"
+                        :label="t('settings.booking.publicPage')"
+                        :description="t('settings.booking.publicPageHint')"
+                        :disabled="!auth.isOwner || !policy"
+                    />
+                </div>
+                <div v-if="form.errors.value.public_page" class="text-xs text-danger">
+                    {{ form.errors.value.public_page }}
                 </div>
                 <div v-if="form.errors.value.enabled" class="text-xs text-danger">{{ form.errors.value.enabled }}</div>
 

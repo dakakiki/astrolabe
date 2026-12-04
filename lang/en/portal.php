@@ -25,6 +25,14 @@ return [
         'code_invalid' => 'That code is not right or no longer works. Check the newest email, or ask for a new code.',
     ],
 
+    // The public booking page (docs/spec/12, "Javna stranica za zakazivanje").
+    'public_booking' => [
+        'not_found' => 'This booking page is not available.',
+        'sent' => 'We have sent a link and a code to :email. Confirm your address with either, and your request goes to the practice.',
+        'link_invalid' => 'This link has expired or was already used. Please ask for the time again on the booking page.',
+        'code_invalid' => 'That code is not right or no longer works. Check the newest email, or ask for the time again.',
+    ],
+
     'invite' => [
         'no_email' => 'Add the client\'s email address first — the invitation goes there.',
         'archived' => 'An archived client cannot be invited. Restore the client first.',
@@ -127,6 +135,17 @@ return [
                 'line' => 'As you asked, your appointment with :practice on :when is cancelled.',
                 'next' => 'Thank you for letting :practice know.',
             ],
+        ],
+        // The public booking page (docs/spec/12): the address anyone may have typed confirms itself.
+        // Only the practice's own words: never the name or the message the person typed.
+        'public_booking' => [
+            'subject' => 'Confirm your booking request with :practice',
+            'intro' => 'You asked :practice for an appointment on :when.',
+            'action' => 'Confirm your request',
+            'code' => 'Still on the booking page on another device? Enter this code there: :code',
+            'expires' => 'The link and the code work once, for :minutes minutes. Until you confirm, nothing is booked.',
+            'next' => 'Once you confirm, :practice receives your request and the time is held for you until they answer. You can follow it in your client portal.',
+            'ignore' => 'If you did not ask for this, you can ignore this email — nothing will be booked.',
         ],
         'reminder' => [
             'subject' => 'Reminder: your appointment on :when',

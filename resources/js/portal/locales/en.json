@@ -242,6 +242,47 @@
             "earlierDays": "Earlier days",
             "laterDays": "Later days"
         },
+        "publicBooking": {
+            "eyebrow": "Online booking",
+            "title": "Book an appointment",
+            "sub": "Choose what you would like to book. You do not need an account.",
+            "steps": {
+                "service": "Service",
+                "time": "Time",
+                "details": "Your details"
+            },
+            "empty": "There is nothing to book here at the moment. Please contact the practice.",
+            "firstName": "First name",
+            "lastName": "Last name (optional)",
+            "emailHint": "We send a link and a code here to confirm it is yours.",
+            "requestHint": "Nothing is booked until you confirm your email address. Then {practice} receives your request and confirms the time; you get an email either way.",
+            "privacy": "Your name, email address and message go to {practice}, and you become their client with access to their client portal.",
+            "send": "Send and confirm by email",
+            "checkTitle": "Check your email",
+            "checkSub": "We sent a link and a code to {email}. Open the link, or enter the code here, within {minutes} minutes.",
+            "confirm": "Confirm my request",
+            "otherAddress": "Use a different address",
+            "again": "Ask for a time again",
+            "confirmed": "Your request went to {practice}. You will get an email when they answer.",
+            "tooMany": "Too many requests. Please wait a while and try again.",
+            "landing": {
+                "title": "Confirm your booking request",
+                "sub": "This is what you asked {practice} for. Confirm it, and the request goes to them.",
+                "hint": "You become a client of {practice}, with access to their client portal. They confirm the time; you get an email either way."
+            },
+            "closed": {
+                "title": "Booking is not open here",
+                "body": "This booking page is not available at the moment. Please contact the practice."
+            },
+            "failed": {
+                "title": "Something went wrong",
+                "body": "The booking page could not be loaded. Please try again in a moment."
+            },
+            "invalid": {
+                "title": "This link no longer works",
+                "body": "It was already used, has expired, or a newer one was sent. Please ask for the time again on the booking page."
+            }
+        },
         "shared": {
             "sub": "Notes, files and links {practice} shared with you.",
             "empty": "Nothing has been shared with you yet.",
@@ -440,8 +481,14 @@
                 "laterDays": "Show the later days",
                 "steps": {
                     "service": "Back to choosing the service",
-                    "time": "Back to choosing the time"
+                    "time": "Back to choosing the time",
+                    "details": "Back to your details"
                 }
+            },
+            "publicBooking": {
+                "send": "Send your details; the email that follows confirms the request",
+                "confirm": "Send the request to the practice — they confirm the time",
+                "again": "Back to the practice’s booking page"
             },
             "choose": {
                 "open": "Open this practice's portal"

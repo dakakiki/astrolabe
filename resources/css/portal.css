@@ -225,6 +225,11 @@
         padding: 28px 24px;
     }
 
+    .portal-auth.is-wide .portal-auth-top,
+    .portal-auth.is-wide .portal-auth-card {
+        max-width: 640px;
+    }
+
     .portal-auth-card h1 {
         font-size: 20px;
         font-weight: 600;

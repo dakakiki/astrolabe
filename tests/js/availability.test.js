@@ -629,6 +629,7 @@ describe('booking rules', () => {
         expect(
             policyForm({
                 enabled: true,
+                public_page: true,
                 requires_confirmation: true,
                 min_notice_minutes: 0,
                 max_days_ahead: 30,
@@ -643,6 +644,7 @@ describe('booking rules', () => {
             }),
         ).toEqual({
             enabled: true,
+            public_page: true,
             requires_confirmation: true,
             min_notice_minutes: 0,
             max_days_ahead: 30,
@@ -660,6 +662,7 @@ describe('booking rules', () => {
 
         expect(payload).toEqual({
             enabled: true,
+            public_page: false,
             requires_confirmation: false,
             min_notice_minutes: 1440,
             max_days_ahead: 60,

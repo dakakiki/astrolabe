@@ -451,7 +451,7 @@ Termini iz klijentskog portala u kalendaru (oznaka ◇ i „Booked in the portal
 
 ### Posle MVP-a
 
-- javna booking stranica;
+- ~~javna booking stranica~~ — urađeno 4. 12. 2026 (vidi „Javna stranica za zakazivanje“ na kraju dokumenta);
 - ~~radno vreme i dostupnost~~ — urađeno u Fazi 9b (Settings → Availability, vidi ispod);
 - ~~sprečavanje duplih termina~~ — urađeno u Fazi 9b za zakazivanje u portalu (strogo, bez preklapanja); u kalendaru astrologa preklapanje ostaje upozorenje uz svesno čuvanje (Faza 6b);
 - ~~klijentsko pomeranje i otkazivanje~~ — urađeno u Fazi 9b, u rokovima iz pravila zakazivanja (vidi ispod);
@@ -626,3 +626,13 @@ Plan, odluke i provera: dokument 12 („PWA za klijente (9c)“, „Stanje posle
 - **Od 18. 11. 2026 (odluka korisnika): izbor po obaveštenju.** Ispod uređaja je tabela sa kolonama **Email** i **Notification** (push): *What you did* (zakazao, poslao zahtev, pomerio, tražio pomeranje, otkazao), *From the practice* (potvrđen zahtev, odbijen zahtev, pomeranje potvrđeno, pomeranje odbijeno, praksa pomerila, praksa otkazala), *Reminders* (podsetnik dan ranije); bez oba je obaveštenje isključeno — i potvrde onoga što je klijent sam uradio. *Always by email*: poziv u portal i kodovi za prijavu, zaključano. Svaki izbor se čuva odmah. Obaveštenje izabrano samo kao push stiže mejlom dok nijedan uređaj nema uključena obaveštenja; prvi uređaj dodaje push svakom obaveštenju koje stiže mejlom (isključena ostaju isključena). Ranije izabran kanal („How notices reach you“) i prekidač podsetnika su polazna vrednost svakog obaveštenja.
 - Obaveštenja na uređaju prestaju odjavom sa tog uređaja, „Sign out everywhere“ (na svim uređajima), istekom sesije (30 dana bez aktivnosti), opozivom pristupa (kada klijent nema drugu praksu) i brisanjem naloga.
 - **Strana astrologa:** u kalendaru „Let the client know about the cancellation“ / „… about the new time“ (ranije „Email the client …“) — klijent saznaje mejlom ili obaveštenjem, kako je izabrao.
+
+## Javna stranica za zakazivanje (4. 12. 2026), implementirano
+
+Plan, odluke i provera: dokument 12 („Javna stranica za zakazivanje“). Professional paket.
+
+- **Settings → Booking (vlasnik):** „Public booking page for new clients“; pregled na vrhu kaže da li je strana otvorena i daje njenu adresu (`portal.astrolabepractice.com/book/…`) za sajt ili društvene mreže, a uz zaključan paket napomenu o Professional paketu.
+- **Strana:** ime, logo i boja prakse; usluga → slobodno vreme (na satu uređaja) → ime, prezime (nije obavezno), mejl, poruka i online / uživo → „Send and confirm by email“. Napomena za klijente iz Settings → Booking stoji na prvom i poslednjem koraku. Nalog nije potreban.
+- **Potvrda mejla:** link („Confirm my request“ na strani iz mejla) ili šestocifren kod na istoj strani, 30 minuta. Tek tada osoba postaje klijent prakse (Lead) sa pristupom portalu, prijavljena je u portal, a termin je zahtev („Awaiting confirmation“) koji astrolog potvrđuje ili odbija kao svaki zahtev iz portala — uvek, bez obzira na ručnu potvrdu u pravilima.
+- **Vreme zauzeto u međuvremenu:** strana nudi nova slobodna vremena, a isti link ili kod potvrđuje drugo vreme.
+- **Kod astrologa:** zahtev u kalendaru i na dashboardu kao iz portala, u detalju „On your public booking page“; nov klijent sa statusom Lead i aktivnim pristupom portalu; mejl „New portal booking“.

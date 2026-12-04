@@ -50,9 +50,12 @@ export function moveTargets(appointments) {
     }));
 }
 
-/** Booked by the client in the portal (Phase 9b), not entered by the practice. */
+/**
+ * Booked by the client in the portal (Phase 9b) or on the practice's public booking
+ * page (docs/spec/12), not entered by the practice.
+ */
 export function bookedInPortal(appointment) {
-    return appointment?.booking_source === 'portal';
+    return appointment?.booking_source === 'portal' || appointment?.booking_source === 'public';
 }
 
 /**

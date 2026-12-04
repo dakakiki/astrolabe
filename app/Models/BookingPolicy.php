@@ -28,6 +28,7 @@ use Illuminate\Database\Eloquent\Model;
  * Bookings go to the practice's owner until teams arrive (choosing an astrologer is later).
  *
  * @property bool $enabled
+ * @property bool $public_page
  * @property int $min_notice_minutes
  * @property int $max_days_ahead
  * @property int $buffer_before_minutes
@@ -39,7 +40,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property string|null $client_note
  */
 #[Fillable([
-    'enabled', 'min_notice_minutes', 'max_days_ahead', 'buffer_before_minutes', 'buffer_after_minutes',
+    'enabled', 'public_page', 'min_notice_minutes', 'max_days_ahead', 'buffer_before_minutes', 'buffer_after_minutes',
     'slot_step_minutes', 'requires_confirmation', 'client_reschedule_until_hours', 'client_cancel_until_hours',
     'client_note',
 ])]
@@ -50,6 +51,7 @@ class BookingPolicy extends Model
     /** The values a practice starts with (docs/spec/12). */
     public const DEFAULTS = [
         'enabled' => false,
+        'public_page' => false,
         'min_notice_minutes' => 1440,
         'max_days_ahead' => 60,
         'buffer_before_minutes' => 0,
@@ -68,6 +70,7 @@ class BookingPolicy extends Model
     {
         return [
             'enabled' => 'boolean',
+            'public_page' => 'boolean',
             'min_notice_minutes' => 'integer',
             'max_days_ahead' => 'integer',
             'buffer_before_minutes' => 'integer',

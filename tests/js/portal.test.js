@@ -93,7 +93,24 @@ describe('portal guard', () => {
         for (const state of [guest, ready, choose, noAccess]) {
             expect(decide(resolve('/invitation'), state)).toBe(true);
             expect(decide(resolve('/sign-in/link'), state)).toBe(true);
+            expect(decide(resolve('/booking-request'), state)).toBe(true);
         }
+    });
+
+    it('opens a practice’s public booking page for anyone, on the wide card', () => {
+        const page = resolve('/book/vega-practice-ab12cd');
+
+        expect(page.name).toBe('public-book');
+        expect(page.params.slug).toBe('vega-practice-ab12cd');
+        expect(page.meta.layout).toBe('public');
+        for (const state of [guest, ready, choose, noAccess]) {
+            expect(decide(page, state)).toBe(true);
+        }
+
+        // The portal's own booking stays the client's, signed in.
+        expect(resolve('/book').name).toBe('book');
+        expect(resolve('/book/a/b').name).toBe('not-found');
+        expect(resolve('/booking-request').meta.layout).toBe('auth');
     });
 
     it('needs a practice open for the practice screens', () => {

@@ -313,6 +313,29 @@ export function bookingPayload({ service, startsAt, location = null, message = '
 }
 
 /**
+ * What the public booking page sends when someone new asks for a time (docs/spec/12,
+ * "Javna stranica za zakazivanje"): the service and time, who is asking, their device's
+ * zone (the email states the time in it), and the place only for a service held either way.
+ */
+export function publicBookingPayload({ service, startsAt, timezone, first_name, last_name, email, message, location }) {
+    const payload = {
+        service_id: service.id,
+        starts_at: startsAt,
+        first_name: String(first_name ?? '').trim(),
+        email: String(email ?? '').trim(),
+        timezone,
+    };
+    const last = String(last_name ?? '').trim();
+    const text = String(message ?? '').trim();
+
+    if (last) payload.last_name = last;
+    if (text) payload.message = text;
+    if (service.location_type === 'either' && location) payload.location_type = location;
+
+    return payload;
+}
+
+/**
  * What a failed booking request means for the screen: `slot_taken` (with the
  * fresh list when the server sent one), `change_too_late`, `not_changeable`,
  * `too_many_open` (the client already holds as many upcoming appointments as

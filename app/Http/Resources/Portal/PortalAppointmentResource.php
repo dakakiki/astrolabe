@@ -50,7 +50,7 @@ class PortalAppointmentResource extends JsonResource
             'service' => $this->service?->name,
             'location_type' => $this->location_type->value,
             'location_details' => $upcoming && $this->status === AppointmentStatus::Scheduled ? $this->location_details : null,
-            'booked_in_portal' => $this->booking_source === BookingSource::Portal,
+            'booked_in_portal' => in_array($this->booking_source, [BookingSource::Portal, BookingSource::Public], true),
             'cancelled_by' => $cancelled ? $this->cancelled_by?->value : null,
             'declined' => $declined,
             'decline_reason' => $declined ? $this->cancellation_reason : null,

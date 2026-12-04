@@ -17,7 +17,9 @@ const route = useRoute();
 const session = useSessionStore();
 useThemeStore();
 
-const layout = computed(() => (route.meta.layout === 'auth' ? PortalAuthLayout : PortalLayout));
+const layout = computed(() => (['auth', 'public'].includes(route.meta.layout) ? PortalAuthLayout : PortalLayout));
+// The public booking page needs room for the free times: the same card, wider.
+const layoutProps = computed(() => (route.meta.layout === 'public' ? { wide: true } : {}));
 
 // The open practice's colour over the --brand* tokens, for both themes, and its name in the tab —
 // or, before any is open, the colour of the practice a page shows (the invitation).
@@ -37,7 +39,7 @@ watch(() => session.user?.locale, setLocale, { immediate: true });
 </script>
 
 <template>
-    <component :is="layout">
+    <component :is="layout" v-bind="layoutProps">
         <RouterView />
     </component>
     <UpdateBanner />

@@ -28,6 +28,7 @@ use App\Notifications\PracticeDeletionScheduled;
 use App\Notifications\PracticeDeletionWarning;
 use App\Notifications\PracticeExportReady;
 use App\Notifications\PracticeNowReadOnly;
+use App\Notifications\PublicBookingConfirmation;
 use App\Notifications\RegistrationInvite;
 use App\Notifications\TasksDueToday;
 use App\Notifications\TestEmail;
@@ -378,6 +379,9 @@ final class NotificationCatalog
 
             'client.invitation' => $mail('client', fn () => [$someone(), new PortalInvite('Vega Astrology', 'Vera Vega', 'sample-token', $now->addDays(7))]),
             'client.sign_in' => $mail('client', fn () => [$someone(), new PortalSignInLink('sample-token', '482913')]),
+            'client.public_booking' => $mail('client', fn () => [$someone(), new PublicBookingConfirmation(
+                0, 'Vega Astrology', 'Natal reading', '2026-11-24T14:00:00Z', '2026-11-24T15:00:00Z', 'Europe/Belgrade', 'sample-token', '482913',
+            )]),
             'client.booked' => $mail('client', fn () => [$client, new ClientBookingReceived($facts())]),
             'client.requested' => $mail('client', fn () => [$client, new ClientBookingReceived($facts(['status' => 'requested']))]),
             'client.confirmed' => $mail('client', fn () => [$client, new ClientBookingConfirmed($facts())]),

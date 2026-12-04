@@ -545,6 +545,16 @@ Korisnik je iz odloženih funkcija izabrao „admin baner i pregled brisanja i i
 - 05: nove tabele `announcements` i `announcement_dismissals`, novi događaji audit log-a.
 - Van specifikacije: `AdminAnnouncementController`, `AnnouncementController`, `AdminDataRequestController`, `Announcement`, `AnnouncementTone`, `AnnouncementBanners.vue`, `AdminAnnouncementsPage.vue`, `AdminDataRequestsPage.vue`, `lib/announcements.js`; testovi `AdminAnnouncementsTest`, `AdminDataRequestsTest`, `announcements.test.js`, `RouteProtectionTest`; CLAUDE.md, STATUS.
 
+## Javna stranica za zakazivanje (4. 12. 2026)
+
+Korisnik je iz odloženih funkcija izabrao javnu stranicu za zakazivanje. Odluke (sve preporuke): nova osoba posle potvrde mejla postaje klijent u portalu, zakazivanje sa strane je uvek zahtev koji astrolog potvrđuje, osoba upisuje ime, mejl i poruku.
+
+- 12: nov odeljak „Javna stranica za zakazivanje“; „Kasnije“ je više ne navodi.
+- 05: `booking_policies.public_page`, tabela `public_booking_requests`, `booking_source = public`, klijent `lead` i novi događaji audit log-a.
+- 07: red u tabeli paketa (Professional i Studio, više ne „Kasnije“).
+- 02: „Posle MVP-a“ i nov odeljak na kraju dokumenta.
+- Van specifikacije: `PublicBookingController`, `PublicBooking`, `ConfirmPublicBooking`, `PublicBookingRequest`, `PublicBookingConfirmation`, `BookAppointment` (izvor rezervacije), `PublicBookPage.vue`, `BookingRequestPage.vue`, Settings → Booking; `DeletePractice` i `Retention`; testovi `PublicBookingTest` i dopune; CLAUDE.md, STATUS.
+
 ## Nedostaje dokument 08
 
 U poslatom materijalu nema dokumenta između 07 i 09. Ako postoji, treba ga uskladiti sa ovim izmenama — posebno ako se tiče notifikacija ili izveštaja.

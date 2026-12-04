@@ -31,6 +31,9 @@ use Illuminate\Support\Facades\DB;
  * zone, `requested` when the practice confirms by hand and `scheduled`
  * otherwise; the client's message is for the astrologer only. The astrologer's
  * usual reminder applies. The audit and the emails follow (AppointmentBooked).
+ *
+ * From the public booking page (`BookingSource::Public`, ConfirmPublicBooking) it
+ * is always a request: the astrologer confirms someone new by hand, whatever the policy.
  */
 class BookAppointment
 {
@@ -41,6 +44,7 @@ class BookAppointment
         CarbonImmutable $start,
         ?LocationType $location = null,
         ?string $message = null,
+        BookingSource $source = BookingSource::Portal,
     ): Appointment {
         $policy = BookingPolicy::current();
         $availability = $policy->enabled ? BookingAvailability::for($policy) : null;
@@ -53,7 +57,9 @@ class BookAppointment
         $minutes = $service->duration_minutes;
         $start = $start->utc();
 
-        return DB::transaction(function () use ($context, $user, $service, $start, $location, $message, $policy, $availability, $astrologer, $minutes) {
+        $requested = $policy->requires_confirmation || $source === BookingSource::Public;
+
+        return DB::transaction(function () use ($context, $user, $service, $start, $location, $message, $source, $requested, $availability, $astrologer, $minutes) {
             self::lockAstrologer($context->workspace()->getKey(), $astrologer->getKey());
 
             $now = CarbonImmutable::now();
@@ -74,18 +80,19 @@ class BookAppointment
                 'starts_at' => $start,
                 'ends_at' => $start->addMinutes($minutes),
                 'timezone' => $user->timezone ?: $context->workspace()->timezone,
-                'status' => $policy->requires_confirmation ? AppointmentStatus::Requested : AppointmentStatus::Scheduled,
+                'status' => $requested ? AppointmentStatus::Requested : AppointmentStatus::Scheduled,
                 'location_type' => self::location($service, $location),
-                'booking_source' => BookingSource::Portal,
+                'booking_source' => $source,
                 'client_note' => $message,
                 'reminder_minutes' => $astrologer->notificationPreferences()->reminderMinutes,
             ])->save();
 
             $context->client()->touchActivity();
 
-            Audit::portal(AuditEvent::PortalAppointmentBooked, $user, $appointment, [
+            Audit::portal(AuditEvent::PortalAppointmentBooked, $user, $appointment, array_filter([
                 'status' => $appointment->status->value,
-            ], $context->workspace());
+                'source' => $source === BookingSource::Public ? $source->value : null,
+            ]), $context->workspace());
 
             AppointmentBooked::dispatch($appointment);
 

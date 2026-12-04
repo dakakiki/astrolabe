@@ -34,7 +34,7 @@ export function describeEvent(event) {
         case 'appointment': {
             // Booked by the client in the portal (Phase 9b): a request until it is answered, then
             // "booked in the portal" while it is ahead; once held or ended, a second line says where it came from.
-            const portal = meta.booking_source === 'portal';
+            const portal = meta.booking_source === 'portal' || meta.booking_source === 'public';
             const portalTitle = portal && meta.status === 'scheduled';
 
             return {

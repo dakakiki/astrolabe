@@ -92,6 +92,7 @@ return [
             'astrologer.test_email' => ['label' => 'Test email', 'when' => 'On request, from Settings → Notifications.'],
             'client.invitation' => ['label' => 'Invitation to the client portal', 'when' => 'The astrologer invited the client to the portal.'],
             'client.sign_in' => ['label' => 'Sign-in code and link', 'when' => 'The client asked to sign in to the portal.'],
+            'client.public_booking' => ['label' => 'Confirm a request from the booking page', 'when' => 'Someone asked for a time on the practice\'s public booking page.'],
             'client.booked' => ['label' => 'Appointment booked', 'when' => 'The client booked an appointment (no confirmation needed).'],
             'client.requested' => ['label' => 'Booking request received', 'when' => 'The client sent a booking request.'],
             'client.confirmed' => ['label' => 'Booking confirmed', 'when' => 'The practice confirmed the request.'],

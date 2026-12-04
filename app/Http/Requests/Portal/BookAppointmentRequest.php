@@ -44,9 +44,9 @@ class BookAppointmentRequest extends FormRequest
      *
      * @return list<string>
      */
-    public static function startRules(): array
+    public static function startRules(bool $required = true): array
     {
-        return ['required', 'string', 'regex:'.self::MOMENT, 'date'];
+        return [$required ? 'required' : 'nullable', 'string', 'regex:'.self::MOMENT, 'date'];
     }
 
     /** A validated `starts_at` as a UTC moment. */

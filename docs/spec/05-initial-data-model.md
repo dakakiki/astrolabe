@@ -708,6 +708,25 @@ Ko je zatvorio koje obaveštenje: `announcement_id` (FK, `cascadeOnDelete`), `us
 
 - `audit_logs`: `admin_announcement_saved` (`announcement`, `action` — `published` / `changed`, `tone`, `starts_at`, `ends_at`) i `admin_announcement_removed` (`announcement`); tekst se ne beleži. Pregled Admin → Deletions & exports je `admin_viewed` sa `screen = data_requests` (bez novih tabela).
 
+## Javna stranica za zakazivanje (4. 12. 2026, implementirano)
+
+- `booking_policies.public_page` (bool, podrazumevano `false`, posle `enabled`): vlasnik uključuje javnu stranicu (Settings → Booking).
+
+### `public_booking_requests` (nisu tenant)
+
+Zahtev sa javne stranice dok adresa nije potvrđena (dokument 12, „Javna stranica za zakazivanje“):
+
+- veze i zahtev: `workspace_id` (FK, cascade), `service_id` (FK, cascade), `email` (malim slovima), `first_name` (100), `last_name` (100, nullable), `client_note` (text, nullable — poruka osobe);
+- termin: `starts_at` (UTC), `timezone` (zona uređaja), `location_type` (nullable);
+- potvrda: `token_hash` (char 64, jedinstven — SHA-256 linka), `code_hash` (char 64 — HMAC koda), `attempts`, `expires_at` (indeks), `used_at`;
+- ishod i zahtev: `appointment_id` (FK, `nullOnDelete` — zahtev za termin koji je nastao), `ip_address`, `user_agent`, timestamps; indeks `(email, created_at)`.
+
+Nalazi se po tokenu, ili po adresi i kodu, pre nego što je otvorena ijedna praksa, pa nije tenant model. Briše se dan posle nastanka (`data:prune`) i sa praksom; nije deo izvoza.
+
+- `appointments.booking_source`: `public` — termin sa javne stranice (uvek nastaje kao `requested`).
+- `clients`: klijent sa javne stranice nastaje sa statusom `lead`, astrologom za zakazivanje i zonom sa uređaja; `portal_access` bez `invited_by`, prihvaćen odmah.
+- `audit_logs`: `public_booking_requested`, `public_booking_confirmed`; `portal_appointment_booked` dobija `source = public`.
+
 ## Obavezna pravila
 
 - Svaki tenant entitet sadrži `workspace_id`.

@@ -387,6 +387,30 @@ Testovi: `tests/Feature/Notifications/ClientPushTest.php` (kanali, svi događaji
 
 **Ostaje za kasnije:** provera pravog push-a na telefonu (Android Chrome na produkciji ili Chrome na računaru preko `localhost:8100`; iPhone tek sa HTTPS-om i instaliranom aplikacijom); pravnik — pitanja 20–22 u `docs/legal-review.md` (tekst na zaključanom ekranu, push servisi kao primaoci, podaci o uređaju); PWA i push za astrologa (aplikacija), Notification Center; white-label ikonica po praksi; `pushsubscriptionchange` (pregledač sam zameni pretplatu — sada se stara briše pri sledećem slanju, a klijent ponovo uključuje); zajedničko slanje na više uređaja odjednom (sada redom, do 40 s); kontakt podaci prakse i ime prakse u obaveštenjima (posle pravnika).
 
+## Javna stranica za zakazivanje (4. 12. 2026)
+
+**Odluke korisnika (4. 12. 2026, sve preporuke):** nova osoba posle potvrde mejla **postaje klijent u portalu** (status `lead`, aktivan pristup portalu); zakazivanje sa javne stranice je **uvek zahtev koji astrolog potvrđuje**, bez obzira na „Confirm each booking myself“; osoba upisuje **ime, mejl i poruku** (prezime nije obavezno).
+
+- **Gde:** `portal.astrolabepractice.com/book/<slug prakse>`. Vlasnik je uključuje u Settings → Booking („Public booking page for new clients“) i tu vidi adresu. Strana radi samo dok je portal prakse otvoren (Professional, van triala, nije samo za čitanje, brisanje nije zakazano), zakazivanje uključeno, strana uključena i postoji astrolog (vlasnik nije suspendovan). Inače je 404, bez razloga.
+- **Koraci:** usluga (iste kao u portalu: aktivne i „Bookable in the client portal“) → slobodno vreme (ista pravila i ista vremena kao u portalu, na satu uređaja, uz sat prakse kada se razlikuje) → ime, prezime (nije obavezno), mejl, poruka i način (online / uživo, za uslugu „either“) → „Send and confirm by email“.
+- **Pre potvrde mejla ništa se ne upisuje** osim zahteva u `public_booking_requests`: link i kod kao hash, važe jednom i 30 minuta (`PORTAL_PUBLIC_BOOKING_MINUTES`). Vreme se ne drži. Nov zahtev iste adrese za istu praksu poništava prethodni. Pet pogrešnih kodova gasi zahtev.
+- **Mejl** ima link (`/booking-request#token`) i šestocifren kod. Sadrži samo reči prakse: ime prakse, uslugu i vreme na satu koji je osoba izabrala. Ime i poruku koje je osoba upisala ne sadrži nikad, jer bilo ko može da upiše tuđu adresu. U Admin → Notifications je pod imenom „Confirm a request from the booking page“.
+- **Potvrda** ide linkom ili kodom. Link otvara stranu `/booking-request` sa dugmetom „Confirm my request“; otvaranje linka ništa ne troši. Kod se upisuje na istoj javnoj strani. U jednoj transakciji:
+  - nalog portala za adresu: postojeći ili nov, adresa potvrđena;
+  - postojeći aktivan pristup ovoj praksi, ili **nov klijent** (`lead`, astrolog za zakazivanje, zona sa uređaja) sa aktivnim pristupom (`invited_by` prazno);
+  - rezervacija kao u portalu (`BookAppointment`, ponovna provera pod zaključavanjem), sa `booking_source = public` i statusom `requested`.
+
+  Osoba je zatim prijavljena u portal sa tom praksom i vidi zahtev u Appointments. Astrolog dobija uobičajeni mejl „New portal booking“, a klijent „Request received“.
+- **Vreme zauzeto u međuvremenu:** 409 sa novim slobodnim vremenima. Ništa nije upisano, a link i kod i dalje važe: osoba bira drugo vreme i potvrđuje istim linkom ili kodom.
+- **Postojeći klijent:** ko već ima aktivan pristup portalu ove prakse dobija zahtev na svoj zapis. Klijent prakse sa istom adresom, ali bez pristupa portalu, **se ne preuzima**: praksa odlučuje ko vidi zapis (poziv), pa nastaje nov zapis koji astrolog može arhivirati.
+- **Ograničenja:** po adresi 3, po IP adresi 6 i po praksi 30 zahteva na sat (`portal.public_booking`). Potvrda ima limiter `portal-code`, pregled linka 30 na sat.
+- **Kod astrologa:** u kalendaru ista oznaka kao za portal, a u detalju termina „On your public booking page“. Na vremenskoj liniji stoji kao zakazivanje iz portala. Nov klijent je u listi sa statusom Lead.
+- **Audit:** `public_booking_requested` (praksa i usluga, bez adrese), `public_booking_confirmed` (`new_client`) i `portal_appointment_booked` sa `source = public`. Pogrešan kod ili link beleži se kao `portal_sign_in_failed` sa `method = public_booking_code` ili `public_booking_token`.
+- **Čuvanje:** `data:prune` briše zahteve starije od jednog dana, potvrđene ili ne. Brisanje prakse ih briše prve. Nisu deo izvoza prakse, jer osoba još nije klijent.
+- **Kod:** `PublicBookingController`, `App\Support\Booking\PublicBooking`, `ConfirmPublicBooking`, `PublicBookingRequest`, `PublicBookingConfirmation`; portal `PublicBookPage.vue` i `BookingRequestPage.vue` (širi raspored `layout: 'public'`). Testovi: `tests/Feature/Portal/PublicBookingTest.php`, Vitest `portal`, `portal-booking`, `calendar` i `availability`.
+- **Provereno u pregledaču** (lokalno, portal na `localhost:8100`): Settings → Booking prikazuje adresu strane, ceo tok od izbora usluge do potvrde linkom, zahtev u portalu („Awaiting confirmation“), nov Lead klijent sa aktivnim pristupom i „On your public booking page“ u kalendaru. Mejl u logu nema ime ni poruku osobe.
+- **Za pravnika:** podaci osobe koja još nije klijent (ime, mejl, poruka; IP i pregledač u zahtevu najviše jedan dan) i to što osoba postaje klijent prakse — dopuniti Privacy Policy i DPA (praksa je kontrolor).
+
 ## Kasnije (van ovog plana)
 
-Google prijava (pa Apple / Microsoft ako zatreba), deljena natalna karta i PDF u portalu, online avans i plaćanje, javna booking stranica, izbor astrologa u timu, lista čekanja, poruke klijent ↔ astrolog, srpski prevod portala, white-label ikonica i domen po praksi, Notification Center u aplikaciji astrologa.
+Google prijava (pa Apple / Microsoft ako zatreba), deljena natalna karta i PDF u portalu, online avans i plaćanje, ~~javna booking stranica~~ (urađeno 4. 12. 2026, vidi gore), izbor astrologa u timu, lista čekanja, poruke klijent ↔ astrolog, srpski prevod portala, white-label ikonica i domen po praksi, Notification Center u aplikaciji astrologa.

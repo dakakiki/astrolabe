@@ -79,6 +79,9 @@ final class Retention
                     ->where('used_at', '<=', $housekeeping)
                     ->orWhere('revoked_at', '<=', $housekeeping)
                     ->orWhere('expires_at', '<=', $housekeeping)), $dryRun),
+            // The public booking page (docs/spec/12): a request lives a day, confirmed or not.
+            'public_booking_requests' => $this->remove(DB::table('public_booking_requests')
+                ->where('created_at', '<', $now->subDay()), $dryRun),
             'portal_sessions' => $this->remove(DB::table(config('portal.session.table'))
                 ->where('last_activity', '<', $now->subMinutes(config('portal.session.lifetime'))->getTimestamp()), $dryRun),
             // Push to a device lives only as long as the session it was switched on in (Phase 9c).

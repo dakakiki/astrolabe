@@ -433,7 +433,11 @@ async function depositSaved() {
                 <template v-if="bookedInPortal(appointment)">
                     <dt>{{ t('appointments.detail.source') }}</dt>
                     <dd>
-                        {{ t('appointments.detail.sourcePortal') }}
+                        {{
+                            appointment.booking_source === 'public'
+                                ? t('appointments.detail.sourcePublic')
+                                : t('appointments.detail.sourcePortal')
+                        }}
                         <span v-if="appointment.created_at" class="block text-xs text-ink-3">{{
                             formatDateTime(appointment.created_at, locale, zone)
                         }}</span>

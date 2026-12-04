@@ -41,6 +41,7 @@ class UpdateBookingPolicyRequest extends FormRequest
 
         return [
             'enabled' => ['sometimes', 'required', 'boolean'],
+            'public_page' => ['sometimes', 'required', 'boolean'],
             'min_notice_minutes' => ['sometimes', 'required', 'integer', 'between:0,'.self::MAX_NOTICE_MINUTES],
             'max_days_ahead' => ['sometimes', 'required', 'integer', 'between:1,'.self::MAX_DAYS_AHEAD],
             'buffer_before_minutes' => $buffer,

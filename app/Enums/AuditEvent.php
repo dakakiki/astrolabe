@@ -85,6 +85,12 @@ enum AuditEvent: string
     /** A move of a confirmed appointment that waits for the astrologer (manual confirmation). */
     case PortalAppointmentMoveRequested = 'portal_appointment_move_requested';
 
+    // The public booking page (docs/spec/12, "Javna stranica za zakazivanje"): someone new asked
+    // for a time (an email went to the address they gave), then confirmed the address — which
+    // made them a client with portal access, or used the access they already had.
+    case PublicBookingRequested = 'public_booking_requested';
+    case PublicBookingConfirmed = 'public_booking_confirmed';
+
     // The client PWA (Phase 9c): push switched on or off on a device (never its address).
     case PortalPushEnabled = 'portal_push_enabled';
     case PortalPushDisabled = 'portal_push_disabled';

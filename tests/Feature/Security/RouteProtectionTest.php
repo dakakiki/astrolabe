@@ -231,6 +231,12 @@ class RouteProtectionTest extends TestCase
         'api/portal/v1/sign-in',
         'api/portal/v1/sign-in/link',
         'api/portal/v1/sign-in/code',
+        // The practice's public booking page (docs/spec/12, "Javna stranica za zakazivanje").
+        'api/portal/v1/book/{slug}',
+        'api/portal/v1/book/{slug}/slots',
+        'api/portal/v1/book/{slug}/requests',
+        'api/portal/v1/booking-requests/preview',
+        'api/portal/v1/booking-requests/confirm',
         // A signed link instead of a session (the logo before a practice is open).
         'api/portal/v1/practices/{workspace}/logo',
     ];

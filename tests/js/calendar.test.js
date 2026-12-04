@@ -183,6 +183,7 @@ describe('statuses and the portal (Phase 9b)', () => {
 
     it('knows what the client booked in the portal', () => {
         expect(bookedInPortal({ booking_source: 'portal' })).toBe(true);
+        expect(bookedInPortal({ booking_source: 'public' })).toBe(true);
         expect(bookedInPortal({ booking_source: 'manual' })).toBe(false);
         expect(bookedInPortal(null)).toBe(false);
     });

@@ -7,6 +7,8 @@ use App\Models\AvailabilityException;
 use App\Models\AvailabilityRule;
 use App\Models\BookingPolicy;
 use App\Models\Service;
+use App\Support\Booking\PublicBooking;
+use App\Support\Tenancy\CurrentWorkspace;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -29,6 +31,7 @@ class BookingPolicyResource extends JsonResource
 
         return [
             'enabled' => $this->enabled,
+            'public_page' => $this->public_page,
             'min_notice_minutes' => $this->min_notice_minutes,
             'max_days_ahead' => $this->max_days_ahead,
             'buffer_before_minutes' => $this->buffer_before_minutes,
@@ -49,6 +52,8 @@ class BookingPolicyResource extends JsonResource
                         ->where('ends_at', '>', now())
                         ->exists()),
             'portal_url' => config('portal.url'),
+            // The public booking page (docs/spec/12): where the practice can send new people.
+            'public_url' => ($slug = app(CurrentWorkspace::class)->get()?->slug) ? PublicBooking::url($slug) : null,
         ];
     }
 }

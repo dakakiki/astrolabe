@@ -56,6 +56,7 @@ class BookingPolicySettingsTest extends TestCase
             ->assertOk()
             ->assertExactJson(['data' => [
                 'enabled' => false,
+                'public_page' => false,
                 'min_notice_minutes' => 1440,
                 'max_days_ahead' => 60,
                 'buffer_before_minutes' => 0,
@@ -69,6 +70,7 @@ class BookingPolicySettingsTest extends TestCase
                 'bookable_services' => 0,
                 'has_availability' => false,
                 'portal_url' => config('portal.url'),
+                'public_url' => config('portal.url').'/book/'.$this->owner->currentWorkspace()->firstOrFail()->slug,
             ]]);
 
         $this->assertSame(0, BookingPolicy::withoutGlobalScopes()->count());

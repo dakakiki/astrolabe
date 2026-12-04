@@ -16,6 +16,7 @@ import {
     nextDay,
     practiceWhen,
     priceText,
+    publicBookingPayload,
     readBookingQuery,
     readMoment,
     sameMoment,
@@ -489,5 +490,41 @@ describe('practiceWhen', () => {
         expect(practiceWhen(at('2026-11-19T11:30:00Z'), 'en-GB', 'Europe/Belgrade', 'Europe/Belgrade')).toBeNull();
         expect(practiceWhen(at('2026-11-19T11:30:00Z'), 'en-GB', 'Europe/Paris', 'Europe/Belgrade')).toBeNull();
         expect(practiceWhen(at('2026-11-19T11:30:00Z'), 'en-GB', 'Europe/London', null)).toBeNull();
+    });
+});
+
+describe('publicBookingPayload', () => {
+    const either = { id: 4, location_type: 'either' };
+    const online = { id: 5, location_type: 'online' };
+    const base = {
+        startsAt: '2026-10-20T08:30:00Z',
+        timezone: 'Europe/Belgrade',
+        first_name: ' Nina ',
+        email: ' nina@example.com ',
+    };
+
+    it('sends who asks, trimmed, with the device zone; empty optional fields stay out', () => {
+        expect(
+            publicBookingPayload({ service: online, ...base, last_name: '  ', message: '', location: 'in_person' }),
+        ).toEqual({
+            service_id: 5,
+            starts_at: '2026-10-20T08:30:00Z',
+            first_name: 'Nina',
+            email: 'nina@example.com',
+            timezone: 'Europe/Belgrade',
+        });
+    });
+
+    it('adds the last name, the message, and the place for a service held either way', () => {
+        expect(
+            publicBookingPayload({
+                service: either,
+                ...base,
+                last_name: 'Novak',
+                message: ' Hello ',
+                location: 'in_person',
+            }),
+        ).toMatchObject({ last_name: 'Novak', message: 'Hello', location_type: 'in_person' });
+        expect(publicBookingPayload({ service: either, ...base, location: null })).not.toHaveProperty('location_type');
     });
 });

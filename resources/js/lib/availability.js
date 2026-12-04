@@ -451,6 +451,7 @@ export function exceptionPeriod(exception, locale) {
 /** The rules a practice starts with (BookingPolicy::DEFAULTS). */
 export const POLICY_DEFAULTS = {
     enabled: false,
+    public_page: false,
     requires_confirmation: false,
     min_notice_minutes: 1440,
     max_days_ahead: 60,
@@ -518,6 +519,7 @@ export function policyPayload(form) {
 
     return {
         enabled: Boolean(form.enabled),
+        public_page: Boolean(form.public_page),
         requires_confirmation: Boolean(form.requires_confirmation),
         min_notice_minutes: form.min_notice_minutes,
         max_days_ahead: form.max_days_ahead,

@@ -97,6 +97,25 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | The public booking page (docs/spec/12, "Javna stranica za zakazivanje")
+    |--------------------------------------------------------------------------
+    |
+    | Someone new asks for a time and confirms the email address with a link or
+    | code that works once, for `minutes`. Asking sends an email to an address
+    | anyone can type, so it is limited per address, per network address and
+    | per practice ([attempts, minutes]); the email carries no words of theirs.
+    |
+    */
+
+    'public_booking' => [
+        'minutes' => (int) env('PORTAL_PUBLIC_BOOKING_MINUTES', 30),
+        'per_email' => [3, 60],
+        'per_ip' => [6, 60],
+        'per_practice' => [30, 60],
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Web push in the client PWA (Phase 9c)
     |--------------------------------------------------------------------------
     |

@@ -35,9 +35,10 @@ final class DeletePractice
      * availability and the booking policy (Phase 9b) go before the accounts do.
      * What the practice paid AstroLabe and its Freemius licenses (B2) go too —
      * Freemius keeps its own records; the buyer's address must not stay here.
+     * Requests from the public booking page (docs/spec/12) go first.
      */
     private const TABLES = [
-        'activity_events', 'attachments', 'notes', 'payments', 'tasks', 'consultations', 'appointments',
+        'public_booking_requests', 'activity_events', 'attachments', 'notes', 'payments', 'tasks', 'consultations', 'appointments',
         'availability_exceptions', 'availability_rules', 'booking_policies',
         'portal_access', 'chart_calculations', 'client_relationships', 'related_people', 'clients', 'tags',
         'services', 'astrology_methods', 'workspace_exports', 'app_notifications',

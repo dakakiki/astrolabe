@@ -8,6 +8,7 @@ use App\Http\Controllers\Portal\InvitationController;
 use App\Http\Controllers\Portal\LogoController;
 use App\Http\Controllers\Portal\PageController;
 use App\Http\Controllers\Portal\ProfileController;
+use App\Http\Controllers\Portal\PublicBookingController;
 use App\Http\Controllers\Portal\PushController;
 use App\Http\Controllers\Portal\SessionController;
 use App\Http\Controllers\Portal\SharedController;
@@ -43,6 +44,18 @@ Route::prefix('api/portal/v1')->name('portal.')->group(function () {
         Route::post('/sign-in', [SignInController::class, 'request'])->name('sign-in');
         Route::post('/sign-in/link', [SignInController::class, 'link'])->middleware('throttle:portal-code')->name('sign-in.link');
         Route::post('/sign-in/code', [SignInController::class, 'code'])->middleware('throttle:portal-code')->name('sign-in.code');
+
+        // The practice's public booking page (docs/spec/12, "Javna stranica za zakazivanje"):
+        // no session needed. Asking is limited per address, per IP and per practice inside.
+        Route::get('/book/{slug}', [PublicBookingController::class, 'show'])->name('public-booking.show');
+        Route::get('/book/{slug}/slots', [PublicBookingController::class, 'slots'])->name('public-booking.slots');
+        Route::post('/book/{slug}/requests', [PublicBookingController::class, 'store'])->name('public-booking.store');
+        Route::post('/booking-requests/preview', [PublicBookingController::class, 'preview'])
+            ->middleware('throttle:30,60')
+            ->name('public-booking.preview');
+        Route::post('/booking-requests/confirm', [PublicBookingController::class, 'confirm'])
+            ->middleware('throttle:portal-code')
+            ->name('public-booking.confirm');
 
         Route::middleware('portal.auth')->group(function () {
             Route::post('/sign-out', [SessionController::class, 'destroy'])->name('sign-out');

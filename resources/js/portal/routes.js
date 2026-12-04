@@ -20,6 +20,19 @@ const routes = [
         component: () => import('@/portal/pages/InvitationPage.vue'),
         meta: { public: true, layout: 'auth' },
     },
+    // The practice's public booking page (docs/spec/12): anyone, signed in or not, on a wider card.
+    {
+        path: '/book/:slug([A-Za-z0-9-]+)',
+        name: 'public-book',
+        component: () => import('@/portal/pages/PublicBookPage.vue'),
+        meta: { public: true, layout: 'public' },
+    },
+    {
+        path: '/booking-request',
+        name: 'booking-request',
+        component: () => import('@/portal/pages/BookingRequestPage.vue'),
+        meta: { public: true, layout: 'auth' },
+    },
     {
         path: '/choose',
         name: 'choose',

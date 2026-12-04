@@ -140,6 +140,17 @@ before starting a phase. The user communicates in Serbian.
   use the database driver in tests (phpunit.xml). A new table holding a client's portal data belongs in
   `DeleteClient`, `DeletePractice`, `Retention` and `PracticeExport`.
 
+## Public booking page (4. 12. 2026)
+
+- `portal…/book/<slug>` (`PublicBookingController`, routes without `portal.auth`): runs inside the practice with
+  `CurrentWorkspace::run()` resolved per call — never inject `CurrentWorkspace` into a controller's constructor
+  (route-cached controllers keep the first request's instance). `PublicBooking::practice()` decides whether the
+  page is open (portal open, booking on, `public_page`, an astrologer); otherwise 404.
+- Asking stores only a `PublicBookingRequest` and emails a link + code (`PublicBookingConfirmation`: never the
+  name or message typed). `ConfirmPublicBooking` makes the account, a `lead` client with active access (or uses
+  the person's existing access) and books through `BookAppointment` with `BookingSource::Public` (always
+  `requested`); a 409 rolls everything back and the link still works.
+
 ## Portal booking (Phase 9b)
 
 - Plan, decisions and what was built: `docs/spec/12-client-portal-and-pwa.md` ("Zakazivanje (9b)",

@@ -104,7 +104,7 @@ Odluka korisnika, 2. 12. 2026: **pakete razdvaja klijentski portal**. Sva astrol
 | Klijentski portal: pozivi, deljenje, zakazivanje (Settings → Availability i Booking), PWA i push | — (bez poziva) | — | da | da |
 | Brendiranje (ime, logo i boja koje klijenti vide) | da | — | da | da |
 | Izvoz karte u PDF (natalna karta, tranziti, sinastrija, kompozit; od 4. 12. 2026) | — | — | da | da |
-| Kasnije: javna booking strana | — | — | da | da |
+| Javna stranica za zakazivanje (od 4. 12. 2026) | — | — | da | da |
 | Više članova prakse (timovi) | — | — | — | da |
 
 Napušten je raniji predlog iz verzije 2: tranziti, podesivi orbi, puni izbor sistema kuća i PDF samo u Professional paketu, uz ograničen broj klijenata u Solo paketu. Astrolog bez tranzita ne može da pripremi konsultaciju, a ograničenje broja klijenata tera ga da briše podatke.
