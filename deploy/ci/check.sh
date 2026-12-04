@@ -8,7 +8,7 @@
 #    portal's /sw.js, /manifest.webmanifest and /offline reach the app (Phase 9c),
 #    only index.php runs, dot files stay hidden, other host names get nothing.
 # 3. systemd accepts the units.
-# 4. set_env / get_env keep values exactly.
+# 4. set_env / get_env keep values exactly; unskip_health keeps the other names.
 # 5. MariaDB's cache and the PHP workers follow the server's RAM.
 #
 # Needs nginx, curl, openssl and systemd-analyze (all on GitHub's Ubuntu runners).
@@ -174,6 +174,13 @@ check "a value with spaces and symbols is quoted" "MAIL_PASSWORD='$tricky'" "$(g
 check "it reads back unchanged" "$tricky" "$(get_env "$env_file" MAIL_PASSWORD)"
 check "a similar name is left alone" "keep" "$(get_env "$env_file" MAIL_PASSWORD_OLD)"
 check "a new key is added once" "1 base64:AbC+/9==" "$(grep -c '^BACKUP_KEY=' "$env_file") $(get_env "$env_file" BACKUP_KEY)"
+set_env "$env_file" HEALTH_SKIP 'backup, engine,storage'
+unskip_health "$env_file" engine
+check "the swetest step turns only the engine check back on" "backup,storage" "$(get_env "$env_file" HEALTH_SKIP)"
+unskip_health "$env_file" backup
+unskip_health "$env_file" storage
+unskip_health "$env_file" engine
+check "an empty skip list stays empty" "HEALTH_SKIP=" "$(grep '^HEALTH_SKIP' "$env_file")"
 
 # --- 5. memory sizes -----------------------------------------------------------
 # "<RAM MB>:<MariaDB cache MB> <PHP workers>" — MemTotal as the servers report it.

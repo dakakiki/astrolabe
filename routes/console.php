@@ -25,8 +25,9 @@ Schedule::command('subscriptions:sweep')->hourlyAt(7)->withoutOverlapping();
 
 // Operations (Phase 8a): the heartbeat shows the scheduler runs (/api/v1/health),
 // and the checks email the operator about failures (astrolabe.operator.email).
+// --scheduled: the email is the report, so no second "Server error" for the exit code.
 Schedule::call(fn () => HealthCheck::beat())->everyMinute()->name('health:heartbeat');
-Schedule::command('health:check')->everyFiveMinutes()->withoutOverlapping();
+Schedule::command('health:check --scheduled')->everyFiveMinutes()->withoutOverlapping();
 
 // The data lifecycle (Phase 8b): first what the retention rules no longer keep,
 // then the encrypted backup — so deleted data leaves the backups as early as it can.

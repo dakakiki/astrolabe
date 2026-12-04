@@ -381,6 +381,8 @@ Hosting i produkcija se od 4. 11. 2026 vode u **posebnoj sesiji**, odvojeno od f
   - `check`, pa `finish`;
   - probni restore na privremenom serveru.
 
+**4. 12. 2026 — mejlovi preko noći:** `health:check` je svakog sata slao „Health check failing“ (engine, jer `swetest` čeka licencu) i još jedan „Server error: Exception“, jer je scheduler neuspeh komande prijavio i kao grešku. Ispravka: iz scheduler-a `health:check --scheduled` završava bez greške (mejl o proveri je dovoljan), a nova postavka `HEALTH_SKIP` isključuje proveru namerno. Na serveru je `HEALTH_SKIP=engine` do licence; korak `swetest` ga sam briše, a `check` upozorava dok nije prazan (dokument 06, `docs/deployment.md`).
+
 Adrese servera su samo u chatu i Hetzner konzoli, ne u repou.
 
 **Urađeno bez servera (4. 11. 2026):**

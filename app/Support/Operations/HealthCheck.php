@@ -26,6 +26,8 @@ use Throwable;
  * - backup_offsite (once BACKUP_OFFSITE_MARKER is set): the copy on the Storage Box
  *   was made within the same hours — deploy/bin/backup-offsite.sh touches the marker
  *   file after every successful copy (Phase 8d).
+ *
+ * Checks named in HEALTH_SKIP are not run and not answered (see skipped()).
  */
 final class HealthCheck
 {
@@ -43,30 +45,47 @@ final class HealthCheck
     public function run(): array
     {
         $checks = [
-            'database' => $this->check('database', fn () => DB::select('select 1') !== []),
-            'cache' => $this->check('cache', function () {
+            'database' => fn () => DB::select('select 1') !== [],
+            'cache' => function () {
                 $value = (string) random_int(1, PHP_INT_MAX);
                 Cache::put('health:probe', $value, 60);
 
                 return Cache::get('health:probe') === $value;
-            }),
-            'engine' => $this->check('engine', fn () => $this->engine->available()),
-            'storage' => $this->check('storage', fn () => $this->storageIsWritable()),
-            'queue' => $this->check('queue', fn () => $this->queueIsMoving()),
-            'scheduler' => $this->check('scheduler', fn () => $this->schedulerIsBeating()),
+            },
+            'engine' => fn () => $this->engine->available(),
+            'storage' => fn () => $this->storageIsWritable(),
+            'queue' => fn () => $this->queueIsMoving(),
+            'scheduler' => fn () => $this->schedulerIsBeating(),
         ];
 
         // Only where backups are set up (BACKUP_KEY): a dev machine has none.
         if (filled(config('astrolabe.backup.key'))) {
-            $checks['backup'] = $this->check('backup', fn () => $this->backupIsRecent());
+            $checks['backup'] = fn () => $this->backupIsRecent();
         }
 
         // Only on the server that copies its backups away (docs/deployment.md, "Backup").
         if (filled(config('astrolabe.backup.offsite_marker'))) {
-            $checks['backup_offsite'] = $this->check('backup_offsite', fn () => $this->offsiteCopyIsRecent());
+            $checks['backup_offsite'] = fn () => $this->offsiteCopyIsRecent();
         }
 
-        return $checks;
+        $results = [];
+
+        foreach (array_diff_key($checks, array_flip(self::skipped())) as $name => $check) {
+            $results[$name] = $this->check($name, $check);
+        }
+
+        return $results;
+    }
+
+    /**
+     * Checks that are off on purpose (HEALTH_SKIP), such as the engine on a
+     * server waiting for the ephemeris licence.
+     *
+     * @return list<string>
+     */
+    public static function skipped(): array
+    {
+        return config('astrolabe.operator.health_skip', []);
     }
 
     /** Written by the scheduler every minute (routes/console.php). */

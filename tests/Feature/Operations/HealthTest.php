@@ -6,6 +6,7 @@ use App\Astrology\Contracts\EphemerisEngine;
 use App\Notifications\OperatorAlert;
 use App\Support\Operations\HealthCheck;
 use App\Support\Operations\OperatorAlerts;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Notifications\AnonymousNotifiable;
 use Illuminate\Support\Facades\DB;
@@ -121,6 +122,49 @@ class HealthTest extends TestCase
         $this->artisan('health:check')->expectsOutputToContain('1 queued job(s) failed')->assertSuccessful();
 
         $this->assertContains('1 queued job failed since the last check.', $this->alerts()[0][2]);
+    }
+
+    public function test_from_the_scheduler_the_email_is_the_only_report(): void
+    {
+        Notification::fake();
+        config(['astrolabe.operator.email' => 'ops@example.com']);
+        $this->app->make(EphemerisEngine::class)->available = false;
+
+        // A failed exit would make the scheduler report it again as a server error.
+        $this->artisan('health:check --scheduled')->expectsOutputToContain('FAILING')->assertSuccessful();
+
+        $alerts = $this->alerts();
+        $this->assertCount(1, $alerts);
+        $this->assertStringContainsString('Health check failing', $alerts[0][1]);
+
+        $scheduled = collect($this->app->make(Schedule::class)->events())
+            ->filter(fn ($event) => str_contains((string) $event->command, 'health:check'));
+        $this->assertCount(1, $scheduled);
+        $this->assertStringContainsString('health:check --scheduled', $scheduled->first()->command);
+    }
+
+    public function test_checks_off_on_purpose_are_not_run_answered_or_emailed(): void
+    {
+        Notification::fake();
+        config(['astrolabe.operator.email' => 'ops@example.com', 'astrolabe.operator.health_skip' => ['engine']]);
+        $this->app->make(EphemerisEngine::class)->available = false;
+
+        $this->getJson('/api/v1/health')
+            ->assertOk()
+            ->assertExactJson(['data' => [
+                'status' => 'ok',
+                'checks' => [
+                    'database' => true,
+                    'cache' => true,
+                    'storage' => true,
+                    'queue' => true,
+                    'scheduler' => true,
+                ],
+            ]]);
+
+        $this->artisan('health:check')->expectsOutputToContain('skipped (HEALTH_SKIP)')->assertSuccessful();
+
+        Notification::assertNothingSent();
     }
 
     public function test_nothing_is_emailed_without_an_operator_address(): void

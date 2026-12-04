@@ -13,10 +13,15 @@ use Illuminate\Support\Facades\DB;
  * operator when one fails or queued jobs have failed since the last run — and
  * once more when everything passes again. A stopped scheduler cannot report
  * itself: that is what an outside monitor on /api/v1/health is for.
+ *
+ * Run by hand it exits 1 while a check fails. From the scheduler (--scheduled)
+ * it exits 0: the email above is the report, and a failed exit would make the
+ * scheduler report it again as a server error (a second email every hour).
  */
 class CheckHealth extends Command
 {
-    protected $signature = 'health:check';
+    protected $signature = 'health:check
+        {--scheduled : Report by email only and exit 0 (the scheduler would report a failed exit again)}';
 
     protected $description = 'Check the database, cache, engine, storage, queue and scheduler; email the operator about problems';
 
@@ -39,6 +44,10 @@ class CheckHealth extends Command
             $this->line(sprintf('%-10s %s', $name, $ok ? 'ok' : 'FAILING'));
         }
 
+        foreach (HealthCheck::skipped() as $name) {
+            $this->line(sprintf('%-10s %s', $name, 'skipped (HEALTH_SKIP)'));
+        }
+
         if ($newFailedJobs > 0) {
             $this->warn("{$newFailedJobs} queued job(s) failed since the last check.");
         }
@@ -53,7 +62,7 @@ class CheckHealth extends Command
             Cache::forever(self::WAS_FAILING, true);
         }
 
-        return $failing === [] ? self::SUCCESS : self::FAILURE;
+        return $failing === [] || $this->option('scheduled') ? self::SUCCESS : self::FAILURE;
     }
 
     /** Failed jobs added since the previous run; the first run only takes note. */

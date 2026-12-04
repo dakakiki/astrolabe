@@ -131,10 +131,16 @@ return [
     | are emailed here (no external error service: nothing leaves the server
     | but the email, and the email names no client). Empty = no emails.
     |
+    | `health_skip` lists health checks that are off on purpose, comma-separated
+    | (HEALTH_SKIP=engine on a server waiting for the ephemeris licence): they
+    | are not run, not in /api/v1/health and not emailed. `provision.sh check`
+    | warns while the list is not empty, and the `swetest` step empties it.
+    |
     */
 
     'operator' => [
         'email' => env('OPERATOR_EMAIL'),
+        'health_skip' => array_values(array_filter(array_map('trim', explode(',', (string) env('HEALTH_SKIP', ''))))),
     ],
 
     /*

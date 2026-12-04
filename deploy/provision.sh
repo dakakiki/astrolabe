@@ -286,7 +286,9 @@ step_swetest() {
     rm -rf "$build"
     set_env "$ENV_FILE" SWETEST_PATH "$SWISSEPH_DIR/swetest"
     set_env "$ENV_FILE" EPHEMERIS_PATH "$SWISSEPH_DIR/ephe"
-    info "swetest and $(find "$SWISSEPH_DIR/ephe" -name '*.se1' | wc -l) data files in $SWISSEPH_DIR."
+    unskip_health "$ENV_FILE" engine
+    (cd "$APP_DIR" && as_user "$DEPLOY_USER" php artisan optimize >/dev/null)
+    info "swetest and $(find "$SWISSEPH_DIR/ephe" -name '*.se1' | wc -l) data files in $SWISSEPH_DIR; the engine health check is on."
 }
 
 step_database() {
@@ -452,6 +454,8 @@ step_check() {
     for key in MAIL_HOST MAIL_USERNAME MAIL_PASSWORD OPERATOR_EMAIL BACKUP_OFFSITE_MARKER; do
         [ -n "$(get_env "$ENV_FILE" "$key")" ] || warn "$key is empty in .env."
     done
+    [ -z "$(get_env "$ENV_FILE" HEALTH_SKIP)" ] ||
+        warn "HEALTH_SKIP=$(get_env "$ENV_FILE" HEALTH_SKIP) in .env: these health checks are off."
     (cd "$APP_DIR" && as_user "$RUN_USER" php artisan health:check) || true
 }
 

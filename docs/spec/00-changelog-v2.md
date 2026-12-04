@@ -520,6 +520,13 @@ Korisnik: „imam utisak da su nešto menjali“. Ugovor je sada „Edition Sept
 - 11: „Detalji odluke“ — dopuna ugovora, licenca pre puštanja umesto pre zatvorene bete, link na aktuelno izdanje preko stranice sa cenom.
 - Van specifikacije: STATUS (stavka 23, „Stanje 3. 12. 2026“), `docs/deployment.md` (lista pre puštanja).
 
+## Health check: bez duplog mejla, provere isključene namerno (4. 12. 2026)
+
+Korisnik: „celu noć su stizali mejlovi — Health check failing i Server error: Exception“. Engine na serveru ne prolazi dok se ne kupi licenca, pa je `health:check` svakog sata slao upozorenje, a scheduler je neuspeh komande prijavio još jednom kao serversku grešku. Sada `health:check --scheduled` iz scheduler-a završava bez greške (ručno pokretanje i dalje vraća 1), a `HEALTH_SKIP` (lista, npr. `engine`) isključuje proveru: ne radi se, nije u `/api/v1/health` i ne šalje mejl. Korak `swetest` briše `engine` iz liste, a `provision.sh check` upozorava dok lista nije prazna.
+
+- 06: prijava grešaka — `--scheduled` i `HEALTH_SKIP`.
+- Van specifikacije: `CheckHealth`, `HealthCheck`, `config/astrolabe.php`, `routes/console.php`, `HealthTest`, `.env.example`, `deploy/` (`unskip_health`, koraci `swetest` i `check`, `env.template`, CI provera), `docs/deployment.md`, STATUS.
+
 ## Nedostaje dokument 08
 
 U poslatom materijalu nema dokumenta između 07 i 09. Ako postoji, treba ga uskladiti sa ovim izmenama — posebno ako se tiče notifikacija ili izveštaja.

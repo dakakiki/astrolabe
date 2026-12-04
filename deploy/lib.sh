@@ -161,3 +161,10 @@ set_env() {
     chmod --reference="$file" "$tmp"
     mv -f "$tmp" "$file"
 }
+
+# Takes one name out of HEALTH_SKIP (health checks that are off on purpose) and
+# keeps the others: the swetest step turns the engine check back on.
+unskip_health() {
+    local file=$1 name=$2
+    set_env "$file" HEALTH_SKIP "$(get_env "$file" HEALTH_SKIP | tr -d ' ' | tr ',' '\n' | { grep -vx -e "$name" -e '' || true; } | paste -sd, -)"
+}
