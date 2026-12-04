@@ -554,6 +554,7 @@ Korisnik je iz odloženih funkcija izabrao javnu stranicu za zakazivanje. Odluke
 - 07: red u tabeli paketa (Professional i Studio, više ne „Kasnije“).
 - 02: „Posle MVP-a“ i nov odeljak na kraju dokumenta.
 - Van specifikacije: `PublicBookingController`, `PublicBooking`, `ConfirmPublicBooking`, `PublicBookingRequest`, `PublicBookingConfirmation`, `BookAppointment` (izvor rezervacije), `PublicBookPage.vue`, `BookingRequestPage.vue`, Settings → Booking; `DeletePractice` i `Retention`; testovi `PublicBookingTest` i dopune; CLAUDE.md, STATUS.
+- Pravni tekstovi (`2026-12-04`, korisnik: „updejtuj“): Privacy Policy (pasus o javnoj stranici u uvodu) i DPA (uvod, tačke 2, 3 i 10, Prilozi 1 i 2) navode podatke osobe pre nego što postane klijent i rok od jednog dana; `docs/legal-review.md`, pitanja 37–38.
 
 ## Nedostaje dokument 08
 

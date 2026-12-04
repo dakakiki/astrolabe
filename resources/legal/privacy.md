@@ -1,11 +1,13 @@
 ---
 title: Privacy Policy
-updated: 2026-12-02
+updated: 2026-12-04
 ---
 
 This policy explains what personal data AstroLabe keeps about **you as its user** — the astrologer with an account — and about visitors to its website and pages, why, for how long, and what rights you have.
 
 **Your clients' data is different.** The data you keep about your own clients — including what they see and do in your client portal — belongs to your practice: you are its controller and we process it only on your behalf, as set out in the [Data Processing Agreement](/legal/dpa). If you are an astrologer's client, please contact your astrologer about your data; if you write to us, we will pass your request on to them.
+
+**A practice's public booking page.** An astrologer may switch on a public booking page in AstroLabe (portal.astrolabepractice.com/book/…), where someone who is not yet their client can ask for an appointment. That person gives their first name, an optional last name, their email address and an optional message, and chooses a service, a time, whether to meet online or in person, and their time zone; the request also records the IP address and browser it came from. Nothing reaches the practice until the person confirms their email address with the link or the code we send them, which works for 30 minutes. The email carries the practice, the service and the time — not the person's name or message. The request itself, with the IP address and browser, is deleted **one day** after it was made, whether it was confirmed or not; to limit misuse, the IP address is also held for an hour to count requests from one connection, and the security record that a request was made or confirmed (time, IP address, browser, the service — without the name, email address or message) is kept for 12 months, like the other security records. Once the person confirms, they become the practice's client. For all of this the practice is the controller and we act on its behalf, as set out in the [Data Processing Agreement](/legal/dpa); questions go to the practice.
 
 ## 1. Who is responsible
 

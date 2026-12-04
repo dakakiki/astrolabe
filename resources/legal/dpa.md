@@ -1,9 +1,9 @@
 ---
 title: Data Processing Agreement
-updated: 2026-12-02
+updated: 2026-12-04
 ---
 
-This Data Processing Agreement ("DPA") is part of the [Terms of Service](/legal/terms) between you, the astrologer who uses AstroLabe for their practice ("you", the **controller**), and **Davor Kikindjanin**, an individual (natural person) living in the Republic of Serbia, Ive Lole Ribara 15, Melenci, Serbia ("the Provider", "we", the **processor**). AstroLabe is not run by a company: the Provider runs it personally. This DPA applies to the personal data of your clients and of the people connected to them that you keep in AstroLabe, including the client portal, and fulfils Article 28 of the EU General Data Protection Regulation (GDPR) and Article 45 of the Serbian Law on Personal Data Protection (ZZPL). Terms such as *personal data*, *processing*, *controller*, *processor*, *data subject* and *personal data breach* have the meaning given in those laws.
+This Data Processing Agreement ("DPA") is part of the [Terms of Service](/legal/terms) between you, the astrologer who uses AstroLabe for their practice ("you", the **controller**), and **Davor Kikindjanin**, an individual (natural person) living in the Republic of Serbia, Ive Lole Ribara 15, Melenci, Serbia ("the Provider", "we", the **processor**). AstroLabe is not run by a company: the Provider runs it personally. This DPA applies to the personal data of your clients and of the people connected to them that you keep in AstroLabe, including the client portal and your public booking page, and fulfils Article 28 of the EU General Data Protection Regulation (GDPR) and Article 45 of the Serbian Law on Personal Data Protection (ZZPL). Terms such as *personal data*, *processing*, *controller*, *processor*, *data subject* and *personal data breach* have the meaning given in those laws.
 
 ## 1. Subject matter and duration
 
@@ -11,14 +11,14 @@ We process personal data on your behalf to provide AstroLabe. The details — wh
 
 ## 2. Your instructions
 
-- We process the personal data only on your documented instructions. The Terms, this DPA and what you do with the app's features are your instructions: entering, changing, exporting or deleting data; inviting clients to the client portal and choosing what to share with them; setting your booking rules; and choosing which reminders and notices are sent to you and to your clients. Further instructions can be given by email to [hello@astrolabepractice.com](mailto:hello@astrolabepractice.com).
+- We process the personal data only on your documented instructions. The Terms, this DPA and what you do with the app's features are your instructions: entering, changing, exporting or deleting data; inviting clients to the client portal and choosing what to share with them; setting your booking rules and switching your public booking page on or off; and choosing which reminders and notices are sent to you and to your clients. Further instructions can be given by email to [hello@astrolabepractice.com](mailto:hello@astrolabepractice.com).
 - We do not process the data for our own purposes: we do not analyse, sell, rent or use it for advertising or to train models.
 - If the law requires us to process the data in another way, we will tell you before we do, unless the law forbids that.
 - We will tell you if, in our opinion, an instruction infringes data protection law.
 
 ## 3. Your responsibilities
 
-You are responsible for the lawfulness of the processing: that you have a legal basis for each client's data, that you inform your clients (Articles 13 and 14 GDPR) — including the clients you invite to the client portal — that you obtain explicit consent or have another condition where you keep special categories of data (for example health information in notes), and that you keep only what you need. You keep your account secure and decide who in your practice has access.
+You are responsible for the lawfulness of the processing: that you have a legal basis for each client's data, that you inform your clients (Articles 13 and 14 GDPR) — including the clients you invite to the client portal and the people who ask for a time on your public booking page — that you obtain explicit consent or have another condition where you keep special categories of data (for example health information in notes), and that you keep only what you need. You keep your account secure and decide who in your practice has access.
 
 ## 4. Confidentiality
 
@@ -53,6 +53,7 @@ Your data is stored and backed up on servers in Germany (European Union), operat
 - When your trial or plan ends without a new plan, the practice becomes read-only and the data is kept for **90 days**; the practice is then scheduled for deletion and deleted for good 30 days later, unless you choose a plan before then (see the Terms, section 10).
 - A client you delete permanently is removed at once, together with their client portal account if they have no access to another practice. Other deleted items are removed for good 30 days after deletion. Files are removed from the disk together with their records.
 - Client portal: single-use sign-in links and codes are removed a day after they are used or expire; finished invitations after 30 days; portal sessions, and the notification subscriptions of their devices, after 30 days without activity; a portal account with no access to any practice 30 days after its last access ended.
+- Public booking page: a request — the name, email address, message, service, time, place and time zone the person gave, and the IP address and browser it came from — is removed a day after it was made, whether or not it was confirmed; the link and code that confirm it work for 30 minutes. Once confirmed, the person is your client and their data is kept like that of your other clients.
 - Encrypted backups, including the copy on separate storage, are kept for 14 days and are not changed; deleted data therefore disappears from them at the latest 14 days after it was deleted.
 - If the Provider dies or becomes permanently unable to run the Service, the person named for that case in the Terms (section 12), bound to confidentiality, tells you, keeps the export of your data available for at least **30 days** and then has the data deleted as above — and does nothing else with it.
 - We keep nothing else, unless the law requires us to keep it.
@@ -67,7 +68,7 @@ Liability is governed by the Terms, without limiting what each party owes to dat
 
 ## Annex 1 — Details of the processing
 
-**Data subjects.** Your clients and prospective clients; people connected to them whom you record (for example partners, children, parents); clients you invite to the client portal, as its users; and, when teams arrive, the members of your practice.
+**Data subjects.** Your clients and prospective clients; people connected to them whom you record (for example partners, children, parents); clients you invite to the client portal, as its users; people who ask for a time on your public booking page, before they become your clients; and, when teams arrive, the members of your practice.
 
 **Personal data.** As you, or your clients in the client portal, enter it:
 
@@ -80,22 +81,23 @@ Liability is governed by the Terms, without limiting what each party owes to dat
 - payments you received from clients — amount, currency, date, method, reference;
 - links between people and tags;
 - client portal: the client's email address, the name they are greeted by, time zone, a phone number they change themselves, their sign-in sessions (IP address, browser, last activity), when they last visited, which notices they want by email or push, messages they write with a booking or a cancellation, and, for each device on which they turn notifications on, the device's subscription address and keys, a description of the browser and when the last notification was sent;
+- public booking page: what a person enters when asking for a time — first name, last name, email address, a message, the service, time and place (online or in person) chosen, and their time zone — and the IP address and browser the request came from;
 - notices about events in your practice shown to you in the app.
 
-**Special categories.** Notes, files and the messages clients write with a booking may contain information about health, religious or philosophical beliefs, sex life or sexual orientation, if you or they write it there. AstroLabe does not ask for it.
+**Special categories.** Notes, files and the messages clients and other people write with a booking, including on your public booking page, may contain information about health, religious or philosophical beliefs, sex life or sexual orientation, if you or they write it there. AstroLabe does not ask for it.
 
-**Nature and purpose.** Storing, organising, displaying, calculating, searching, exporting, backing up and deleting the data; sending you reminders and notices; giving the clients you invite access to the client portal and sending them the emails and push notifications about their appointments that you and they choose — so that you can run your astrology practice; and keeping the Service secure and working.
+**Nature and purpose.** Storing, organising, displaying, calculating, searching, exporting, backing up and deleting the data; sending you reminders and notices; giving the clients you invite access to the client portal and sending them the emails and push notifications about their appointments that you and they choose; showing your public booking page, if you switch it on, and confirming the email address of whoever asks for a time there — so that you can run your astrology practice; and keeping the Service secure and working.
 
 **Duration.** For the term of the Terms, then as in section 10.
 
 ## Annex 2 — Technical and organisational measures
 
 - **Encryption:** connections only over HTTPS (TLS); backups encrypted (XChaCha20-Poly1305) with a key kept apart from the server; two-factor secrets encrypted in the database; push notifications encrypted for the receiving device.
-- **Access to accounts:** passwords stored only as strong one-way hashes and checked against known leaked passwords; optional two-factor sign-in with recovery codes; limits on sign-in attempts and on requests; sessions that end, and can be ended on other devices. Clients sign in to the client portal with single-use links or codes sent to their email address, on a separate address with its own sessions.
+- **Access to accounts:** passwords stored only as strong one-way hashes and checked against known leaked passwords; optional two-factor sign-in with recovery codes; limits on sign-in attempts and on requests; sessions that end, and can be ended on other devices. Clients sign in to the client portal with single-use links or codes sent to their email address, on a separate address with its own sessions. Someone who asks for a time on a public booking page confirms their email address with a single-use link or code before anything reaches you, and requests are limited per email address, connection and practice.
 - **Separation:** every practice's data is kept apart in the database, and every request is checked against the practice it belongs to; files are stored privately and downloaded only by authorised people; in the client portal a client sees only what their practice shares with them.
-- **Accountability:** an audit log of sign-ins, account changes, exports, downloads, deletions, client portal access and every view or action by the operator's administration (kept 12 months); the operator's administration requires two-factor sign-in and sees metadata only.
-- **Data minimisation:** location and camera metadata removed from uploaded images; emails to you carry times and links only, never client names; push notifications show no practice name, service or message; error reports to the operator carry no message text or client data.
-- **Retention:** deleted items removed for good after 30 days, files with them; exports deleted after 7 days; notices in the app after 90 days; logs rotated after 14 days; the further periods in section 10.
+- **Accountability:** an audit log of sign-ins, account changes, exports, downloads, deletions, client portal access, requests on public booking pages (without the name, email address or message) and every view or action by the operator's administration (kept 12 months); the operator's administration requires two-factor sign-in and sees metadata only.
+- **Data minimisation:** location and camera metadata removed from uploaded images; emails to you carry times and links only, never client names; the email confirming a request from a public booking page carries the practice, service and time, never the person's name or message; push notifications show no practice name, service or message; error reports to the operator carry no message text or client data.
+- **Retention:** deleted items removed for good after 30 days, files with them; exports deleted after 7 days; requests from public booking pages after a day; notices in the app after 90 days; logs rotated after 14 days; the further periods in section 10.
 - **Availability:** daily encrypted backups (14 kept), with a copy on separate storage, and regular test restores; monitoring of the application, the queue and the backups, with alerts to the operator.
 - **Servers:** in data centres in Germany with physical access control (by the sub-processor); firewall allowing only web traffic and administrative access by key; security updates applied automatically; software dependencies checked for known vulnerabilities on every change.
 - **Application security:** content security policy and other protective headers; uploaded files checked by their content; no third-party trackers; no third-party scripts, except our reseller's checkout, which loads only when you open it to pay for your plan and receives no client data.

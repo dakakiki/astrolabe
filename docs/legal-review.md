@@ -120,6 +120,15 @@ U nacrte je odatle uneto: odvojen ugovor o usluzi i kupovina kod Freemius-a (Ter
 
 **Odgovori korisnika (2. 12. 2026):** pravnika nema i tekstovi idu kako su napisani; adresa Ive Lole Ribara 15, Melenci (31); licenca Swiss Ephemeris na lično ime, a PayPal se nigde ne pominje (30); predstavnika u EU nema (2 i 35); izmena tekstova bez obaveštenja i ponovnog prihvatanja (samo novi datum). Osoba za kontinuitet (33) se imenuje privatno, van tekstova. Pitanja 1, 3–29, 30 (registracija delatnosti i porez), 32, 34 i 36 ostaju otvorena kao rizik.
 
+### Javna stranica za zakazivanje (4. 12. 2026)
+
+Astrolog (Professional, portal otvoren, zakazivanje uključeno) može da uključi javnu stranicu `portal.astrolabepractice.com/book/<slug>`. Osoba koja još nije klijent bira uslugu, vreme, online / uživo i zonu, upisuje ime (prezime nije obavezno), mejl i poruku (nije obavezna); zahtev beleži IP adresu i pregledač. Ništa ne ide praksi dok osoba ne potvrdi adresu linkom ili kodom iz mejla (30 minuta; mejl navodi praksu, uslugu i vreme, bez imena i poruke). Zahtev se briše **dan** posle nastanka, potvrđen ili ne; IP se sat vremena drži u brojaču zahteva (ograničenja po adresi, IP-u i praksi); audit log beleži zahtev i potvrdu (vreme, IP, pregledač, usluga — bez imena, mejla i poruke) 12 meseci. Posle potvrde osoba je klijent prakse (Lead) sa pristupom portalu, a zahtev termin koji astrolog ručno potvrđuje.
+
+Upisano u tekstove (`2026-12-04`, korisnik: „updejtuj“): **Privacy** — pasus „A practice's public booking page“ u uvodu (podaci, rokovi, rukovalac je praksa); **DPA** — uvod, tačke 2 (uputstvo: uključivanje stranice), 3 (obaveštavanje i tih osoba), 10 (rok od dana), Prilog 1 (osobe, podaci, posebne vrste u poruci, svrha) i Prilog 2 (potvrda adrese, ograničenja, audit, mejl bez imena i poruke, rok). Pitanja:
+
+37. **Ko je rukovalac pre potvrde:** tekstovi kažu da je i za nepotvrđen zahtev rukovalac praksa, a pružalac obrađivač. Osoba u tom trenutku nema nikakav odnos sa praksom, a praksa nepotvrđen zahtev ne vidi. Da li je to u redu, ili je pružalac za taj dan (i za audit zapis od 12 meseci) sam rukovalac?
+38. **Obaveštenje na samoj stranici (čl. 13):** stranica ima jednu rečenicu (ime, mejl i poruka idu praksi, osoba postaje njen klijent sa pristupom portalu), ali ne i link na obaveštenje o privatnosti; potpuno obaveštenje je obaveza prakse (DPA 3). Treba li link (na tekst prakse ili na Privacy Policy pružaoca)?
+
 ## Šta tekst ne sme da sadrži
 
 Ugovor o licenci za Swiss Ephemeris (tačka 9) zabranjuje da se u vezi sa softverom pominju firma nosilac prava i autori biblioteke. Pravni tekstovi zato ne navode biblioteku za proračun. Test `LegalDocumentsTest` proverava da se ta imena ne pojave.
