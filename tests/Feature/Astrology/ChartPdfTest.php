@@ -305,7 +305,7 @@ class ChartPdfTest extends TestCase
         $this->pdf("clients/{$client}/chart/pdf")->assertOk();
         $this->assertSame(PracticeLogo::dataUri($practice), end($this->documents)['logo']);
 
-        // A PNG needs GD (dompdf reads it with GD); WebP never goes in.
+        // A PNG or WebP needs GD (dompdf reads both with it); without GD the name stands in.
         $practice->forceFill(['logo_path' => $practice->id.'/branding/logo-b.png'])->save();
         $disk->put($practice->logo_path, 'png bytes');
         $this->assertSame('data:image/png;base64,'.base64_encode('png bytes'), PracticeLogo::dataUri($practice, withGd: true));
@@ -313,7 +313,8 @@ class ChartPdfTest extends TestCase
 
         $practice->forceFill(['logo_path' => $practice->id.'/branding/logo-c.webp'])->save();
         $disk->put($practice->logo_path, 'webp bytes');
-        $this->assertNull(PracticeLogo::dataUri($practice, withGd: true));
+        $this->assertSame('data:image/webp;base64,'.base64_encode('webp bytes'), PracticeLogo::dataUri($practice, withGd: true));
+        $this->assertNull(PracticeLogo::dataUri($practice, withGd: false));
 
         // A logo whose file went missing.
         $practice->forceFill(['logo_path' => $practice->id.'/branding/logo-d.svg'])->save();

@@ -485,7 +485,7 @@ before starting a phase. The user communicates in Serbian.
 - Colours are the day theme (`PdfPalette`, copied from `tokens.css`; aspect styles from the `.asp-*`
   rules) and the names come from `lang/en/pdf.php` (copied from `en.json`); `ChartPdfSupportTest` keeps
   all of them equal. The practice's logo goes in as a data URI (`PracticeLogo::dataUri`): SVG always,
-  PNG only where PHP has GD, never WebP.
+  PNG and WebP only where PHP has GD (dompdf reads both through it).
 - The SPA downloads through `lib/download.js` (`downloadFile`); `lib/http` reads the JSON of a refusal
   out of a Blob response, so the plan's 403 shows its toast as for any request. `ChartPdfButton` keeps
   its place on a plan without PDFs (lock icon; pressing it leads to Plan & billing).

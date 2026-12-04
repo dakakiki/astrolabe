@@ -535,6 +535,7 @@ Korisnik je, dok se čeka licenca, izabrao odložene funkcije koje ne zavise od 
 - 07: tabela paketa (PDF više nije „kasnije“), trial bez PDF-a, zaključano dugme u interfejsu.
 - 11: „Izvoz karte u PDF“ — rute, izgled, tehnika, logo, šta nije u obimu.
 - Van specifikacije: `App\Support\ChartPdf` (dompdf, SVG točak u PHP-u, paleta i imena kopirani iz SPA-a), `MakesChartPdf` i nove akcije kontrolera, `PlanFeature::ChartPdf`, `PracticeLogo::dataUri`, `resources/views/pdf/`, `lang/en/pdf.php`, `ChartPdfButton`, `lib/download.js` (i fakture i CSV uplata idu kroz njega), `lib/http` čita JSON odbijanja iz Blob-a; testovi `ChartPdfTest`, `ChartPdfSupportTest`, `PlanFeaturesTest`, `download.test.js`, `subscription.test.js`; CLAUDE.md („Chart PDF“), STATUS.
+- Dopuna istog dana: WebP logo ulazi u PDF kao i PNG — oba samo ako PHP na serveru ima GD (dompdf ih čita preko njega); bez GD-a stoji ime prakse. 11 („Logo“), CLAUDE.md, STATUS.
 
 ## Nedostaje dokument 08
 
