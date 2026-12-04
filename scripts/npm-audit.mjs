@@ -5,16 +5,9 @@
 //   node scripts/npm-audit.mjs
 import { spawnSync } from 'node:child_process';
 
-const ACCEPTED = {
-    // Accepted 18 Nov 2026 by the user (no fixed picomatch version existed yet).
-    'GHSA-fc5q-39xc-vjpf': {
-        until: '2026-12-31',
-        why:
-            'picomatch ReDoS through repeated extglobs; only build tools use it (Vite, the file-routing ' +
-            "plugin in vue-router's package, which the app does not use) with the project's own patterns — " +
-            'none of it reaches the browser bundle or runs on the server',
-    },
-};
+// Each entry: 'GHSA-…': { until: 'YYYY-MM-DD', why: '…' }, added only with the user's OK.
+// (GHSA-fc5q-39xc-vjpf, picomatch, was accepted from 18 Nov 2026 until the fix arrived on 4 Dec 2026.)
+const ACCEPTED = {};
 
 const FAILING = new Set(['high', 'critical']);
 

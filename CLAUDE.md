@@ -292,8 +292,8 @@ before starting a phase. The user communicates in Serbian.
 - CI audits production dependencies: `composer audit --no-dev` and `node scripts/npm-audit.mjs`
   (`npm audit --omit=dev`, high/critical fail). An advisory with no fix that cannot reach the
   browser or the server may go into the script's `ACCEPTED` list — only with the user's OK, a
-  reason and a last day (it fails again after that day). Since 18 Nov 2026: picomatch
-  GHSA-fc5q-39xc-vjpf until 31 Dec 2026 (build tools only).
+  reason and a last day (it fails again after that day). The list is empty since 4 Dec 2026
+  (picomatch GHSA-fc5q-39xc-vjpf, accepted from 18 Nov, got its fix).
 - Tests that `travelTo()` a fixed date must not let the wall clock in: a value Laravel computes
   from the test clock (cookie expiry, session age) compared with `time()` breaks the test a month
   later. `InteractsWithPortal` checks the portal cookie's expiry on the test clock for that reason.
