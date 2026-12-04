@@ -374,7 +374,10 @@ Hosting i produkcija se od 4. 11. 2026 vode u **posebnoj sesiji**, odvojeno od f
   - Folder `storage/app/private/attachments` aplikacija pravi tek pri prvom upload-u, pa je health javljao `storage: false`. Sada ga pravi `fix_permissions`.
   - Veličine MariaDB-a i PHP-FPM-a se od sada računaju iz RAM-a (`deploy/lib.sh`, korak `memory` posle rescale-a).
 - **Sledeće:**
-  - korisnik uvozi sajt;
+  - ~~korisnik uvozi sajt~~ — urađeno 4. 12. 2026 (sesija „WebSite“, koja od tada vodi izmene živog sajta):
+    - sajt je na Webhosting-u preko All-in-One WP Migration, zajedno sa temom; lokalno je tema sada prava fascikla, ne junction (repo sajta, `tools/sync-theme.ps1`);
+    - provereno spolja: HTTPS i `www` → apex (i na `/legal/*`), tema, dugmad Buy → Freemius checkout (Solo, Professional), pravne strane iz API-ja aplikacije, footer „AstroLabe Practice“, konzola bez grešaka;
+    - posle uvoza: Permalinks sačuvani, ACF bez „Sync available“ (uklonjene duplirane grupe polja), obrisani AIOWM i njegov backup, Akismet i Hello Dolly; „Discourage search engines“ ostaje do puštanja; novu lozinku admina postavlja korisnik;
   - Storage Box i `offsite`;
   - UptimeRobot (korisnik), TLS ocena (uz OK);
   - posle licence `swetest`, `ephemeris:benchmark` i merenje pretrage mesta;
