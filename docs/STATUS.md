@@ -378,6 +378,7 @@ Hosting i produkcija se od 4. 11. 2026 vode u **posebnoj sesiji**, odvojeno od f
     - sajt je na Webhosting-u preko All-in-One WP Migration, zajedno sa temom; lokalno je tema sada prava fascikla, ne junction (repo sajta, `tools/sync-theme.ps1`);
     - provereno spolja: HTTPS i `www` → apex (i na `/legal/*`), tema, dugmad Buy → Freemius checkout (Solo, Professional), pravne strane iz API-ja aplikacije, footer „AstroLabe Practice“, konzola bez grešaka;
     - posle uvoza: Permalinks sačuvani, ACF bez „Sync available“ (uklonjene duplirane grupe polja), obrisani AIOWM i njegov backup, Akismet i Hello Dolly; „Discourage search engines“ ostaje do puštanja; novu lozinku admina postavio je korisnik (posle svakog uvoza ponovo, jer uvoz donosi lokalnu);
+    - SEO (isti dan): Yoast SEO je podešen na samom živom sajtu: organizacija „AstroLabe Practice“ sa logom, slika za deljenje, naslov i opis naslovne, sitemap, pravne strane indeksirane. Izmene teme od sada idu na živi kao zip, jer bi pun AIOWM uvoz pregazio Yoast podešavanja. Za dan puštanja: isključiti „Discourage search engines“, pa verifikacija u Google Search Console i Bing Webmaster Tools;
   - Storage Box i `offsite`;
   - UptimeRobot (korisnik), TLS ocena (uz OK);
   - posle licence `swetest`, `ephemeris:benchmark` i merenje pretrage mesta;
