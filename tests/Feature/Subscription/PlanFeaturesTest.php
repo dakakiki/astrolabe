@@ -22,7 +22,7 @@ use Tests\TestCase;
 
 /**
  * What the trial and each plan allow (docs/spec/07, "Raspored funkcija po paketima"):
- * the trial has branding only, Solo the chart snapshot only, Professional everything —
+ * the trial has branding only, Solo the chart snapshot only, Professional everything (chart PDFs too) —
  * also while a failed payment's grace or a cancelled period runs. Without Professional
  * the portal is paused, not revoked: no sign-in, booking or email to clients, and the
  * same link opens again with the plan.
@@ -31,14 +31,14 @@ class PlanFeaturesTest extends TestCase
 {
     use BooksInThePortal, RefreshDatabase;
 
-    /** [portal, branding, chart_snapshot] */
+    /** [portal, branding, chart_snapshot, chart_pdf] */
     private const STATES = [
-        'trial' => [false, true, false],
-        'solo' => [false, false, true],
-        'professional' => [true, true, true],
-        'professional, payment failed, in grace' => [true, true, true],
-        'professional, cancelled, period running' => [true, true, true],
-        'solo, cancelled, period running' => [false, false, true],
+        'trial' => [false, true, false, false],
+        'solo' => [false, false, true, false],
+        'professional' => [true, true, true, true],
+        'professional, payment failed, in grace' => [true, true, true, true],
+        'professional, cancelled, period running' => [true, true, true, true],
+        'solo, cancelled, period running' => [false, false, true, false],
     ];
 
     protected function setUp(): void
@@ -110,7 +110,7 @@ class PlanFeaturesTest extends TestCase
         ])->assertCreated()->json('data.id');
 
         foreach (array_keys(self::STATES) as $i => $state) {
-            [$portal, $branding, $snapshot] = self::STATES[$state];
+            [$portal, $branding, $snapshot, $pdf] = self::STATES[$state];
             $this->inState($state);
             $engineCalls = app(EphemerisEngine::class)->calls;
             // A colour of its own each time: branding sent back unchanged is not a change.
@@ -121,12 +121,22 @@ class PlanFeaturesTest extends TestCase
                 'portal' => $portal,
                 'branding' => $branding,
                 'chart_snapshot' => $snapshot,
+                'chart_pdf' => $pdf,
             ]);
 
             // Inviting again only sends a new link while the first is unanswered.
             $this->assertFeature($portal, $this->api('POST', "clients/{$vera}/portal/invitation"), 'portal', $state);
             $this->assertFeature($branding, $this->api('PATCH', 'workspace', ['brand_color' => $colour]), 'branding', $state);
             $this->assertFeature($snapshot, $this->api('POST', "consultations/{$consultation}/chart"), 'chart_snapshot', $state);
+
+            if (! $pdf) {
+                // Refused before the engine, as the snapshot; allowed, it is a PDF (ChartPdfTest).
+                $calls = app(EphemerisEngine::class)->calls;
+                $this->assertFeature(false, $this->api('GET', "clients/{$vera}/chart/pdf"), 'chart_pdf', $state);
+                $this->assertSame($calls, app(EphemerisEngine::class)->calls, $state);
+            } else {
+                $this->api('GET', "clients/{$vera}/chart/pdf")->assertOk()->assertHeader('Content-Type', 'application/pdf');
+            }
 
             if (! $snapshot) {
                 // Refused before the engine: the trial's calculations are not spent on it.

@@ -211,6 +211,12 @@ class RouteProtectionTest extends TestCase
             'api/v1/related-people/{relatedPerson}/transits GET|HEAD',
             'api/v1/sky GET|HEAD',
             'api/v1/consultations/{consultation}/chart POST',
+            // The same charts as PDFs (Professional).
+            'api/v1/clients/{client}/chart/pdf GET|HEAD',
+            'api/v1/clients/{client}/transits/pdf GET|HEAD',
+            'api/v1/clients/{client}/synastry/pdf GET|HEAD',
+            'api/v1/related-people/{relatedPerson}/chart/pdf GET|HEAD',
+            'api/v1/related-people/{relatedPerson}/transits/pdf GET|HEAD',
         ], $limited);
     }
 

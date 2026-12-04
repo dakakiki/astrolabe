@@ -224,6 +224,10 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
                     Route::get('/clients/{client}/transits', [ClientTransitController::class, 'show'])->name('clients.transits');
                     // Another person's chart laid over the client's, with the composite (Phase 7e).
                     Route::get('/clients/{client}/synastry', [ClientSynastryController::class, 'show'])->name('clients.synastry');
+                    // The same three as PDFs (Professional; App\Support\ChartPdf\ChartPdf).
+                    Route::get('/clients/{client}/chart/pdf', [ClientChartController::class, 'pdf'])->name('clients.chart.pdf');
+                    Route::get('/clients/{client}/transits/pdf', [ClientTransitController::class, 'pdf'])->name('clients.transits.pdf');
+                    Route::get('/clients/{client}/synastry/pdf', [ClientSynastryController::class, 'pdf'])->name('clients.synastry.pdf');
                 });
                 Route::post('/clients/{client}/archive', [ClientArchiveController::class, 'store'])->name('clients.archive');
                 Route::delete('/clients/{client}/archive', [ClientArchiveController::class, 'destroy'])->name('clients.restore');
@@ -259,6 +263,10 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
                         ->name('related-people.chart');
                     Route::get('/related-people/{relatedPerson}/transits', [RelatedPersonTransitController::class, 'show'])
                         ->name('related-people.transits');
+                    Route::get('/related-people/{relatedPerson}/chart/pdf', [RelatedPersonChartController::class, 'pdf'])
+                        ->name('related-people.chart.pdf');
+                    Route::get('/related-people/{relatedPerson}/transits/pdf', [RelatedPersonTransitController::class, 'pdf'])
+                        ->name('related-people.transits.pdf');
                 });
                 Route::post('/related-people/{relatedPerson}/convert', [RelatedPersonConversionController::class, 'store'])
                     ->name('related-people.convert');

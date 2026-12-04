@@ -1,5 +1,6 @@
 import axios from 'axios';
 
+import { blobErrorData } from './download';
 import { REFUSAL_CODES } from './subscription';
 
 // First-party SPA auth goes through Sanctum's cookie session (doc 03):
@@ -47,6 +48,11 @@ http.interceptors.response.use(
     async (error) => {
         const status = error.response?.status;
         const config = error.config ?? {};
+
+        // A file request (a chart PDF …) gets its refusal as a Blob: read the JSON inside.
+        if (error.response && config.responseType === 'blob') {
+            error.response.data = await blobErrorData(error.response.data);
+        }
 
         // An expired CSRF token: fetch a fresh one and repeat the request once.
         if (status === 419 && !config._retriedAfterCsrf) {

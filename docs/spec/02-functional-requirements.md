@@ -184,6 +184,8 @@ Detaljna specifikacija: `11-astrology-calculation-module.md`.
 
 > Status posle Faze 5 (24. 9. 2026): uglovi (ASC, MC, DSC, IC; Vertex u podacima), 12 kuspida u deset sistema kuća, aspekti sa orbima po workspace-u, SVG točak, tabele pozicija sa kućama, kuspida i aspekata, i snimak sa svim tim na konsultaciji. Podrazumevani sistem kuća je sa workspace-a; na ekranu karte može se izabrati drugi, samo za taj prikaz (svaki sistem je zaseban keširan proračun). Izvoz u PDF ostaje za Fazu 9.
 
+> Izvoz u PDF (4. 12. 2026): dugme „PDF“ u zaglavlju natalne karte (klijent i povezana osoba), tranzita i sinastrije preuzima ono što je na ekranu — točak, tabele, napomene, ime, logo i boju prakse, i čime je karta izračunata. Karta je u izabranom sistemu kuća, tranziti za prikazani trenutak, sinastrija ili kompozit za izabranu osobu. Samo u Professional paketu (dokument 07); u Solo paketu i trialu dugme ima katanac i vodi na Plan & billing. Detalji su u dokumentu 11, „Izvoz karte u PDF“.
+
 ### P1 — tranziti
 
 - trenutne planetarne pozicije u odnosu na natalnu kartu;
@@ -234,7 +236,7 @@ Dodato 25. 9. 2026: prototip je imao tab „Synastry“ na profilu klijenta i �
 > - Kuće: planete i uglovi druge osobe u kućama klijenta i obrnuto (prototip je imao samo pozicije druge osobe).
 > - Kompozit: svaka tačka na sredini kraćeg luka između iste tačke u dve karte. Kuće su sredine odgovarajućih kuspida (mere se od prve kuće svake karte, pa ostaju u redu), kod Whole Sign-a znakovi od kompozitnog ascendenta, a kada su karte nacrtane u različitim sistemima (jedna iznad polarnog kruga) — Porphyry iz kompozitnih uglova. MC je na strani koja ostaje iznad kompozitnog horizonta. Aspekti unutar kompozita po natalnim orbima.
 > - Nepoznato vreme jedne osobe: bez njenih uglova i kuća, njen Mesec je izostavljen iz kontakata i nacrtan kao opseg; kompozit tada nema uglove ni kuće, a Mesec mu je opseg (pola zbira oba opsega).
-> - Računa se na serveru pri svakom zahtevu iz dve keširane natalne karte, bez sopstvenog poziva engine-a, i ne čuva se; nema stavke na vremenskoj liniji. Izvoz u PDF i prilaganje poređenja konsultaciji su kasnije (Faza 9).
+> - Računa se na serveru pri svakom zahtevu iz dve keširane natalne karte, bez sopstvenog poziva engine-a, i ne čuva se; nema stavke na vremenskoj liniji. Prilaganje poređenja konsultaciji je kasnije (Faza 9); izvoz u PDF postoji od 4. 12. 2026 (vidi P0 — natalna karta).
 
 ### Kasnije
 

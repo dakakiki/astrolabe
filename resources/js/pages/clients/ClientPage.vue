@@ -453,6 +453,7 @@ function deleted() {
                 :name="client.full_name"
                 selectable
                 :busy="switchingHouses"
+                :pdf="`/clients/${client.id}/chart/pdf`"
                 @house-system="changeHouseSystem"
             />
             <section v-else-if="chartState !== 'idle'" class="card">

@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n';
 import { RouterLink } from 'vue-router';
 
 import AppIcon from '@/components/AppIcon.vue';
+import ChartPdfButton from '@/components/ChartPdfButton.vue';
 import ChartWheel from '@/components/ChartWheel.vue';
 import PositionsTable from '@/components/PositionsTable.vue';
 import { useLabels } from '@/composables/useLabels';
@@ -22,7 +23,8 @@ import { useAuthStore } from '@/stores/auth';
  * server for every request, never stored.
  *
  * The moment is wall-clock time on the viewer's own clock ("" = now). The
- * parent keeps it (in the URL), so a link can open transits for a date.
+ * parent keeps it (in the URL), so a link can open transits for a date. The
+ * PDF is drawn for the moment shown, also when that was "now".
  */
 const props = defineProps({
     /** The transits endpoint: /clients/{id}/transits or /related-people/{id}/transits. */
@@ -87,6 +89,7 @@ async function load() {
 watch(() => [props.endpoint, props.at], load, { immediate: true });
 
 const shownMoment = computed(() => momentInput(props.at, report.value?.moment, zone.value));
+const pdfParams = computed(() => ({ at: shownMoment.value, timezone: zone.value }));
 
 function pick(value) {
     emit('update:at', value);
@@ -168,6 +171,13 @@ const dateOf = (iso) => formatDateTime(iso, locale.value, report.value.timezone,
                         <AppIcon name="now" />
                         {{ t('transits.now') }}
                     </button>
+                    <ChartPdfButton
+                        v-if="report"
+                        :endpoint="`${endpoint}/pdf`"
+                        :params="pdfParams"
+                        kind="transits"
+                        :disabled="busy"
+                    />
                 </span>
             </div>
 

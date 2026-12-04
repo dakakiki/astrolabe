@@ -182,6 +182,7 @@ async function remove() {
                     :name="person.full_name"
                     selectable
                     :busy="switchingHouses"
+                    :pdf="`/related-people/${person.id}/chart/pdf`"
                     @house-system="loadChart"
                 />
                 <section v-else-if="chartState !== 'idle'" class="card">

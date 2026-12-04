@@ -13,4 +13,6 @@ enum PlanFeature: string
     case Branding = 'branding';
     // A chart snapshot on a consultation.
     case ChartSnapshot = 'chart_snapshot';
+    // A chart, its transits or a synastry as a PDF.
+    case ChartPdf = 'chart_pdf';
 }

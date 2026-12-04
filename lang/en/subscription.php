@@ -8,6 +8,7 @@ return [
         'portal' => 'The client portal comes with the Professional plan.',
         'branding' => 'Branding is part of the Professional plan.',
         'chart_snapshot' => 'Attaching a chart to a consultation comes with a paid plan.',
+        'chart_pdf' => 'Chart PDFs come with the Professional plan.',
     ],
 
     // Paying through Freemius (docs/spec/07, B2): the answers of the billing endpoints.

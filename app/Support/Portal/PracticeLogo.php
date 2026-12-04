@@ -108,6 +108,26 @@ final class PracticeLogo
             : '/api/v1/workspace/logo?v='.substr(sha1($workspace->logo_path), 0, 10);
     }
 
+    /**
+     * The logo inside a document (the chart PDF) as a data URI, or null when there is none or it
+     * went missing. An SVG always; a PNG only where PHP has GD, which dompdf needs to read one
+     * (`$withGd` for tests). WebP stays out: a broken image would spoil the page, so such a
+     * practice gets its name alone.
+     */
+    public static function dataUri(Workspace $workspace, ?bool $withGd = null): ?string
+    {
+        $disk = Storage::disk(self::disk());
+        $path = $workspace->logo_path;
+        $mime = $path === null ? false : array_search(pathinfo($path, PATHINFO_EXTENSION), self::TYPES, true);
+        $readable = ($withGd ?? function_exists('imagecreatefrompng')) ? ['image/png', 'image/svg+xml'] : ['image/svg+xml'];
+
+        if ($path === null || ! in_array($mime, $readable, true) || ! $disk->exists($path)) {
+            return null;
+        }
+
+        return 'data:'.$mime.';base64,'.base64_encode((string) $disk->get($path));
+    }
+
     private static function detect(string $content): string
     {
         $mime = (new \finfo(FILEINFO_MIME_TYPE))->buffer($content) ?: '';

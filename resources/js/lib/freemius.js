@@ -8,6 +8,10 @@
  * hand in their own.
  */
 
+import { downloadFile } from './download';
+
+export { fileNameOf } from './download';
+
 /** Freemius' checkout script; the CSP allows it in `script-src` and `frame-src`. */
 export const CHECKOUT_SCRIPT = 'https://checkout.freemius.com/js/v1/';
 
@@ -209,26 +213,14 @@ export async function claimPurchase(client, href) {
     return data.data;
 }
 
-/** The name in a download's Content-Disposition, or `fallback`. */
-export function fileNameOf(headers, fallback) {
-    const disposition = headers?.['content-disposition'] ?? '';
-
-    return /filename="?([^";]+)"?/.exec(disposition)?.[1] ?? fallback;
-}
-
 /** The invoice of one payment as a PDF, fetched with the session and saved by the browser. */
-export async function downloadInvoice(client, payment, doc = globalThis.document) {
-    const response = await client.get(`/subscription/payments/${payment.id}/invoice`, { responseType: 'blob' });
-    const name = fileNameOf(response.headers, `invoice-${payment.id}.pdf`);
-    const url = URL.createObjectURL(response.data);
-    const link = Object.assign(doc.createElement('a'), { href: url, download: name });
-
-    doc.body.append(link);
-    link.click();
-    link.remove();
-    URL.revokeObjectURL(url);
-
-    return name;
+export function downloadInvoice(client, payment, doc = globalThis.document) {
+    return downloadFile(
+        client,
+        `/subscription/payments/${payment.id}/invoice`,
+        { fallback: `invoice-${payment.id}.pdf` },
+        doc,
+    );
 }
 
 /**

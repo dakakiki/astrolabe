@@ -64,7 +64,7 @@ Odluka korisnika, 13. 11. 2026 (sve preporuke prihvaćene):
 - **Šta radi tokom triala:** sve funkcije, uz ograničenja:
   - najviše **5 klijenata** po praksi;
   - najviše **30 proračuna dnevno** — broji se samo pokretanje engine-a (nova ili izmenjena karta, drugi sistem kuća, tranziti, kalendar neba); otvaranje već izračunate karte se ne broji;
-  - **bez snimanja:** nema snimka karte na konsultaciji (a kasnije ni izvoza karte u PDF);
+  - **bez snimanja:** nema snimka karte na konsultaciji ni izvoza karte u PDF;
   - **bez poziva klijenata u portal** (pa ni zakazivanja kroz portal) — mejlovi trećim licima idu tek sa plaćenim paketom.
 - **Posle triala, bez plaćenog paketa:** praksa je **samo za čitanje** (status `expired`): prijava, pregled svega, izvoz svih podataka i brisanje prakse rade; dodavanje i izmene ne. Izbor paketa otvara praksu ponovo, sa svim podacima. Podaci se ne brišu zato što je trial istekao.
 - **Brojanje (odluka 2. 12. 2026):** u 5 klijenata se broje i **arhivirani** (inače arhiva zaobilazi ograničenje); kartica tranzita na dashboardu **ne troši** dnevni broj proračuna; dan za brojanje je **kalendarski dan astrologa** (zona iz Settings → Regional).
@@ -103,7 +103,8 @@ Odluka korisnika, 2. 12. 2026: **pakete razdvaja klijentski portal**. Sva astrol
 | Izvoz i brisanje prakse | da | da | da | da |
 | Klijentski portal: pozivi, deljenje, zakazivanje (Settings → Availability i Booking), PWA i push | — (bez poziva) | — | da | da |
 | Brendiranje (ime, logo i boja koje klijenti vide) | da | — | da | da |
-| Kasnije: izvoz karte u PDF, javna booking strana | — | — | da | da |
+| Izvoz karte u PDF (natalna karta, tranziti, sinastrija, kompozit; od 4. 12. 2026) | — | — | da | da |
+| Kasnije: javna booking strana | — | — | da | da |
 | Više članova prakse (timovi) | — | — | — | da |
 
 Napušten je raniji predlog iz verzije 2: tranziti, podesivi orbi, puni izbor sistema kuća i PDF samo u Professional paketu, uz ograničen broj klijenata u Solo paketu. Astrolog bez tranzita ne može da pripremi konsultaciju, a ograničenje broja klijenata tera ga da briše podatke.
@@ -314,6 +315,7 @@ Korisnik je 2. 12. 2026 izabrao podelu na tri dela: **B1** (trial i paketi u apl
 - **Zaključane funkcije u interfejsu:**
   - kartica „Client portal“ na profilu klijenta prikazuje napomenu i dugme „Plan & billing“ umesto poziva;
   - snimak karte na konsultaciji je isključen, uz tooltip;
+  - dugme „PDF“ na karti, tranzitima i sinastriji (od 4. 12. 2026) ostaje, sa katancem: klik pokazuje poruku sa dugmetom „Plan & billing“, bez zahteva serveru;
   - Branding na Solo paketu je zaključan, uz napomenu.
 - **Admin:** na detalju astrologa se vidi paket i status, uz akciju „Extend trial“ za 7 ili 14 dana (razlog, ponovna lozinka, audit `trial_extended`, mejl astrologu bez razloga).
   - Trial koji traje produžava se od svog kraja.

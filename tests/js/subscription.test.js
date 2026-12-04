@@ -34,7 +34,7 @@ import { files } from './helpers/templates';
 const i18n = createI18n({ legacy: false, locale: 'en', messages: { en } });
 const t = i18n.global.t;
 
-const FEATURES_NONE = { portal: false, branding: false, chart_snapshot: false };
+const FEATURES_NONE = { portal: false, branding: false, chart_snapshot: false, chart_pdf: false };
 
 /** `workspace.subscription` as /me sends it, for a state. */
 function subscription(state, overrides = {}) {
@@ -49,20 +49,20 @@ function subscription(state, overrides = {}) {
         read_only_since: null,
         deletion_on: null,
         limits: { clients: null, calculations: null },
-        features: { portal: true, branding: true, chart_snapshot: true },
+        features: { portal: true, branding: true, chart_snapshot: true, chart_pdf: true },
     };
 
     const states = {
         trial: {
             limits: { clients: 5, calculations: 30 },
-            features: { portal: false, branding: true, chart_snapshot: false },
+            features: { portal: false, branding: true, chart_snapshot: false, chart_pdf: false },
         },
         solo: {
             status: 'active',
             plan: 'solo',
             trial_days_left: null,
             period_ends_at: '2027-01-02T10:00:00Z',
-            features: { portal: false, branding: false, chart_snapshot: true },
+            features: { portal: false, branding: false, chart_snapshot: true, chart_pdf: false },
         },
         professional: {
             status: 'active',
@@ -335,6 +335,11 @@ describe('features the plan does not include', () => {
         expect(featureLock(subscription('solo'), 'chart_snapshot')).toBeNull();
         expect(featureLock(subscription('professional'), 'portal')).toBeNull();
         expect(featureLock(subscription('readOnly'), 'chart_snapshot')).toBe('readOnly');
+        // Chart PDFs: Professional only.
+        expect(featureLock(subscription('trial'), 'chart_pdf')).toBe('plan');
+        expect(featureLock(subscription('solo'), 'chart_pdf')).toBe('plan');
+        expect(featureLock(subscription('professional'), 'chart_pdf')).toBeNull();
+        expect(featureLock(subscription('readOnly'), 'chart_pdf')).toBe('readOnly');
     });
 
     it('stay open when the server sent no subscription', () => {
@@ -353,6 +358,12 @@ describe('features the plan does not include', () => {
         expect(source('resources/js/pages/settings/BrandingSettings.vue')).toContain('<fieldset :disabled="!canEdit">');
         expect(source('resources/js/components/PlanLockNote.vue')).toContain(':to="PLAN_ROUTE"');
         expect(en.subscription.locks.portal).toBe('The client portal comes with the Professional plan.');
+        // The PDF button keeps its place with the lock mark, and pressing it leads to Plan & billing.
+        const pdf = source('resources/js/components/ChartPdfButton.vue');
+        expect(pdf).toContain("featureLock(auth.workspace?.subscription, 'chart_pdf')");
+        expect(pdf).toContain(":name=\"lock ? 'locked' : 'download'\"");
+        expect(pdf).toContain("t('subscription.locks.chartPdf')");
+        expect(pdf).toContain('auth.isOwner ? PLAN_ROUTE : null');
     });
 });
 
@@ -396,6 +407,21 @@ describe('a refusal from the plan', () => {
             expect(refused).toHaveBeenLastCalledWith(code, body);
         }
         expect(refused).toHaveBeenCalledTimes(4);
+    });
+
+    it('reads the refusal of a file request out of its Blob', async () => {
+        const body = {
+            message: 'Chart PDFs come with the Professional plan.',
+            code: 'plan_feature_unavailable',
+            feature: 'chart_pdf',
+        };
+        answer(403, new Blob([JSON.stringify(body)], { type: 'application/json' }));
+
+        const error = await http.get('/clients/5/chart/pdf', { responseType: 'blob' }).catch((caught) => caught);
+
+        expect(error.subscriptionRefusal).toBe('plan_feature_unavailable');
+        expect(error.response.data).toEqual(body);
+        expect(refused).toHaveBeenLastCalledWith('plan_feature_unavailable', body);
     });
 
     it('leaves other refusals alone', async () => {

@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n';
 
 import AppAccordion from '@/components/AppAccordion.vue';
 import AspectsTable from '@/components/AspectsTable.vue';
+import ChartPdfButton from '@/components/ChartPdfButton.vue';
 import ChartWheel from '@/components/ChartWheel.vue';
 import HouseCuspsTable from '@/components/HouseCuspsTable.vue';
 import PositionsTable from '@/components/PositionsTable.vue';
@@ -22,7 +23,8 @@ import { useReferenceStore } from '@/stores/reference';
  *
  * `compact` stacks everything in one column for the consultation sidebar.
  * With `selectable`, the house system can be changed; the parent loads the
- * chart in the chosen system.
+ * chart in the chosen system. With `pdf` (the chart's PDF endpoint) the card
+ * offers the chart as a PDF, in the system shown.
  */
 const props = defineProps({
     chart: { type: Object, required: true },
@@ -30,6 +32,7 @@ const props = defineProps({
     compact: { type: Boolean, default: false },
     selectable: { type: Boolean, default: false },
     busy: { type: Boolean, default: false },
+    pdf: { type: String, default: '' },
 });
 
 const emit = defineEmits(['house-system']);
@@ -44,6 +47,7 @@ onMounted(() => {
 });
 
 const houses = computed(() => props.chart.houses);
+const pdfParams = computed(() => (houses.value ? { house_system: houses.value.requested_system } : {}));
 
 // The system just picked stays in the select while its chart is loading.
 const picked = ref(null);
@@ -145,6 +149,7 @@ const aspectCount = computed(() => props.chart.aspects?.length ?? 0);
                     <span v-else-if="houses" class="font-mono text-xs text-ink-3">{{
                         labels.houseSystem(houses.system)
                     }}</span>
+                    <ChartPdfButton v-if="pdf" :endpoint="pdf" :params="pdfParams" kind="natal" :disabled="busy" />
                 </span>
             </div>
 

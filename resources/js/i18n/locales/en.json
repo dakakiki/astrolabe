@@ -1040,6 +1040,11 @@
             "aspects": "No aspects | One aspect, listed in the aspects table | {count} aspects, listed in the aspects table"
         }
     },
+    "chartPdf": {
+        "download": "PDF",
+        "preparing": "Preparing PDF…",
+        "failed": "The PDF could not be made. Please try again in a minute."
+    },
     "consultations": {
         "eyebrow": "Practice",
         "title": "Consultations",
@@ -2034,6 +2039,7 @@
             "portal": "The client portal comes with the Professional plan.",
             "branding": "Branding is part of the Professional plan. What is set here is kept and shows in the portal again with Professional.",
             "chartSnapshot": "Attaching a chart to a consultation comes with a paid plan.",
+            "chartPdf": "Chart PDFs come with the Professional plan.",
             "readOnly": "This practice is read-only. Choose a plan to make changes again."
         },
         "checkout": {
@@ -2677,6 +2683,13 @@
             "next": "Go to the next day, week or month",
             "previous": "Go to the previous day, week or month",
             "today": "Jump back to today"
+        },
+        "chartPdf": {
+            "natal": "Download this chart as a PDF: the wheel and its tables, with your practice’s name and logo",
+            "transits": "Download these transits as a PDF, for the moment shown",
+            "synastry": "Download this comparison as a PDF: both charts on one wheel, the contacts and the houses",
+            "composite": "Download the composite chart as a PDF",
+            "locked": "Chart PDFs come with the Professional plan"
         },
         "clientPortal": {
             "invite": "Email the client an invitation to the portal",

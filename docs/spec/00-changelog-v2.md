@@ -527,6 +527,15 @@ Korisnik: „celu noć su stizali mejlovi — Health check failing i Server erro
 - 06: prijava grešaka — `--scheduled` i `HEALTH_SKIP`.
 - Van specifikacije: `CheckHealth`, `HealthCheck`, `config/astrolabe.php`, `routes/console.php`, `HealthTest`, `.env.example`, `deploy/` (`unskip_health`, koraci `swetest` i `check`, `env.template`, CI provera), `docs/deployment.md`, STATUS.
 
+## Izvoz karte u PDF (4. 12. 2026)
+
+Korisnik je, dok se čeka licenca, izabrao odložene funkcije koje ne zavise od nje, i prvo „PDF karte“, i to „pravi PDF na serveru“ (dompdf; preuzimanje odobreno). Dugme „PDF“ je u zaglavlju natalne karte (klijent i povezana osoba), tranzita i sinastrije / kompozita; PDF ima točak, tabele, napomene, ime, logo i boju prakse. Samo Professional paket, kao što je tabela paketa već predviđala.
+
+- 02: status P0 natalne karte i sinastrije — izvoz u PDF postoji.
+- 07: tabela paketa (PDF više nije „kasnije“), trial bez PDF-a, zaključano dugme u interfejsu.
+- 11: „Izvoz karte u PDF“ — rute, izgled, tehnika, logo, šta nije u obimu.
+- Van specifikacije: `App\Support\ChartPdf` (dompdf, SVG točak u PHP-u, paleta i imena kopirani iz SPA-a), `MakesChartPdf` i nove akcije kontrolera, `PlanFeature::ChartPdf`, `PracticeLogo::dataUri`, `resources/views/pdf/`, `lang/en/pdf.php`, `ChartPdfButton`, `lib/download.js` (i fakture i CSV uplata idu kroz njega), `lib/http` čita JSON odbijanja iz Blob-a; testovi `ChartPdfTest`, `ChartPdfSupportTest`, `PlanFeaturesTest`, `download.test.js`, `subscription.test.js`; CLAUDE.md („Chart PDF“), STATUS.
+
 ## Nedostaje dokument 08
 
 U poslatom materijalu nema dokumenta između 07 i 09. Ako postoji, treba ga uskladiti sa ovim izmenama — posebno ako se tiče notifikacija ili izveštaja.

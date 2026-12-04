@@ -6,18 +6,23 @@ use App\Astrology\Exceptions\EphemerisException;
 use App\Astrology\Exceptions\IncompleteBirthData;
 use App\Astrology\Services\ChartService;
 use App\Astrology\Services\SynastryService;
+use App\Http\Controllers\Concerns\MakesChartPdf;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\ChartResource;
 use App\Models\Client;
 use App\Models\RelatedPerson;
+use App\Support\ChartPdf\ChartPdf;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rule;
+use Symfony\Component\HttpFoundation\Response;
 
 class ClientSynastryController extends Controller
 {
+    use MakesChartPdf;
+
     /**
      * The client's natal chart compared with a related person's
      * (`?with_person=`) or another client's (`?with_client=`), with the
@@ -29,18 +34,7 @@ class ClientSynastryController extends Controller
     {
         Gate::authorize('view', $client);
 
-        $input = $request->validate([
-            'with_person' => ['required_without:with_client', 'prohibits:with_client', 'integer'],
-            'with_client' => ['required_without:with_person', 'integer', Rule::notIn([$client->id])],
-        ], [
-            'with_client.not_in' => __('charts.compare_with_self'),
-        ]);
-
-        $other = isset($input['with_person'])
-            ? RelatedPerson::query()->findOrFail($input['with_person'])
-            : Client::query()->findOrFail($input['with_client']);
-
-        Gate::authorize('view', $other);
+        $other = $this->other($request, $client);
 
         $people = [
             'client' => ['kind' => 'client', 'id' => $client->id, 'full_name' => $client->fullName()],
@@ -87,5 +81,50 @@ class ClientSynastryController extends Controller
             'zodiac_mode' => $workspace->default_zodiac_mode->value,
             'ayanamsa' => $workspace->default_ayanamsa?->value,
         ]]);
+    }
+
+    /**
+     * The same as a PDF (Professional): `view=synastry` (default) is the bi-wheel with the
+     * contacts and both overlays, `view=composite` the composite chart; see MakesChartPdf.
+     */
+    public function pdf(Request $request, Client $client, ChartService $charts, SynastryService $synastry, ChartPdf $pdf): Response
+    {
+        Gate::authorize('view', $client);
+        $this->ensureChartPdf();
+
+        $view = $request->validate([
+            'view' => ['nullable', Rule::in(['synastry', 'composite'])],
+        ])['view'] ?? 'synastry';
+        $other = $this->other($request, $client);
+
+        return $this->chartPdf($client, function () use ($request, $client, $other, $charts, $synastry, $pdf, $view) {
+            $natalClient = $charts->natal($client->loadMissing(['birthDetails', 'workspace']));
+            $natalOther = $charts->natal($other->loadMissing(['birthDetails', 'workspace']));
+            $report = $synastry->compare($natalClient, $natalOther, $client->workspace->aspectSettings());
+
+            return $pdf->synastry($client, $other, [
+                'client' => ['chart' => ChartResource::make($natalClient)->resolve($request)],
+                'other' => ['chart' => ChartResource::make($natalOther)->resolve($request)],
+            ] + $report, $view, $request->user());
+        });
+    }
+
+    /** The other side, `?with_person=` or `?with_client=`; someone from another workspace is a 404. */
+    private function other(Request $request, Client $client): Client|RelatedPerson
+    {
+        $input = $request->validate([
+            'with_person' => ['required_without:with_client', 'prohibits:with_client', 'integer'],
+            'with_client' => ['required_without:with_person', 'integer', Rule::notIn([$client->id])],
+        ], [
+            'with_client.not_in' => __('charts.compare_with_self'),
+        ]);
+
+        $other = isset($input['with_person'])
+            ? RelatedPerson::query()->findOrFail($input['with_person'])
+            : Client::query()->findOrFail($input['with_client']);
+
+        Gate::authorize('view', $other);
+
+        return $other;
     }
 }

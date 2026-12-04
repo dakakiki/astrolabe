@@ -11,6 +11,7 @@ import PaymentsTable from '@/components/PaymentsTable.vue';
 import { useMoney } from '@/composables/useMoney';
 import { todayIn } from '@/lib/calendar';
 import { formatDateTime } from '@/lib/datetime';
+import { downloadFile } from '@/lib/download';
 import http from '@/lib/http';
 import { PAYMENT_METHODS, PERIODS, paymentFilters } from '@/lib/payments';
 import { useAuthStore } from '@/stores/auth';
@@ -159,14 +160,7 @@ async function remove(payment) {
 async function exportCsv() {
     exporting.value = true;
     try {
-        const response = await http.get('/payments/export', { params: params.value, responseType: 'blob' });
-        const name = /filename="?([^";]+)"?/.exec(response.headers['content-disposition'] ?? '')?.[1] ?? 'payments.csv';
-        const url = URL.createObjectURL(response.data);
-        const link = Object.assign(document.createElement('a'), { href: url, download: name });
-        document.body.append(link);
-        link.click();
-        link.remove();
-        URL.revokeObjectURL(url);
+        await downloadFile(http, '/payments/export', { params: params.value, fallback: 'payments.csv' });
     } catch {
         toast.error(t('errors.generic'));
     } finally {

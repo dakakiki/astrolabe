@@ -467,6 +467,29 @@ before starting a phase. The user communicates in Serbian.
 - The UI keeps who is compared in the URL (`?tab=synastry&with=person-5&view=composite`); links go
   through `synastryRoute()` in `resources/js/lib/synastry.js`.
 
+## Chart PDF
+
+- `GET …/chart/pdf`, `…/transits/pdf` (clients and related people) and `/clients/{id}/synastry/pdf`
+  (`view=synastry|composite`) take the same parameters as the JSON endpoints and build the PDF from
+  the same data (`MakesChartPdf` + `ShowsNatalChart` / `ShowsTransits`) — never a calculation of its
+  own. Professional only (`PlanFeature::ChartPdf`), refused before the engine runs.
+- `App\Support\ChartPdf`: dompdf on one Blade template (`resources/views/pdf/chart.blade.php`). dompdf
+  reads CSS 2.1 with tables only — no flex, grid or CSS variables — and runs closed (no remote files,
+  PHP or JS; `chroot` to its font folder). Page numbers are written by `page_script` in `render()`
+  (`counter(pages)` stays 0).
+- The wheel is `ChartWheelSvg`, a PHP port of `ChartWheel.vue` (`Zodiac` ports `lib/zodiac.js` /
+  `lib/chart.js`, `spread` included): a change to the wheel or its geometry goes into both. php-svg-lib
+  draws it: no `tspan`, no `dominant-baseline` (text is centred by hand), and SVG text needs the full
+  font path as its family. DejaVu Sans has every sign, planet, Chiron, ☊ and ℞ but not the minor-aspect
+  glyphs, so the PDF writes aspect names.
+- Colours are the day theme (`PdfPalette`, copied from `tokens.css`; aspect styles from the `.asp-*`
+  rules) and the names come from `lang/en/pdf.php` (copied from `en.json`); `ChartPdfSupportTest` keeps
+  all of them equal. The practice's logo goes in as a data URI (`PracticeLogo::dataUri`): SVG always,
+  PNG only where PHP has GD, never WebP.
+- The SPA downloads through `lib/download.js` (`downloadFile`); `lib/http` reads the JSON of a refusal
+  out of a Blob response, so the plan's 403 shows its toast as for any request. `ChartPdfButton` keeps
+  its place on a plan without PDFs (lock icon; pressing it leads to Plan & billing).
+
 ## Consultations, notes, files, timeline
 
 - `internal_notes`, `client_summary` and `next_steps` are separate fields; lists never return them.

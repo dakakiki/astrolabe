@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n';
 import { RouterLink } from 'vue-router';
 
 import AppIcon from '@/components/AppIcon.vue';
+import ChartPdfButton from '@/components/ChartPdfButton.vue';
 import AspectsTable from '@/components/AspectsTable.vue';
 import ChartWheel from '@/components/ChartWheel.vue';
 import ClientPicker from '@/components/ClientPicker.vue';
@@ -146,6 +147,8 @@ const optionNote = (option) =>
         : labels.relationship(option.relationship);
 
 const ready = computed(() => (state.value === 'ready' && report.value ? report.value : null));
+// The PDF of the open view, for the person shown (not one still loading).
+const pdfParams = computed(() => ({ ...synastryQuery(ready.value.other), view: props.view }));
 const clientChart = computed(() => ready.value?.client.chart ?? null);
 const otherChart = computed(() => ready.value?.other.chart ?? null);
 const composite = computed(() => ready.value?.composite ?? null);
@@ -301,6 +304,13 @@ const incompleteName = computed(() => (report.value?.side === 'client' ? clientN
                             {{ t(`synastry.views.${option}`) }}
                         </button>
                     </div>
+                    <ChartPdfButton
+                        v-if="ready"
+                        :endpoint="`/clients/${client.id}/synastry/pdf`"
+                        :params="pdfParams"
+                        :kind="view"
+                        :disabled="busy"
+                    />
                 </span>
             </div>
 

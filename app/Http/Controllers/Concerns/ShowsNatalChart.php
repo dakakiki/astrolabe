@@ -9,11 +9,16 @@ use App\Enums\HouseSystem;
 use App\Http\Resources\ChartResource;
 use App\Models\Client;
 use App\Models\RelatedPerson;
+use App\Support\ChartPdf\ChartPdf;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rule;
+use Symfony\Component\HttpFoundation\Response;
 
+/**
+ * Used with MakesChartPdf, which natalChartPdf() leans on.
+ */
 trait ShowsNatalChart
 {
     /**
@@ -26,15 +31,13 @@ trait ShowsNatalChart
      */
     protected function natalChart(Request $request, Client|RelatedPerson $subject, ChartService $charts): JsonResponse
     {
-        $houseSystem = $request->validate([
-            'house_system' => ['nullable', Rule::enum(HouseSystem::class)],
-        ])['house_system'] ?? null;
+        $houseSystem = $this->requestedHouseSystem($request);
 
         try {
             // 200 even when just calculated: reading a chart is not creating one.
             return ChartResource::make($charts->natal(
                 $subject->loadMissing(['birthDetails', 'workspace']),
-                $houseSystem ? HouseSystem::from($houseSystem) : null,
+                $houseSystem,
             ))
                 ->response()
                 ->setStatusCode(200);
@@ -49,5 +52,31 @@ trait ShowsNatalChart
 
             return response()->json(['message' => __('charts.unavailable')], 503);
         }
+    }
+
+    /**
+     * The natal chart as a PDF (Professional): the chart the page shows, in the house system
+     * it shows, through MakesChartPdf.
+     */
+    protected function natalChartPdf(Request $request, Client|RelatedPerson $subject, ChartService $charts, ChartPdf $pdf): Response
+    {
+        $this->ensureChartPdf();
+        $houseSystem = $this->requestedHouseSystem($request);
+
+        return $this->chartPdf($subject, fn () => $pdf->natal(
+            $subject,
+            ChartResource::make($charts->natal($subject->loadMissing(['birthDetails', 'workspace']), $houseSystem))->resolve($request),
+            $request->user(),
+        ));
+    }
+
+    /** `?house_system=`: another system than the workspace's default, for this view only. */
+    private function requestedHouseSystem(Request $request): ?HouseSystem
+    {
+        $value = $request->validate([
+            'house_system' => ['nullable', Rule::enum(HouseSystem::class)],
+        ])['house_system'] ?? null;
+
+        return $value ? HouseSystem::from($value) : null;
     }
 }
