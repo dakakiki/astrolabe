@@ -59,6 +59,10 @@ enum AuditEvent: string
     case AdminJobDeleted = 'admin_job_deleted';
     // Admin → Notifications (19 Nov 2026): which texts of which notification, never the texts.
     case AdminNotificationTextsChanged = 'admin_notification_texts_changed';
+    // Admin → Announcements (4 Dec 2026): a banner for every astrologer — published or changed
+    // (its id, tone and dates), or removed.
+    case AdminAnnouncementSaved = 'admin_announcement_saved';
+    case AdminAnnouncementRemoved = 'admin_announcement_removed';
     case FeedbackSent = 'feedback_sent';
 
     // The client portal (Phase 9a): the astrologer's invitations, and what the client

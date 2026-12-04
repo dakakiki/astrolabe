@@ -97,6 +97,9 @@ class RouteProtectionTest extends TestCase
         'api/v1/me',
         'api/v1/reference-data',
         'api/v1/workspace GET|HEAD',
+        // The operator's announcements: closing one is the person's own.
+        'api/v1/announcements GET|HEAD',
+        'api/v1/announcements/{announcement}/dismissal POST',
         'api/v1/workspace/exports GET|HEAD',
         'api/v1/workspace/exports POST',
         'api/v1/workspace/exports/{export}/download GET|HEAD',

@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { RouterLink, useRoute, useRouter } from 'vue-router';
 
+import AnnouncementBanners from '@/components/AnnouncementBanners.vue';
 import AppIcon from '@/components/AppIcon.vue';
 import BrandMark from '@/components/BrandMark.vue';
 import FeedbackDialog from '@/components/FeedbackDialog.vue';
@@ -53,6 +54,8 @@ const adminNav = [
             { to: { name: 'admin.audit' }, label: 'nav.auditLog', icon: 'auditLog' },
             { to: { name: 'admin.invitations' }, label: 'nav.invitations', icon: 'invitations' },
             { to: { name: 'admin.feedback' }, label: 'nav.inbox', icon: 'inbox' },
+            { to: { name: 'admin.announcements' }, label: 'nav.announcements', icon: 'announcement' },
+            { to: { name: 'admin.dataRequests' }, label: 'nav.dataRequests', icon: 'data' },
             { to: { name: 'admin.notifications' }, label: 'nav.notificationTexts', icon: 'mail' },
             { to: { name: 'admin.system' }, label: 'nav.system', icon: 'system' },
         ],
@@ -261,6 +264,8 @@ async function updateCard() {
                 </div>
             </header>
             <main class="content">
+                <!-- The operator's announcements (Admin → Announcements), for astrologers only. -->
+                <AnnouncementBanners v-if="!auth.isAdmin" />
                 <div v-if="banner" class="notice mb-4 flex-wrap items-center" :class="banner.tone" role="status">
                     <div class="min-w-0 flex-1">
                         {{ bannerText }}

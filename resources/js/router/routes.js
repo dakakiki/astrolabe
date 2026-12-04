@@ -242,6 +242,18 @@ const routes = [
         meta: { admin: true },
     },
     {
+        path: '/admin/announcements',
+        name: 'admin.announcements',
+        component: () => import('@/pages/admin/AdminAnnouncementsPage.vue'),
+        meta: { admin: true },
+    },
+    {
+        path: '/admin/data-requests',
+        name: 'admin.dataRequests',
+        component: () => import('@/pages/admin/AdminDataRequestsPage.vue'),
+        meta: { admin: true },
+    },
+    {
         path: '/admin/invitations',
         name: 'admin.invitations',
         component: () => import('@/pages/admin/AdminInvitationsPage.vue'),

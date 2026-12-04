@@ -17,6 +17,9 @@ return [
     'no_practice' => 'This account does not own a practice.',
     'practice_closing' => 'This practice is scheduled for deletion.',
     'paid_plan' => 'This practice has a paid plan; only a trial can be extended.',
+    // Admin → Announcements.
+    'announcement_ends_before_start' => 'The end must come after the start.',
+    'announcement_already_over' => 'The end must be in the future.',
 
     'notice' => [
         'support' => 'Questions? Write to :email.',

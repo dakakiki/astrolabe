@@ -73,6 +73,8 @@
         "auditLog": "Audit log",
         "invitations": "Invitations",
         "inbox": "Feedback",
+        "announcements": "Announcements",
+        "dataRequests": "Deletions & exports",
         "notificationTexts": "Notifications",
         "system": "System",
         "security": "Security"
@@ -2425,6 +2427,8 @@
             "admin_job_retried": "Failed job run again",
             "admin_job_deleted": "Failed job dropped",
             "admin_notification_texts_changed": "Notification texts changed",
+            "admin_announcement_saved": "Announcement published or changed",
+            "admin_announcement_removed": "Announcement removed",
             "feedback_sent": "Feedback sent",
             "legal_accepted": "Terms or privacy policy accepted",
             "portal_invitation_sent": "Portal invitation sent",
@@ -2490,6 +2494,77 @@
             "browser": "Browser",
             "deletedAccount": "Deleted account",
             "empty": "No feedback here."
+        },
+        "announcements": {
+            "title": "Announcements",
+            "sub": "A banner for every astrologer in the app — maintenance, news. Each person can close it; it then stays closed for them, also after a change.",
+            "newTitle": "New announcement",
+            "editTitle": "Change the announcement",
+            "message": "Text",
+            "messageHint": "{count} characters left. Plain text; a web address (https://…) becomes a link.",
+            "tone": "Look",
+            "tones": {
+                "info": "News (blue)",
+                "warning": "Warning (amber)"
+            },
+            "startsAt": "Shows from",
+            "startsAtHint": "Empty: from now. Your clock ({zone}).",
+            "endsAt": "Shows until",
+            "endsAtHint": "Empty: until you remove it.",
+            "preview": "As astrologers see it",
+            "publish": "Publish",
+            "save": "Save the change",
+            "published": "Announcement published.",
+            "saved": "Announcement saved.",
+            "removed": "Announcement removed.",
+            "remove": "Remove",
+            "confirmRemove": "Remove this announcement? It disappears from the app for everyone.",
+            "empty": "No announcements yet.",
+            "states": {
+                "scheduled": "Scheduled",
+                "showing": "Showing",
+                "ended": "Ended"
+            },
+            "shows": "Shows",
+            "from": "from {start}",
+            "between": "{start} – {end}",
+            "closedBy": "Closed by",
+            "author": "By"
+        },
+        "dataRequests": {
+            "title": "Deletions & exports",
+            "sub": "Practices on their way out and the exports still kept — names, dates and states, never what is inside.",
+            "deletions": {
+                "title": "Scheduled for deletion",
+                "empty": "No practice is scheduled for deletion.",
+                "bySystem": "By the system: read-only for 90 days",
+                "byPerson": "By {name}"
+            },
+            "readOnly": {
+                "title": "Read-only practices",
+                "sub": "The trial or the plan ended. Without a plan, deletion is scheduled 90 days after that, and the practice goes for good 30 days later.",
+                "empty": "No practice is read-only."
+            },
+            "exports": {
+                "title": "Practice exports",
+                "empty": "No exports are kept right now.",
+                "statuses": {
+                    "pending": "Being made",
+                    "ready": "Ready",
+                    "failed": "Failed"
+                }
+            },
+            "columns": {
+                "practice": "Practice",
+                "asked": "Asked",
+                "deletesOn": "Deleted on",
+                "readOnlySince": "Read-only since",
+                "scheduledOn": "Deletion scheduled on",
+                "state": "State",
+                "size": "Size",
+                "keptUntil": "Kept until"
+            },
+            "history": "Earlier exports and deletions are in the audit log."
         },
         "system": {
             "title": "System",
@@ -2624,6 +2699,13 @@
             "system": {
                 "forget": "Remove this failed job without running it",
                 "retry": "Put this failed job back in the queue"
+            },
+            "announcements": {
+                "publish": "Show this banner to every astrologer from the chosen time",
+                "save": "Keep the change — it shows the next time the app checks",
+                "cancelEdit": "Leave the announcement as it was",
+                "edit": "Change the text, look or times",
+                "remove": "Take it out of the app for everyone"
             }
         },
         "appointments": {
@@ -2964,6 +3046,12 @@
             "unpaidDeletion": {
                 "choose": "Open Plan & billing — a plan calls off the deletion"
             }
+        },
+        "announcements": {
+            "close": "Close it — it will not show again for you"
         }
+    },
+    "announcements": {
+        "close": "Close this announcement"
     }
 }

@@ -1,12 +1,15 @@
 <?php
 
 use App\Http\Controllers\Api\V1\Admin\AdminAccountHelpController;
+use App\Http\Controllers\Api\V1\Admin\AdminAnnouncementController;
 use App\Http\Controllers\Api\V1\Admin\AdminAstrologerController;
 use App\Http\Controllers\Api\V1\Admin\AdminAuditLogController;
+use App\Http\Controllers\Api\V1\Admin\AdminDataRequestController;
 use App\Http\Controllers\Api\V1\Admin\AdminFeedbackController;
 use App\Http\Controllers\Api\V1\Admin\AdminInvitationController;
 use App\Http\Controllers\Api\V1\Admin\AdminNotificationController;
 use App\Http\Controllers\Api\V1\Admin\AdminSystemController;
+use App\Http\Controllers\Api\V1\AnnouncementController;
 use App\Http\Controllers\Api\V1\AppNotificationController;
 use App\Http\Controllers\Api\V1\AppointmentController;
 use App\Http\Controllers\Api\V1\AstrologyMethodController;
@@ -125,6 +128,17 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
             ->where('notification', '[a-z_.]+')
             ->name('notifications.update');
 
+        // Announcements: a banner for every astrologer in the app, for a time.
+        Route::get('/announcements', [AdminAnnouncementController::class, 'index'])->name('announcements.index');
+        Route::post('/announcements', [AdminAnnouncementController::class, 'store'])
+            ->middleware('throttle:30,60')
+            ->name('announcements.store');
+        Route::put('/announcements/{announcement}', [AdminAnnouncementController::class, 'update'])->name('announcements.update');
+        Route::delete('/announcements/{announcement}', [AdminAnnouncementController::class, 'destroy'])->name('announcements.destroy');
+
+        // Deletions & exports: practices scheduled for deletion, read-only ones, exports.
+        Route::get('/data-requests', [AdminDataRequestController::class, 'show'])->name('data-requests.show');
+
         Route::get('/feedback', [AdminFeedbackController::class, 'index'])->name('feedback.index');
         Route::patch('/feedback/{feedback}', [AdminFeedbackController::class, 'update'])->name('feedback.update');
     });
@@ -135,6 +149,13 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
             // "practice.active" group below is closed then (EnsurePracticeIsActive).
             Route::get('/reference-data', ReferenceDataController::class)->name('reference-data');
             Route::get('/workspace', [WorkspaceController::class, 'show'])->name('workspace.show');
+
+            // The operator's announcements as banners (Admin → Announcements). Closing one is the
+            // person's own, so both stay open while the practice is read-only or closing.
+            Route::get('/announcements', [AnnouncementController::class, 'index'])->name('announcements.index');
+            Route::post('/announcements/{announcement}/dismissal', [AnnouncementController::class, 'dismiss'])
+                ->middleware('throttle:60,1')
+                ->name('announcements.dismiss');
 
             // Settings → Your data (Phase 8b): the practice export, and deleting the practice.
             Route::get('/workspace/exports', [WorkspaceExportController::class, 'index'])->name('workspace.exports.index');

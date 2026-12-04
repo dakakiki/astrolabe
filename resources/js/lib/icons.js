@@ -61,6 +61,7 @@ import {
     LogIn,
     LogOut,
     Mail,
+    Megaphone,
     MapPinPlus,
     Menu,
     MessageSquare,
@@ -250,6 +251,7 @@ export const icons = {
     inbox: Inbox,
     system: Activity,
     extendTrial: Hourglass,
+    announcement: Megaphone,
 
     // Rich text editor
     bold: Bold,

@@ -696,6 +696,18 @@ Jedan pregledač u kome je klijent posle prijave uključio obaveštenja (Portal 
 - `portal_users.notification_preferences` (JSON, nullable; 18. 11. 2026) — `{vrsta: {mail: bool, push: bool}}` za `booked`, `requested`, `moved_by_you`, `move_requested`, `cancelled_by_you`, `confirmed`, `declined`, `move_confirmed`, `move_declined`, `moved`, `cancelled`, `reminder`; vrsta koje nema sledi `notification_channel` i (za podsetnik) `appointment_reminders`. Slanje `notification_channel` kroz API vraća sve na taj kanal; prvi uređaj, ako nijedno obaveštenje nije bilo push, dodaje push uz mejl.
 - `audit_logs`: `portal_push_enabled`, `portal_push_disabled` (izvršilac `portal_user_id`, bez adrese pretplate).
 
+## Obaveštenja operatera (4. 12. 2026, implementirano)
+
+### `announcements` (nisu tenant)
+
+Baner koji operater piše u Admin → Announcements, za sve astrologe: `message` (text, do 500 znakova, običan tekst), `tone` (`info` ili `warning`), `starts_at` (UTC, indeks), `ends_at` (UTC, nullable — bez njega dok se ne ukloni; indeks), `created_by` (FK na users, `nullOnDelete`), timestamps. Uklanjanje briše red. Nije deo izvoza prakse.
+
+### `announcement_dismissals`
+
+Ko je zatvorio koje obaveštenje: `announcement_id` (FK, `cascadeOnDelete`), `user_id` (FK, `cascadeOnDelete`), `created_at`; primarni ključ `(announcement_id, user_id)`, indeks `user_id`. Odlazi sa obaveštenjem ili sa nalogom.
+
+- `audit_logs`: `admin_announcement_saved` (`announcement`, `action` — `published` / `changed`, `tone`, `starts_at`, `ends_at`) i `admin_announcement_removed` (`announcement`); tekst se ne beleži. Pregled Admin → Deletions & exports je `admin_viewed` sa `screen = data_requests` (bez novih tabela).
+
 ## Obavezna pravila
 
 - Svaki tenant entitet sadrži `workspace_id`.

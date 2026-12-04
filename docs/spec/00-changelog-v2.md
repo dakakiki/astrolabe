@@ -537,6 +537,14 @@ Korisnik je, dok se čeka licenca, izabrao odložene funkcije koje ne zavise od 
 - Van specifikacije: `App\Support\ChartPdf` (dompdf, SVG točak u PHP-u, paleta i imena kopirani iz SPA-a), `MakesChartPdf` i nove akcije kontrolera, `PlanFeature::ChartPdf`, `PracticeLogo::dataUri`, `resources/views/pdf/`, `lang/en/pdf.php`, `ChartPdfButton`, `lib/download.js` (i fakture i CSV uplata idu kroz njega), `lib/http` čita JSON odbijanja iz Blob-a; testovi `ChartPdfTest`, `ChartPdfSupportTest`, `PlanFeaturesTest`, `download.test.js`, `subscription.test.js`; CLAUDE.md („Chart PDF“), STATUS.
 - Dopuna istog dana: WebP logo ulazi u PDF kao i PNG — oba samo ako PHP na serveru ima GD (dompdf ih čita preko njega); bez GD-a stoji ime prakse. 11 („Logo“), CLAUDE.md, STATUS.
 
+## Admin: obaveštenja i pregled brisanja i izvoza (4. 12. 2026)
+
+Korisnik je iz odloženih funkcija izabrao „admin baner i pregled brisanja i izvoza“; baner vide samo astrolozi (preporuka prihvaćena).
+
+- 02: „Admin“ — Announcements (tekst, izgled, period, zatvaranje po osobi, audit bez teksta) i Deletions & exports (zakazana brisanja, prakse samo za čitanje, izvozi; samo metapodaci); red „Kasnije“ više ne navodi ove dve stavke.
+- 05: nove tabele `announcements` i `announcement_dismissals`, novi događaji audit log-a.
+- Van specifikacije: `AdminAnnouncementController`, `AnnouncementController`, `AdminDataRequestController`, `Announcement`, `AnnouncementTone`, `AnnouncementBanners.vue`, `AdminAnnouncementsPage.vue`, `AdminDataRequestsPage.vue`, `lib/announcements.js`; testovi `AdminAnnouncementsTest`, `AdminDataRequestsTest`, `announcements.test.js`, `RouteProtectionTest`; CLAUDE.md, STATUS.
+
 ## Nedostaje dokument 08
 
 U poslatom materijalu nema dokumenta između 07 i 09. Ako postoji, treba ga uskladiti sa ovim izmenama — posebno ako se tiče notifikacija ili izveštaja.

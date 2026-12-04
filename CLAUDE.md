@@ -320,6 +320,16 @@ before starting a phase. The user communicates in Serbian.
   or query) and goes with its author's account; the operator's email never carries the message.
 - The SPA uses the same `AppLayout` with the admin's own menu (`shell-admin`); the router guard keeps
   admins on `meta.admin` routes (only `admin.security` until 2FA is on) and astrologers off them.
+- Announcements (`announcements`, `announcement_dismissals`): the operator's banner for every
+  astrologer, plain text (https addresses become links, `lib/announcements.js` `linkParts`, never
+  v-html), from `starts_at` to `ends_at` (open-ended without). The form sends the operator's wall
+  clock with `timezone`. `AnnouncementBanners` in `AppLayout` reads `GET /announcements` on mount,
+  every 5 minutes and when the tab returns; closing is per person on every device and stays
+  closed after a change. Both routes are the person's own, so they stay open while the practice is
+  read-only or closing. The audit log keeps id, tone and dates, never the words.
+- Deletions & exports (`GET /admin/data-requests`): practices scheduled for deletion (owner or
+  sweep), read-only practices with the day the sweep schedules theirs, and the exports still kept —
+  names, dates, states and sizes, never paths or contents. Earlier ones are in the audit log.
 
 ## Legal documents (Phase 8c)
 
