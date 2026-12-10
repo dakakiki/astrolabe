@@ -1,6 +1,6 @@
 ---
 title: Privacy Policy
-updated: 2026-12-04
+updated: 2026-12-10
 ---
 
 This policy explains what personal data AstroLabe keeps about **you as its user** — the astrologer with an account — and about visitors to its website and pages, why, for how long, and what rights you have.
@@ -46,13 +46,12 @@ There are no analytics, advertising or tracking cookies, and the app loads nothi
 
 ## 4. The website astrolabepractice.com
 
-The website, where these documents are published, sets no cookies of its own and uses no analytics. To show its typefaces it loads fonts from **Bunny Fonts** (BunnyWay d.o.o., Slovenia, EU), which receives your IP address and browser to deliver them and sets no cookies. The web server keeps the usual access logs (IP address, time, page, browser) for at most **14 days** to keep the website secure. The "Buy" buttons take you to Freemius's checkout, under Freemius's own privacy policy.
+The website, where these documents are published, sets no cookies of its own and uses no analytics. Its fonts and scripts are served by the website itself, so opening it loads nothing from other websites. The web server keeps the usual access logs (IP address, time, page, browser) for at most **14 days** to keep the website secure. The "Buy" buttons take you to Freemius's checkout, under Freemius's own privacy policy.
 
 ## 5. Who receives your data
 
 - **Hetzner Online GmbH** (Germany) runs our servers, database and backups, the separate storage for the backup copy, the website and the mailbox through which the app's emails are sent, as our processor under a data processing agreement.
 - **Freemius, Inc.**, our reseller, for buying and paying for a plan, as described in section 2.
-- **BunnyWay d.o.o.** (Slovenia), only for the website's fonts, as described in section 4.
 - Authorities, only where the law obliges us.
 
 No one else. We have no advertising or analytics partners.
