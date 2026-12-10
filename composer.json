@@ -84,6 +84,14 @@
         "allow-plugins": {
             "pestphp/pest-plugin": true,
             "php-http/discovery": true
+        },
+        "policy": {
+            "advisories": {
+                "ignore-id": {
+                    "PKSA-4hy6-m98j-dz9f": "CVE-2026-114508 / GHSA-5wcm-3v2w-8362: the range on Packagist (>=12.45.0|<13.27.0) matches every version; fixed in 13.27.0. Remove once Packagist corrects the range (added 2026-12-10).",
+                    "PKSA-8qx3-n5y5-vvnd": "CVE-2025-27515 / GHSA-78fx-h6xr-vch4: the range on Packagist (<11.44.1|>=12|<12.1.1) matches every 12.x and 13.x version; fixed in 12.1.1. Remove once Packagist corrects the range (added 2026-12-10)."
+                }
+            }
         }
     },
     "minimum-stability": "stable",
