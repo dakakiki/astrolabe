@@ -532,6 +532,7 @@ const incompleteName = computed(() => (report.value?.side === 'client' ? clientN
                             :chart="composite"
                             :caption="t('synastry.composite.positions')"
                             ring="inner"
+                            wheel-houses
                             :pointed="pointed"
                             @point="pointed = $event"
                         />

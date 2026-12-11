@@ -197,7 +197,14 @@ const aspectCount = computed(() => props.chart.aspects?.length ?? 0);
         <!-- Consultation sidebar: one column, details folded away -->
         <template v-if="compact">
             <div class="overflow-x-auto">
-                <PositionsTable :chart="chart" compact ring="inner" :pointed="pointed" @point="pointed = $event" />
+                <PositionsTable
+                    :chart="chart"
+                    compact
+                    ring="inner"
+                    wheel-houses
+                    :pointed="pointed"
+                    @point="pointed = $event"
+                />
             </div>
             <AppAccordion v-if="chart.aspects">
                 <template #title>{{ t('chart.aspects.show', { count: aspectCount }) }}</template>
@@ -217,7 +224,13 @@ const aspectCount = computed(() => props.chart.aspects?.length ?? 0);
                         <h2>{{ t('chart.positionsTitle') }}</h2>
                     </div>
                     <div class="overflow-x-auto">
-                        <PositionsTable :chart="chart" ring="inner" :pointed="pointed" @point="pointed = $event" />
+                        <PositionsTable
+                            :chart="chart"
+                            ring="inner"
+                            wheel-houses
+                            :pointed="pointed"
+                            @point="pointed = $event"
+                        />
                     </div>
                 </section>
 

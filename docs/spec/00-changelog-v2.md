@@ -594,6 +594,13 @@ Korisnik: „uradi isto i za tabelu kuća u sinastriji“; od ponuđenog izabrao
 - 11: „Prikaz“ — broj kuće u koloni H tabele druge osobe (u klijentovim kućama) osvetljava tu kuću na točku; kuća pokazana na točku obeležava te brojeve; u klijentovoj tabeli (kuće druge osobe) ne.
 - Van specifikacije: `PositionsTable.vue` (`wheelHouses` — kolona kuća su kuće točka; broj kuće javlja kuću umesto tačke reda, povratak u red opet tačku), `SynastryPanel.vue` (`wheel-houses` samo za tabelu spoljnog prstena); STATUS.
 
+## Kolona kuća i na natalnoj karti, u tranzitima i kompozitu (11. 12. 2026)
+
+Korisnik: „uključi kolonu H i za natalnu kartu, tranzite i kompozit“.
+
+- 11: „Prikaz“ — broj kuće u koloni H tabele pozicija pokazuje kuću na točku svuda gde su to kuće koje točak crta (natalna karta i konsultacija, tranziti, kompozit, tabela druge osobe u sinastriji).
+- Van specifikacije: `wheel-houses` na tabelama pozicija u `NatalChart.vue`, `TransitsPanel.vue` i kompozitu u `SynastryPanel.vue`; STATUS. Usput: `PracticeDeletionTest` zamrzava sekundu (nasumičan pad na CI-ju, bcc5ffa).
+
 ## Nedostaje dokument 08
 
 U poslatom materijalu nema dokumenta između 07 i 09. Ako postoji, treba ga uskladiti sa ovim izmenama — posebno ako se tiče notifikacija ili izveštaja.

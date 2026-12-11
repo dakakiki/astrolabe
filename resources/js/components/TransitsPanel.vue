@@ -376,6 +376,7 @@ const dateOf = (iso) => formatDateTime(iso, locale.value, report.value.timezone,
                         :caption="t('transits.positions.title')"
                         :house-title="t('transits.positions.house')"
                         ring="outer"
+                        wheel-houses
                         :pointed="pointed"
                         @point="pointed = $event"
                     />
