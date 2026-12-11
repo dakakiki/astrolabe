@@ -508,6 +508,7 @@ const incompleteName = computed(() => (report.value?.side === 'client' ? clientN
                             :caption="t('synastry.overlay.caption', { name: title, host })"
                             :house-title="t('synastry.overlay.houseTitle', { name: host })"
                             :ring="ring"
+                            :wheel-houses="ring === 'outer'"
                             :pointed="pointed"
                             @point="pointed = $event"
                         />

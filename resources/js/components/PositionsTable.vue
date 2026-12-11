@@ -22,6 +22,11 @@ import { BODY_GLYPHS, formatDegrees, splitLongitude } from '@/lib/zodiac';
  * marked whether the pointer rests here or on the wheel. A line shown (a row
  * of an aspects or contacts table) marks its ends, a house shown (from the
  * cusps table or the wheel) the positions inside it (pointShown).
+ *
+ * `wheelHouses`: the house column is the houses the wheel draws (synastry:
+ * the other person in the client's houses), so the house number under the
+ * mouse shows that house instead of the row's point, and the numbers of the
+ * house shown are marked.
  */
 const props = defineProps({
     chart: { type: Object, required: true },
@@ -32,6 +37,7 @@ const props = defineProps({
     houseTitle: { type: String, default: '' },
     ring: { type: String, default: null },
     pointed: { type: Object, default: null },
+    wheelHouses: { type: Boolean, default: false },
 });
 
 const emit = defineEmits(['point']);
@@ -47,6 +53,24 @@ function enter(event, key) {
 function leave(event) {
     if (props.ring && event.pointerType !== 'touch') emit('point', null);
 }
+
+const pointsHouses = (event, house) =>
+    props.wheelHouses && props.ring && house && props.chart.houses && event.pointerType !== 'touch';
+
+function enterHouse(event, house) {
+    if (!pointsHouses(event, house)) return;
+    const cusps = props.chart.houses.cusps;
+    emit('point', { ring: 'house', key: house, from: cusps[house - 1], to: cusps[house % 12] });
+}
+
+// Back to the row's point when the mouse stays in the row; leaving the row says null anyway.
+function leaveHouse(event, key) {
+    if (pointsHouses(event, 1) && event.currentTarget.parentElement.contains(event.relatedTarget)) {
+        emit('point', { ring: props.ring, key });
+    }
+}
+
+const houseShown = (house) => props.wheelHouses && props.pointed?.ring === 'house' && props.pointed.key === house;
 
 const hasHouses = computed(() => Boolean(props.chart.houses));
 
@@ -144,7 +168,15 @@ function signCell(longitude) {
                     <td class="font-mono whitespace-nowrap">{{ formatDegrees(row.longitude) }}</td>
                 </template>
 
-                <td v-if="hasHouses" class="text-right font-mono text-ink-2">{{ row.house }}</td>
+                <td
+                    v-if="hasHouses"
+                    class="text-right font-mono"
+                    :class="houseShown(row.house) ? 'text-link' : 'text-ink-2'"
+                    @pointerenter="enterHouse($event, row.house)"
+                    @pointerleave="leaveHouse($event, row.body)"
+                >
+                    {{ row.house }}
+                </td>
 
                 <td class="text-right">
                     <span v-if="row.retrograde" v-tip="t('chart.retrograde')" class="font-mono text-warn">
@@ -177,7 +209,15 @@ function signCell(longitude) {
                     <span :class="{ 'sr-only': compact }">{{ signCell(row.longitude).name }}</span>
                 </td>
                 <td class="font-mono whitespace-nowrap">{{ formatDegrees(row.longitude) }}</td>
-                <td v-if="hasHouses" class="text-right font-mono text-ink-2">{{ row.house }}</td>
+                <td
+                    v-if="hasHouses"
+                    class="text-right font-mono"
+                    :class="houseShown(row.house) ? 'text-link' : 'text-ink-2'"
+                    @pointerenter="enterHouse($event, row.house)"
+                    @pointerleave="leaveHouse($event, row.key)"
+                >
+                    {{ row.house }}
+                </td>
                 <td></td>
             </tr>
         </tbody>

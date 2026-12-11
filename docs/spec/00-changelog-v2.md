@@ -587,6 +587,13 @@ Korisnik: „uradi isto i za tabelu kuspida“.
 - 11: „Prikaz“ — kuća iz tabele kuspida osvetljava svoj isečak na točku, tačke u njoj (oba prstena) ostaju vidljive i obeležene u tabelama pozicija; broj kuće na točku se pokazuje kao tačka, sa oblačićem.
 - Van specifikacije: `ChartWheel.vue` (isečak kuće `.house-sector`, polje broja kuće `data-ring="house"`, fokus `{ ring: 'house', key, from, to }`), `HouseCuspsTable.vue` (`pointed`, događaj `point`, ćelije `is-pointed`, tabela `by-cell` bez isticanja celog reda), `bandPath()`, `inHouse()` i `houseFocus()` u `lib/chart.js`, `pointShown()` prima i dužinu (kuća se poredi po stepenu, ne po koloni kuće, koja u sinastriji znači kuće druge osobe); Vitest `chart.test.js`; CLAUDE.md, STATUS. Usput: `AdminAstrologersTest` zamrzava sekundu (nasumičan pad na CI-ju, 2fdc66e).
 
+## Kolona kuća u sinastriji povezana sa kućama na točku (11. 12. 2026)
+
+Korisnik: „uradi isto i za tabelu kuća u sinastriji“; od ponuđenog izabrao kolonu H u tabeli druge osobe (bez nove tabele kuspida).
+
+- 11: „Prikaz“ — broj kuće u koloni H tabele druge osobe (u klijentovim kućama) osvetljava tu kuću na točku; kuća pokazana na točku obeležava te brojeve; u klijentovoj tabeli (kuće druge osobe) ne.
+- Van specifikacije: `PositionsTable.vue` (`wheelHouses` — kolona kuća su kuće točka; broj kuće javlja kuću umesto tačke reda, povratak u red opet tačku), `SynastryPanel.vue` (`wheel-houses` samo za tabelu spoljnog prstena); STATUS.
+
 ## Nedostaje dokument 08
 
 U poslatom materijalu nema dokumenta između 07 i 09. Ako postoji, treba ga uskladiti sa ovim izmenama — posebno ako se tiče notifikacija ili izveštaja.
