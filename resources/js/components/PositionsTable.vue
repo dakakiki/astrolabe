@@ -20,7 +20,8 @@ import { BODY_GLYPHS, formatDegrees, splitLongitude } from '@/lib/zodiac';
  * reported as the `point` event (null when it is left) and the parent hands it
  * to the wheel's `focus`; `pointed` is the point shown now, so its row is
  * marked whether the pointer rests here or on the wheel. A line shown (a row
- * of an aspects or contacts table) marks its ends (pointShown).
+ * of an aspects or contacts table) marks its ends, a house shown (from the
+ * cusps table or the wheel) the positions inside it (pointShown).
  */
 const props = defineProps({
     chart: { type: Object, required: true },
@@ -36,7 +37,7 @@ const props = defineProps({
 const emit = defineEmits(['point']);
 const { t } = useI18n();
 
-const isPointed = (key) => pointShown(props.pointed, props.ring, key);
+const isPointed = (key, longitude) => pointShown(props.pointed, props.ring, key, longitude);
 
 // Only the mouse: on a touch screen the wheel is out of sight while the finger is on the table.
 function enter(event, key) {
@@ -100,7 +101,7 @@ function signCell(longitude) {
                 v-for="row in rows"
                 :key="row.body"
                 class="cursor-default!"
-                :class="{ 'is-pointed': isPointed(row.body) }"
+                :class="{ 'is-pointed': isPointed(row.body, row.longitude) }"
                 @pointerenter="enter($event, row.body)"
                 @pointerleave="leave"
             >
@@ -157,7 +158,7 @@ function signCell(longitude) {
                 v-for="row in angleRows"
                 :key="row.key"
                 class="cursor-default!"
-                :class="{ 'is-pointed': isPointed(row.key) }"
+                :class="{ 'is-pointed': isPointed(row.key, row.longitude) }"
                 @pointerenter="enter($event, row.key)"
                 @pointerleave="leave"
             >

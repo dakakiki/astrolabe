@@ -546,7 +546,7 @@ const incompleteName = computed(() => (report.value?.side === 'client' ? clientN
                         }}</span>
                     </div>
                     <div class="overflow-x-auto">
-                        <HouseCuspsTable :cusps="composite.houses.cusps" />
+                        <HouseCuspsTable :cusps="composite.houses.cusps" :pointed="pointed" @point="pointed = $event" />
                     </div>
                     <p class="engine-note font-sans!">{{ housesNote }}</p>
                 </section>

@@ -445,14 +445,15 @@ before starting a phase. The user communicates in Serbian.
   the stylesheet (equal to the PDF's). Stop what runs on an element with `gsap.killTweensOf()` before
   a new tween: `overwrite: 'auto'` let the fade-back of the point just left win. The svg carries its
   name as `aria-label`, never a `<title>` (browsers show it as a tooltip over the whole wheel).
-- Tables beside a wheel point with it: the parent keeps one `pointed` ref, hands it to
-  `ChartWheel` as `focus` (a point `{ ring, key }` or one line `{ line: { a, b } }` — a contact,
-  `a` outer and `b` inner — or `{ line, within: true }` for an aspect of the chart itself; lit
-  without a tooltip) and to `PositionsTable` (`ring`), `AspectsTable`, `SynastryContactsTable` and
-  the transits table as `pointed`; the wheel and the tables report with a `point` event (null when
-  it ends), and `pointShown()` / `lineShown()` in `lib/chart.js` decide which rows are marked.
-  Mouse only. Never pass the wheel
-  a `chart` / `outer` / `contacts` built by a function call in the template: a new array at every
+- Tables beside a wheel point with it: the parent keeps one `pointed` ref, hands it to `ChartWheel`
+  as `focus` (a point `{ ring, key }` or one line `{ line: { a, b } }` — a contact, `a` outer and `b`
+  inner — or `{ line, within: true }` for an aspect of the chart itself — or a house
+  `{ ring: 'house', key, from, to }`; lit without a tooltip) and to `PositionsTable` (`ring`), `AspectsTable`,
+  `SynastryContactsTable`, `HouseCuspsTable` and the transits table as `pointed`; the wheel and the
+  tables report with a `point` event (null when it ends), and `pointShown()` / `lineShown()` in
+  `lib/chart.js` decide which rows are marked — a house by longitude (`inHouse()`), never by a
+  table's house column, which in synastry is the other person's. Mouse only. Never pass the wheel a
+  `chart` / `outer` / `contacts` built by a function call in the template: a new array at every
   render reads as a new chart and drops what is pointed — use a `computed`.
 - `HouseAccuracyTest` checks angles and houses against textbook formulas (Meeus); keep reference
   values independent of the engine and never from sources the licence contract forbids naming.

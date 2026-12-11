@@ -153,6 +153,28 @@ export function houseOf(longitude, cusps) {
     return 1;
 }
 
+/**
+ * A slice of a ring: from longitude `from` anticlockwise to `to`, between the radii `inner` and
+ * `outer` — a house on the wheel.
+ */
+export function bandPath(from, to, inner, outer, rotation, center) {
+    const large = normalize(to - from) > 180 ? 1 : 0;
+    const point = (longitude, radius) =>
+        polar(longitude, radius, rotation, center)
+            .map((value) => value.toFixed(2))
+            .join(' ');
+
+    return (
+        `M ${point(from, outer)} A ${outer} ${outer} 0 ${large} 0 ${point(to, outer)} ` +
+        `L ${point(to, inner)} A ${inner} ${inner} 0 ${large} 1 ${point(from, inner)} Z`
+    );
+}
+
+/** Whether a longitude lies in a house `{ from, to }`: from its cusp up to, not including, the next. */
+export function inHouse(longitude, house) {
+    return normalize(longitude - house.from) < normalize(house.to - house.from);
+}
+
 /** The middle of a house: halfway from its cusp to the next one, across 0° Aries if needed. */
 export function houseMiddle(cusps, index) {
     const from = cusps[index];
@@ -230,13 +252,26 @@ export function wheelFocus(lines, point, contacts = false) {
 }
 
 /**
- * Whether the row of a position (`key` on `ring` of the wheel beside the table) belongs to what
- * the wheel shows (`shown`, a wheel focus as in wheelFocus): that point, or an end of the line
- * shown — both ends of an aspect `within` the chart, `a` on the outer ring and `b` in the chart
- * for a contact.
+ * What stays in view while a house is shown (`house`: `{ from, to }`, its cusp and the next):
+ * the points of either ring inside it (`inner` / `outer`: `[{ key, longitude }]`), no lines.
  */
-export function pointShown(shown, ring, key) {
+export function houseFocus(house, inner, outer = []) {
+    const keys = (points) =>
+        new Set(points.filter((point) => inHouse(point.longitude, house)).map((point) => point.key));
+
+    return { lines: new Set(), inner: keys(inner), outer: keys(outer) };
+}
+
+/**
+ * Whether the row of a position (`key` at `longitude` on `ring` of the wheel beside the table)
+ * belongs to what the wheel shows (`shown`, a wheel focus as in wheelFocus): that point, a point
+ * inside the house shown (`{ ring: 'house', key, from, to }`, on either ring), or an end of the
+ * line shown — both ends of an aspect `within` the chart, `a` on the outer ring and `b` in the
+ * chart for a contact.
+ */
+export function pointShown(shown, ring, key, longitude = null) {
     if (!shown || !ring) return false;
+    if (shown.ring === 'house') return longitude !== null && inHouse(longitude, shown);
     if (!shown.line) return shown.ring === ring && shown.key === key;
     if (shown.within) return ring === 'inner' && (shown.line.a === key || shown.line.b === key);
 
@@ -249,7 +284,7 @@ export function pointShown(shown, ring, key) {
  * to the chart (`b`); an aspect of the chart may be named either way round.
  */
 export function lineShown(shown, a, b, contact = false) {
-    if (!shown) return false;
+    if (!shown || shown.ring === 'house') return false;
     if (shown.line) {
         const { line } = shown;
 

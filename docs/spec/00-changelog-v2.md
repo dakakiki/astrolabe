@@ -580,6 +580,13 @@ Korisnik: „uradi isto i za tabelu tranzita i aspekata“.
 - 03: Frontend — oblačić aplikacije i za ℞ u tabeli tranzita i par tačaka u tabeli aspekata (umesto `title` pregledača).
 - Van specifikacije: `AspectsTable.vue` (`pointed`, događaj `point` sa linijom `{ line: { a, b }, within: true }` — aspekt unutar karte), tabela tranzita u `TransitsPanel.vue`, `pointShown()` i `lineShown()` u `lib/chart.js` (koji red pripada onome što točak prikazuje — zajedničko za sve tabele, čiste funkcije); Vitest `chart.test.js`; CLAUDE.md, STATUS.
 
+## Tabela kuspida povezana sa kućama na točku (11. 12. 2026)
+
+Korisnik: „uradi isto i za tabelu kuspida“.
+
+- 11: „Prikaz“ — kuća iz tabele kuspida osvetljava svoj isečak na točku, tačke u njoj (oba prstena) ostaju vidljive i obeležene u tabelama pozicija; broj kuće na točku se pokazuje kao tačka, sa oblačićem.
+- Van specifikacije: `ChartWheel.vue` (isečak kuće `.house-sector`, polje broja kuće `data-ring="house"`, fokus `{ ring: 'house', key, from, to }`), `HouseCuspsTable.vue` (`pointed`, događaj `point`, ćelije `is-pointed`, tabela `by-cell` bez isticanja celog reda), `bandPath()`, `inHouse()` i `houseFocus()` u `lib/chart.js`, `pointShown()` prima i dužinu (kuća se poredi po stepenu, ne po koloni kuće, koja u sinastriji znači kuće druge osobe); Vitest `chart.test.js`; CLAUDE.md, STATUS. Usput: `AdminAstrologersTest` zamrzava sekundu (nasumičan pad na CI-ju, 2fdc66e).
+
 ## Nedostaje dokument 08
 
 U poslatom materijalu nema dokumenta između 07 i 09. Ako postoji, treba ga uskladiti sa ovim izmenama — posebno ako se tiče notifikacija ili izveštaja.

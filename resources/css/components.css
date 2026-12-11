@@ -1203,6 +1203,16 @@
         background: var(--brand-050);
     }
 
+    /* Two houses share a row of the cusps table: the house in view is marked, not the whole row. */
+    table.data.by-cell tbody tr:hover {
+        background: transparent;
+    }
+
+    table.data tbody th.is-pointed,
+    table.data tbody td.is-pointed {
+        background: var(--brand-050);
+    }
+
     .person {
         display: flex;
         align-items: center;
@@ -2311,6 +2321,14 @@
         dominant-baseline: central;
     }
 
+    /* A house in view: its slice of the wheel, under the lines and the planets. */
+    .wheel .house-sector {
+        --lit: 0;
+        fill: var(--brand);
+        opacity: calc(var(--lit) * 0.16);
+        pointer-events: none;
+    }
+
     .wheel .angle-line {
         stroke: var(--ink-3);
         stroke-width: 1.2;
@@ -2374,7 +2392,8 @@
     }
 
     .wheel .body:hover .planet-glyph,
-    .wheel .angle-point:hover .angle-label {
+    .wheel .angle-point:hover .angle-label,
+    .wheel .house-point:hover .house-num {
         fill: var(--link);
     }
 
@@ -2466,7 +2485,8 @@
 
     /* A point with a tooltip keeps the plain arrow (not the text cursor) and its glyph is not selected. */
     .wheel .body,
-    .wheel .angle-point {
+    .wheel .angle-point,
+    .wheel .house-point {
         cursor: default;
         user-select: none;
     }

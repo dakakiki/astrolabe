@@ -205,7 +205,7 @@ const aspectCount = computed(() => props.chart.aspects?.length ?? 0);
             </AppAccordion>
             <AppAccordion v-if="houses">
                 <template #title>{{ t('chart.cusps.title') }} · {{ labels.houseSystem(houses.system) }}</template>
-                <HouseCuspsTable :cusps="houses.cusps" compact />
+                <HouseCuspsTable :cusps="houses.cusps" compact :pointed="pointed" @point="pointed = $event" />
             </AppAccordion>
         </template>
 
@@ -227,7 +227,7 @@ const aspectCount = computed(() => props.chart.aspects?.length ?? 0);
                         <span class="right font-mono text-xs text-ink-3">{{ labels.houseSystem(houses.system) }}</span>
                     </div>
                     <div class="overflow-x-auto">
-                        <HouseCuspsTable :cusps="houses.cusps" />
+                        <HouseCuspsTable :cusps="houses.cusps" :pointed="pointed" @point="pointed = $event" />
                     </div>
                 </section>
             </div>

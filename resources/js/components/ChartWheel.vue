@@ -7,7 +7,9 @@ import {
     ANGLES,
     arcPath,
     aspectWeight,
+    bandPath,
     describeChart,
+    houseFocus,
     houseMiddle,
     longitudeText,
     normalize,
@@ -140,10 +142,38 @@ const houses = computed(() => {
 
     return cusps.map((cusp, i) => {
         const [x, y] = at(houseMiddle(cusps, i), (R.inner + R.house) / 2);
+        const next = cusps[(i + 1) % 12];
+        const slice = (inner, outer) => bandPath(cusp, next, inner, outer, rotation.value, C.value);
 
-        return { number: i + 1, line: segment(cusp, R.inner, R.sign), x: f(x), y: f(y) };
+        return {
+            number: i + 1,
+            line: segment(cusp, R.inner, R.sign),
+            x: f(x),
+            y: f(y),
+            // Lit while the house is shown; the band of its number is where the pointer finds it.
+            sector: slice(R.inner, R.sign),
+            band: slice(R.inner, R.house),
+            label: `${t('chart.cusps.house')} ${i + 1} · ${longitudeText(cusp, t)}`,
+        };
     });
 });
+
+/** A point of the wheel as the tables know it; a house carries its cusp and the next. */
+function targetOf(ring, key) {
+    if (ring !== 'house') return { ring, key };
+    const cusps = props.chart.houses.cusps;
+
+    return { ring, key, from: cusps[key - 1], to: cusps[key % 12] };
+}
+
+/** What stays in view while a house is shown: the points of both rings inside it. */
+function focusOnHouse(key) {
+    const { from, to } = targetOf('house', key);
+    const points = (positions) =>
+        (positions ?? []).map((position) => ({ key: position.body, longitude: position.longitude }));
+
+    return houseFocus({ from, to }, points(props.chart.positions), points(props.outer));
+}
 
 const angles = computed(() => {
     const values = props.chart.angles;
@@ -347,7 +377,10 @@ function light(target, glyph = null, label = null) {
     }
     pointed = { target, glyph, outside: !label };
 
-    const focus = wheelFocus(aspectLines.value, target, Boolean(props.contacts));
+    const focus =
+        target.ring === 'house'
+            ? focusOnHouse(target.key)
+            : wheelFocus(aspectLines.value, target, Boolean(props.contacts));
     const lit = (line) => focus.lines.has(Number(line.dataset.line));
 
     // The point's own lines come forward in full; everything else steps back.
@@ -361,6 +394,11 @@ function light(target, glyph = null, label = null) {
         { '--dim': (i, body) => (focus[body.dataset.ring].has(body.dataset.key) ? 1 : FADED) },
         0.25,
     );
+    animate(
+        svg.value.querySelectorAll('.house-sector'),
+        { '--lit': (i, sector) => (target.ring === 'house' && Number(sector.dataset.house) === target.key ? 1 : 0) },
+        0.25,
+    );
     if (!glyph) return;
     animate(glyph, { scale: 1.3, transformOrigin: '50% 50%', ease: 'back.out(3)' }, 0.3);
     if (label) showTooltip(glyph, label);
@@ -368,7 +406,7 @@ function light(target, glyph = null, label = null) {
 
 /** A point: `group` is its `[data-key]` element; without a label no tooltip shows. */
 function point(group, ring, key, label = null) {
-    light({ ring, key }, group.querySelector('.planet-glyph, .angle-label'), label);
+    light({ ring, key }, group.querySelector('.planet-glyph, .angle-label, .house-num'), label);
 }
 
 function settle(glyph) {
@@ -392,12 +430,13 @@ function release({ silent = false } = {}) {
     const back = (targets, values) => animate(targets, { ...values, clearProps: Object.keys(values).join(',') }, 0.3);
     back(svg.value.querySelectorAll('.asp'), { '--dim': 1, '--lit': 0 });
     back(svg.value.querySelectorAll('.body'), { '--dim': 1 });
+    back(svg.value.querySelectorAll('.house-sector'), { '--lit': 0 });
 }
 
 /** The pointer (or a tap) on a point of the wheel itself. */
 function pointHere(event, ring, key, label) {
     point(event.currentTarget, ring, key, label);
-    emit('point', { ring, key });
+    emit('point', targetOf(ring, key));
 }
 
 // The mouse (or a pen) rests on a point and leaves it.
@@ -490,9 +529,26 @@ onBeforeUnmount(() => release());
 
         <!-- Houses -->
         <g aria-hidden="true">
+            <path
+                v-for="house in houses"
+                :key="`s${house.number}`"
+                :d="house.sector"
+                class="house-sector"
+                :data-house="house.number"
+            />
             <template v-for="house in houses" :key="house.number">
                 <line v-bind="house.line" class="cusp" />
-                <text :x="house.x" :y="house.y" class="house-num">{{ house.number }}</text>
+                <g
+                    class="house-point"
+                    data-ring="house"
+                    :data-key="house.number"
+                    @pointerenter="enter($event, 'house', house.number, house.label)"
+                    @pointerleave="leave"
+                    @pointerdown="tap($event, 'house', house.number, house.label)"
+                >
+                    <path :d="house.band" class="hit" />
+                    <text :x="house.x" :y="house.y" class="house-num">{{ house.number }}</text>
+                </g>
             </template>
         </g>
 

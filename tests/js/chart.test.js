@@ -2,11 +2,14 @@ import { describe, expect, it } from 'vitest';
 
 import {
     arcPath,
+    bandPath,
     byOrb,
     describeChart,
     formatOrb,
+    houseFocus,
     houseMiddle,
     houseOf,
+    inHouse,
     lineShown,
     normalize,
     pointShown,
@@ -347,5 +350,51 @@ describe('lineShown', () => {
         expect(lineShown({ ring: 'inner', key: 'moon' }, 'sun', 'moon')).toBe(true);
         expect(lineShown({ ring: 'inner', key: 'mars' }, 'sun', 'moon')).toBe(false);
         expect(lineShown(null, 'sun', 'moon')).toBe(false);
+    });
+});
+
+describe('houses on the wheel', () => {
+    // The 12th house of a chart whose cusps cross 0° Aries.
+    const twelfth = { from: 350, to: 20 };
+
+    it('finds a longitude in a house across 0° Aries, from its cusp up to the next', () => {
+        expect(inHouse(350, twelfth)).toBe(true);
+        expect(inHouse(5, twelfth)).toBe(true);
+        expect(inHouse(20, twelfth)).toBe(false);
+        expect(inHouse(349.9, twelfth)).toBe(false);
+    });
+
+    it('keeps the points of both rings inside the house, and no lines', () => {
+        const focus = houseFocus(
+            twelfth,
+            [
+                { key: 'sun', longitude: 355 },
+                { key: 'moon', longitude: 40 },
+            ],
+            [{ key: 'venus', longitude: 10 }],
+        );
+
+        expect([...focus.inner]).toEqual(['sun']);
+        expect([...focus.outer]).toEqual(['venus']);
+        expect(focus.lines.size).toBe(0);
+    });
+
+    it('draws a house as a closed slice between two radii', () => {
+        const path = bandPath(0, 30, 100, 150, 180, 200);
+
+        expect(path).toMatch(
+            /^M [\d.]+ [\d.]+ A 150 150 0 0 0 [\d.]+ [\d.]+ L [\d.]+ [\d.]+ A 100 100 0 0 1 [\d.]+ [\d.]+ Z$/,
+        );
+        expect(bandPath(0, 200, 100, 150, 180, 200)).toContain('A 150 150 0 1 0');
+    });
+
+    it('marks the positions inside the house shown, on either ring, but no aspect', () => {
+        const shown = { ring: 'house', key: 12, ...twelfth };
+
+        expect(pointShown(shown, 'inner', 'sun', 355)).toBe(true);
+        expect(pointShown(shown, 'outer', 'venus', 10)).toBe(true);
+        expect(pointShown(shown, 'inner', 'moon', 40)).toBe(false);
+        expect(pointShown(shown, 'inner', 'sun')).toBe(false);
+        expect(lineShown(shown, 'sun', 'venus')).toBe(false);
     });
 });
