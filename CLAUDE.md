@@ -18,6 +18,10 @@ before starting a phase. The user communicates in Serbian.
 - No user-facing text is hardcoded — use i18n keys (`resources/js/i18n/locales/*.json`, `lang/`).
 - Colours come from the tokens in `resources/css/tokens.css` via Tailwind utilities
   (`bg-surface`, `text-ink-2`, `text-brand` …), never raw hex values in components.
+- Lay pages out for a laptop first (docs/spec/06): about 1366 × 650 px visible in the browser,
+  checked also at 1280 × 600 and 1536 × 750; a desktop is the less common case. Height is
+  the limit — what the page is for should start in the first screen. Phone and tablet keep
+  working as before.
 - Every `.btn` gets an icon: `<AppIcon name="…" />` before the words (after them only for
   `next` / `continue`), with a name from `resources/js/lib/icons.js` — pick the meaning that
   is already there ("save", "delete", "addAppointment" …) before adding a new one; a new Lucide
@@ -618,6 +622,9 @@ before starting a phase. The user communicates in Serbian.
   first at the start): each client comes with `natal` (what the wheel draws, no aspects) and the
   transit `positions`. Switching client redraws the wheel, which lets go of its focus, so a
   contact's line is set after `nextTick`.
+- Its six figures are one `.stat-strip` (components.css): tiles on a phone and a tablet, one low
+  strip of six from 1024px with `repeat(6, auto)` columns, so a long label ("Received in
+  September") keeps one line at 1280px. The side column is 300px, 340px from 1536px.
 - Deadline wording lives in `resources/js/lib/tasks.js` (Vitest); the server's `due_state`
   decides overdue / today, the frontend only words it.
 

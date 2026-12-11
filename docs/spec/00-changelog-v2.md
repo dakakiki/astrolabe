@@ -631,6 +631,14 @@ Korisnik: „ovo na kalendaru nije upotrebljivo. vrati na "staro"“ — za zale
 - 11: „Prikaz“ — točak ostaje na ekranu samo na konsultaciji; u detalju termina u kalendaru se pomera sa stranom, kao pre.
 - Van specifikacije: `NatalChart.vue` (`sticky`, uz `compact`), `ConsultationPage.vue` (`sticky`); STATUS, CLAUDE.md.
 
+## Interfejs prema laptopu, prvo dashboard (11. 12. 2026)
+
+Korisnik: „pošto očekujem da će app najviše koristiti sa laptop računara, ređe sa desktop. Želim da se interfejs prilagodi laptop rezolucijama. Može da se krene od dashboarda?“ Referenca je oko 1366 × 650 px vidljivo u pregledaču; na njoj su pozdrav i šest pokazatelja u dva reda zauzimali 428 px, pa se od „Next up“ videlo samo zaglavlje.
+
+- 06: „Pristupačnost i mobilna upotreba“ — laptop je najčešći ekran, desktop ređi; referentna veličina i opseg provere; prilagođavanje stranu po stranu.
+- 02: „Dashboard“ — nov odeljak „Raspored na laptopu“: pokazatelji u jednoj traci od 1024 px, uža desna kolona (300 px, od 1536 px 340 px); „Next up“ počinje na 283 px umesto 428.
+- Van specifikacije: `components.css` (`.stat-strip`), `DashboardPage.vue`; test `tests/js/dashboard.test.js`; STATUS, CLAUDE.md.
+
 ## Nedostaje dokument 08
 
 U poslatom materijalu nema dokumenta između 07 i 09. Ako postoji, treba ga uskladiti sa ovim izmenama — posebno ako se tiče notifikacija ili izveštaja.

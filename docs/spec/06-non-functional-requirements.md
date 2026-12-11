@@ -148,7 +148,7 @@ Za proračun karata:
 - forme koriste pravilne labele i validacione poruke;
 - osnovna tastaturna navigacija;
 - zadovoljavajući kontrast;
-- desktop ostaje primarni interfejs za duže beleške, dokumente i detaljan rad sa kartom;
+- računar ostaje primarni interfejs za duže beleške, dokumente i detaljan rad sa kartom — najčešće laptop, ređe desktop (odluka 11. 12. 2026). Raspored se podešava prema laptopu: referenca je oko 1366 × 650 px vidljivo u pregledaču (ekran 1920 × 1080 sa skaliranjem 125–150 % ili 1366 × 768), a proverava se i 1280 × 600 i 1536 × 750. Glavno ograničenje je visina: najvažnije na strani treba da stane na prvi ekran. Prilagođavanje ide stranu po stranu, počev od dashboarda (dokument 02, „Dashboard“);
 - točak karte na telefonu ima čitljivu alternativu u obliku tabele pozicija;
 - SVG karta ima tekstualni opis za čitače ekrana.
 

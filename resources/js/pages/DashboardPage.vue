@@ -403,20 +403,17 @@ const steps = computed(() => [
     <p v-if="failed" class="notice n-warn mb-4" role="alert">{{ t('errors.generic') }}</p>
 
     <template v-if="board">
-        <div class="mb-4 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 2xl:grid-cols-6">
-            <RouterLink
-                v-for="stat in stats"
-                :key="stat.key"
-                :to="stat.to"
-                class="card stat block hover:border-brand-300"
-            >
+        <div class="stat-strip mb-4">
+            <RouterLink v-for="stat in stats" :key="stat.key" :to="stat.to" class="card stat block">
                 <div class="k">{{ stat.key }}</div>
-                <div class="v" :class="{ 'text-xl!': stat.money }">{{ stat.value }}</div>
+                <div class="v" :class="{ 'text-xl': stat.money }">{{ stat.value }}</div>
                 <div class="d">{{ stat.detail }}</div>
             </RouterLink>
         </div>
 
-        <div class="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_368px]">
+        <div
+            class="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_300px] 2xl:grid-cols-[minmax(0,1fr)_340px]"
+        >
             <div class="min-w-0 space-y-4">
                 <!-- A new practice: what to set up first -->
                 <section v-if="counts.clients_total === 0" class="card">

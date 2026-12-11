@@ -557,6 +557,10 @@ Termini i zadaci na dashboardu su lični (dodeljeni onome ko gleda; zadaci i ned
 
 Dva nova pokazatelja — „Received in {mesec}“ (uplate minus povraćaji od početka meseca, po valuti) i „Outstanding“ (dugovanje i broj konsultacija) — i kartica „Waiting on payment“: do šest konsultacija koje duguju, najstarije prve, sa klijentom, statusom naplate i preostalim iznosom. Novac je cele prakse, kao klijenti i fajlovi.
 
+### Raspored na laptopu (11. 12. 2026)
+
+Dashboard je podešen za laptop (dokument 06, „Pristupačnost i mobilna upotreba“). Šest pokazatelja je na telefonu i tabletu u pločicama (dve, pa tri u redu), a od 1024 px u jednoj niskoj traci sa tankim razdelnicima; kolone trake su široke koliko im treba tekst, pa i „Received in September“ staje u jedan red na 1280 px. Desna kolona (zadaci, nedavno aktivni klijenti) je 300 px, od 1536 px 340 px. Na laptopu (oko 1366 × 650 vidljivo) cela lista „Next up“ staje na prvi ekran.
+
 ## Klijentski portal — Faza 9a, implementirano
 
 Plan i odluke: dokument 12. Portal je ista aplikacija na posebnoj adresi (`portal.astrolabepractice.com`), sa sopstvenom prijavom i sesijom; klijent nikad ne dolazi u aplikaciju astrologa, a astrolog ne u portal.
