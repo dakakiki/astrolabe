@@ -601,6 +601,14 @@ Korisnik: „uključi kolonu H i za natalnu kartu, tranzite i kompozit“.
 - 11: „Prikaz“ — broj kuće u koloni H tabele pozicija pokazuje kuću na točku svuda gde su to kuće koje točak crta (natalna karta i konsultacija, tranziti, kompozit, tabela druge osobe u sinastriji).
 - Van specifikacije: `wheel-houses` na tabelama pozicija u `NatalChart.vue`, `TransitsPanel.vue` i kompozitu u `SynastryPanel.vue`; STATUS. Usput: `PracticeDeletionTest` zamrzava sekundu (nasumičan pad na CI-ju, bcc5ffa).
 
+## Točak neba na strani Sky calendar (11. 12. 2026)
+
+Korisnik: „uradi isto i za tabelu na sky calendar“; strana nije imala točak, pa je od ponuđenog izabrao točak sa aspektima.
+
+- 02: „P1 — nebo“ — iznad tabele pozicija mali točak neba za isti trenutak, sa linijama aspekata po orbisima prakse, bez kuća i uglova; red i planeta povezani kao kod karte.
+- 11: „Stanje posle Faze 7d“ — `GET /sky` uz pozicije šalje i `aspects` (natalni orbisi prakse); test u `SkyCalendarTest`; „Prikaz“ — povezivanje važi i za točak neba.
+- Van specifikacije: `SkyCalendar.php`, `SkyCalendarPage.vue` (`ChartWheel` + `PositionsTable` sa `pointed`), prevod `sky.wheelTitle`; STATUS.
+
 ## Nedostaje dokument 08
 
 U poslatom materijalu nema dokumenta između 07 i 09. Ako postoji, treba ga uskladiti sa ovim izmenama — posebno ako se tiče notifikacija ili izveštaja.

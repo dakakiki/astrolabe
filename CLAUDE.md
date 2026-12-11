@@ -490,6 +490,9 @@ before starting a phase. The user communicates in Serbian.
   planets within 30° of the first pass (the Sun and Mercury never lap).
 - Times go out as UTC minutes; the page groups them by day on the viewer's clock
   (`resources/js/lib/sky.js`). Signs follow the workspace's zodiac; aspects do not depend on it.
+- The positions come with their `aspects` (`AspectCalculator::between`, the practice's natal orbs)
+  for the small sky wheel above the table: no houses or angles, so 0° Aries sits on the left. The
+  aspects stay on the server, as for every chart.
 
 ## Synastry and the composite
 

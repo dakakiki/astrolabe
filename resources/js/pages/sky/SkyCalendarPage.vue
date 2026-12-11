@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter } from 'vue-router';
 
 import AppIcon from '@/components/AppIcon.vue';
+import ChartWheel from '@/components/ChartWheel.vue';
 import PositionsTable from '@/components/PositionsTable.vue';
 import { useLabels } from '@/composables/useLabels';
 import { addDays, todayIn } from '@/lib/calendar';
@@ -85,7 +86,12 @@ function shift(direction) {
 const events = computed(() => filterEvents(calendar.value?.events ?? [], filters.value));
 const days = computed(() => groupByDay(events.value, zone.value));
 const arcs = computed(() => filterArcs(calendar.value?.arcs ?? [], filters.value));
-const positions = computed(() => (calendar.value ? { positions: calendar.value.positions } : null));
+// One object for the wheel and the table: the sky at that moment, with its aspects as the wheel's lines.
+const positions = computed(() =>
+    calendar.value ? { positions: calendar.value.positions, aspects: calendar.value.aspects ?? [] } : null,
+);
+// The point shown on the wheel, from the wheel or from a row of the table.
+const pointed = ref(null);
 
 const time = (at) => formatDateTime(at, locale.value, zone.value, { timeStyle: 'short' });
 const date = (at) => formatDateTime(at, locale.value, zone.value, { dateStyle: 'medium' });
@@ -372,8 +378,24 @@ const body = (key) => ({ glyph: BODY_GLYPHS[key], name: t(`bodies.${key}`) });
                         t('sky.positionsAt', { time: formatDateTime(calendar.positions_at, locale, zone) })
                     }}</span>
                 </div>
+                <div class="wheel-wrap px-2 pt-2">
+                    <ChartWheel
+                        :chart="positions"
+                        compact
+                        :heading="t('sky.wheelTitle', { time: formatDateTime(calendar.positions_at, locale, zone) })"
+                        :focus="pointed"
+                        @point="pointed = $event"
+                    />
+                </div>
                 <div class="overflow-x-auto">
-                    <PositionsTable :chart="positions" compact :caption="t('sky.positionsTitle')" />
+                    <PositionsTable
+                        :chart="positions"
+                        compact
+                        :caption="t('sky.positionsTitle')"
+                        ring="inner"
+                        :pointed="pointed"
+                        @point="pointed = $event"
+                    />
                 </div>
             </section>
         </div>

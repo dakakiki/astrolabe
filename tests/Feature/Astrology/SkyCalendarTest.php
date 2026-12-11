@@ -6,6 +6,7 @@ use App\Astrology\Contracts\EphemerisEngine;
 use App\Astrology\Engines\FakeEngine;
 use App\Astrology\Exceptions\EphemerisException;
 use App\Astrology\ValueObjects\ChartRequest;
+use App\Enums\AspectType;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -64,6 +65,34 @@ class SkyCalendarTest extends TestCase
         $this->assertCount(2, $aspect['bodies']);
         $this->assertArrayNotHasKey('jd', $aspect);
         $this->assertArrayNotHasKey('pair', $aspect);
+    }
+
+    public function test_the_positions_come_with_their_aspects_by_the_practices_orbs(): void
+    {
+        $data = $this->actingAs($this->user)->getJson('/api/v1/sky?from=2026-10-05')->assertOk()->json('data');
+        $longitudes = array_column($data['positions'], 'longitude', 'body');
+        $settings = $this->user->currentWorkspace->aspectSettings();
+
+        $this->assertNotEmpty($data['aspects']);
+        foreach ($data['aspects'] as $aspect) {
+            $this->assertSame(['a', 'b', 'type', 'orb', 'applying'], array_keys($aspect));
+
+            // Measured here from the positions sent, not by the calculator under test.
+            $type = AspectType::from($aspect['type']);
+            $distance = abs($longitudes[$aspect['a']] - $longitudes[$aspect['b']]);
+            $distance = min($distance, 360 - $distance);
+            $this->assertEqualsWithDelta(abs($distance - $type->angle()), $aspect['orb'], 0.001);
+
+            $luminary = array_intersect([$aspect['a'], $aspect['b']], ['sun', 'moon']) !== [];
+            $this->assertLessThanOrEqual($settings->aspects[$type->value]['orb'] + ($luminary ? $settings->luminaryBonus : 0), $aspect['orb']);
+        }
+
+        // An aspect the practice leaves out is not drawn on the sky either.
+        $left = $data['aspects'][0]['type'];
+        $this->user->currentWorkspace->forceFill(['aspect_orbs' => ['aspects' => [$left => ['enabled' => false]]]])->save();
+
+        $again = $this->actingAs($this->user)->getJson('/api/v1/sky?from=2026-10-05')->assertOk()->json('data.aspects');
+        $this->assertNotContains($left, array_column($again, 'type'));
     }
 
     public function test_signs_follow_the_workspaces_zodiac(): void

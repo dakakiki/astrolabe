@@ -218,6 +218,7 @@ Dodato 25. 9. 2026: strana je postojala u prototipu (`sky.html`, levi meni *Prac
 > - Aspekt se ispisuje sa bržom planetom prvom („Mars kvadrat Saturn“), uz stepen i znak obe planete i ℞; tvrdi aspekti (kvadrat, opozicija) su upozoravajuće boje, ostali informativne — kao u prototipu.
 > - Retrogradni prolazi se traže godinu dana pre i posle perioda; prolazi van perioda su prikazani bleđe.
 > - Pozicije: „sada“ kada je današnji trenutak u periodu, inače na početku perioda.
+> - Iznad tabele pozicija je mali točak neba za isti trenutak (od 11. 12. 2026): planete i linije aspekata između njih po orbisima prakse, kao na natalnoj karti; bez kuća i uglova, jer nebo nije ničija karta, pa je 0° Ovna levo. Red tabele i planeta na točku su povezani kao kod karte (dokument 11, „Prikaz“).
 > - Period i filteri su u adresi strane (`/sky?days=90&body=mars&type=aspect`).
 > - Proračun je na serveru, po zahtevu, bez keša (kao tranziti); tačan minut je proveren nezavisnim proračunom u tom trenutku (dokument 11, „Stanje posle Faze 7d“).
 

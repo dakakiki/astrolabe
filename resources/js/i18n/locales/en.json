@@ -2159,7 +2159,8 @@
         "passes": "1 pass | {count} passes",
         "outside": "outside the period",
         "positionsTitle": "Positions",
-        "positionsAt": "At {time}"
+        "positionsAt": "At {time}",
+        "wheelTitle": "The sky at {time}"
     },
     "practiceDeletion": {
         "eyebrow": "Practice closed",

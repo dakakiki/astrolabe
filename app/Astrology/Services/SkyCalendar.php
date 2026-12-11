@@ -5,6 +5,7 @@ namespace App\Astrology\Services;
 use App\Astrology\Contracts\EphemerisEngine;
 use App\Astrology\Exceptions\EphemerisException;
 use App\Astrology\Support\JulianDay;
+use App\Astrology\ValueObjects\Aspect;
 use App\Astrology\ValueObjects\ChartRequest;
 use App\Astrology\ValueObjects\PlanetPosition;
 use App\Enums\AspectType;
@@ -92,6 +93,7 @@ class SkyCalendar
      *     arcs: list<array<string, mixed>>,
      *     positions_at: string,
      *     positions: list<array{body: string, longitude: float, speed: float, retrograde: bool}>,
+     *     aspects: list<array{a: string, b: string, type: string, orb: float, applying: bool|null}>,
      *     arc_days: int,
      *     engine: array{name: string, version: string},
      * }
@@ -121,6 +123,17 @@ class SkyCalendar
         $nowDay = JulianDay::fromMoment($now);
         $at = $nowDay >= $first && $nowDay < $last ? ($nowDay - $first) * 24 : 0.0;
 
+        $positions = array_map(function (CelestialBody $body) use ($hourly, $at) {
+            [$longitude, $speed] = self::at($hourly, $at, $body->value);
+
+            return [
+                'body' => $body->value,
+                'longitude' => round($longitude, 7),
+                'speed' => round($speed, 7),
+                'retrograde' => $speed < 0,
+            ];
+        }, [CelestialBody::Sun, CelestialBody::Moon, ...array_slice(self::movers(), 1)]);
+
         return [
             'start' => $start->utc()->toIso8601ZuluString(),
             'end' => $end->utc()->toIso8601ZuluString(),
@@ -135,16 +148,18 @@ class SkyCalendar
                 ], $arc['passes']),
             ], $arcs),
             'positions_at' => self::moment($first + $at * self::HOUR),
-            'positions' => array_map(function (CelestialBody $body) use ($hourly, $at) {
-                [$longitude, $speed] = self::at($hourly, $at, $body->value);
-
-                return [
-                    'body' => $body->value,
-                    'longitude' => round($longitude, 7),
-                    'speed' => round($speed, 7),
-                    'retrograde' => $speed < 0,
-                ];
-            }, [CelestialBody::Sun, CelestialBody::Moon, ...array_slice(self::movers(), 1)]),
+            'positions' => $positions,
+            // The sky wheel's lines: aspects at that moment with the practice's natal orbs, as a chart has them.
+            'aspects' => array_map(
+                fn (Aspect $aspect) => $aspect->toArray(),
+                app(AspectCalculator::class)->between(array_map(fn (array $position) => [
+                    'key' => $position['body'],
+                    'longitude' => $position['longitude'],
+                    'speed' => $position['speed'],
+                    'luminary' => CelestialBody::from($position['body'])->isLuminary(),
+                    'angle' => false,
+                ], $positions), $workspace->aspectSettings()),
+            ),
             'arc_days' => self::ARC_DAYS,
             'engine' => ['name' => $this->engine->name(), 'version' => $this->engine->version()],
         ];
