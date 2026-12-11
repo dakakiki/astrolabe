@@ -224,6 +224,18 @@ class DashboardTest extends TestCase
         $this->assertSame(['saturn:square:sun'], $contacts->map(fn ($c) => "{$c['transit']}:{$c['type']}:{$c['natal']}")->all());
         $this->assertTrue($contacts[0]['applying']);
         $this->assertNotEmpty($contacts[0]['exact']);
+
+        // The wheel beside the list: the client's natal chart inside, the sky at that moment outside.
+        $natal = $response->json('data.transits.clients.0.natal');
+        $this->assertSame(['positions', 'moon_range', 'houses', 'angles'], array_keys($natal));
+        $this->assertEqualsWithDelta($sun, collect($natal['positions'])->firstWhere('body', 'sun')['longitude'], 1e-6);
+        $this->assertCount(12, $natal['houses']['cusps']);
+        $this->assertArrayHasKey('asc', $natal['angles']);
+
+        $saturn = collect($response->json('data.transits.clients.0.positions'))->firstWhere('body', 'saturn');
+        $this->assertSame(['body', 'longitude', 'retrograde', 'house'], array_keys($saturn));
+        $this->assertEqualsWithDelta(fmod($sun + 90.4, 360), $saturn['longitude'], 1e-6);
+        $this->assertTrue($saturn['retrograde']);
     }
 
     public function test_a_new_practice_gets_an_empty_dashboard(): void

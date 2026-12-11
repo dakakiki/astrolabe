@@ -609,6 +609,14 @@ Korisnik: „uradi isto i za tabelu na sky calendar“; strana nije imala točak
 - 11: „Stanje posle Faze 7d“ — `GET /sky` uz pozicije šalje i `aspects` (natalni orbisi prakse); test u `SkyCalendarTest`; „Prikaz“ — povezivanje važi i za točak neba.
 - Van specifikacije: `SkyCalendar.php`, `SkyCalendarPage.vue` (`ChartWheel` + `PositionsTable` sa `pointed`), prevod `sky.wheelTitle`; STATUS.
 
+## Točak tranzita na dashboardu (11. 12. 2026)
+
+Korisnik: „uradi isto i za tabelu na dashboard-u“; od ponuđenog izabrao jedan točak za klijenta čiji je red pod mišem.
+
+- 02: „Dashboard“ — pored liste „Before your next consultations“ mali dvostruki točak jednog klijenta (prvi, pa onaj čiji je red poslednji pokazan), sa linijama njegovih kontakata; red i tačka povezani kao kod tranzita.
+- 11: „Prikaz“ (tranziti) — `GET /dashboard` šalje i natalnu kartu za točak i tranzitne pozicije; povezivanje tabele i točka važi i za dashboard.
+- Van specifikacije: `DashboardController` (`natal`, `positions` po klijentu), `DashboardPage.vue` (`ChartWheel`, `contactLines`, `lineShown`); test u `DashboardTest`; STATUS, CLAUDE.md.
+
 ## Nedostaje dokument 08
 
 U poslatom materijalu nema dokumenta između 07 i 09. Ako postoji, treba ga uskladiti sa ovim izmenama — posebno ako se tiče notifikacija ili izveštaja.

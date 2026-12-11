@@ -5,18 +5,19 @@ import { RouterLink } from 'vue-router';
 
 import AppIcon from '@/components/AppIcon.vue';
 import AppointmentStatusBadge from '@/components/calendar/AppointmentStatusBadge.vue';
+import ChartWheel from '@/components/ChartWheel.vue';
 import TaskList from '@/components/TaskList.vue';
 import BillingBadge from '@/components/BillingBadge.vue';
 import { useLabels } from '@/composables/useLabels';
 import { useMoney } from '@/composables/useMoney';
 import { hasMoveRequest, requestsAgenda, wallClock } from '@/lib/calendar';
-import { ASPECT_GLYPHS, formatOrb } from '@/lib/chart';
+import { ASPECT_GLYPHS, formatOrb, lineShown } from '@/lib/chart';
 import { formatDateTime, isFuture } from '@/lib/datetime';
 import { fileKind } from '@/lib/files';
 import { formatRelative, initials } from '@/lib/format';
 import http from '@/lib/http';
 import { serviceColorClass } from '@/lib/services';
-import { nearestExact, transitsRoute } from '@/lib/transits';
+import { contactLines, nearestExact, transitsRoute } from '@/lib/transits';
 import { BODY_GLYPHS } from '@/lib/zodiac';
 import { useAuthStore } from '@/stores/auth';
 import { useToastStore } from '@/stores/toast';
@@ -329,6 +330,39 @@ const contactText = (contact) =>
         aspect: t(`aspectTypes.${contact.type}`).toLowerCase(),
         natal: labels.point(contact.natal),
     });
+
+// The wheel beside the list shows one client: the one whose rows the pointer reached last, the
+// first at the start. A contact's row shows its line there (mouse only, as beside every wheel).
+const chosenClient = ref(null);
+const shownTransits = computed(() => {
+    const clients = board.value?.transits?.clients ?? [];
+    return clients.find((entry) => entry.client.id === chosenClient.value) ?? clients[0] ?? null;
+});
+const shownLines = computed(() =>
+    shownTransits.value?.natal
+        ? contactLines(shownTransits.value.contacts, shownTransits.value.positions, shownTransits.value.natal)
+        : [],
+);
+const transitPointed = ref(null);
+const contactShown = (entry, contact) =>
+    entry === shownTransits.value && lineShown(transitPointed.value, contact.transit, contact.natal, true);
+
+function enterTransits(event, entry, contact = null) {
+    const mouse = event.pointerType !== 'touch';
+    const line = mouse && contact ? { line: { a: contact.transit, b: contact.natal } } : null;
+
+    if (entry !== shownTransits.value) {
+        chosenClient.value = entry.client.id;
+        // The wheel draws the other chart first (and lets go of what it showed), then the line.
+        if (line) nextTick(() => (transitPointed.value = line));
+        return;
+    }
+    if (mouse) transitPointed.value = line;
+}
+
+function leaveTransits(event) {
+    if (event.pointerType !== 'touch') transitPointed.value = null;
+}
 
 function exactText(contact) {
     const nearest = nearestExact(contact.exact, board.value.transits.moment);
@@ -686,58 +720,95 @@ const steps = computed(() => [
                     <p v-else-if="!board.transits.clients.length" class="empty">
                         {{ t('dashboard.transits.empty') }}
                     </p>
-                    <div v-else class="overflow-x-auto">
-                        <table class="data">
-                            <caption class="sr-only">
-                                {{
-                                    t('dashboard.transits.title')
-                                }}
-                            </caption>
-                            <tbody v-for="entry in board.transits.clients" :key="entry.client.id">
-                                <tr>
-                                    <th colspan="3" class="bg-surface-2">
-                                        <span class="flex flex-wrap items-center gap-x-3 gap-y-1">
-                                            <RouterLink
-                                                :to="{ name: 'clients.show', params: { id: entry.client.id } }"
-                                                class="hover:underline"
-                                                >{{ entry.client.full_name }}</RouterLink
-                                            >
-                                            <span class="text-xs font-normal text-ink-3">{{
-                                                t('dashboard.transits.next', { when: when(entry.appointment, false) })
-                                            }}</span>
-                                            <RouterLink
-                                                :to="transitsRoute(entry.client.id, entry.appointment.starts_at, zone)"
-                                                class="btn btn-sm ml-auto"
-                                                v-tip="t('tips.dashboard.transits.open')"
-                                                ><AppIcon name="transits" />{{
-                                                    t('dashboard.transits.open')
-                                                }}</RouterLink
-                                            >
-                                        </span>
-                                    </th>
-                                </tr>
-                                <tr
-                                    v-for="contact in entry.contacts"
-                                    :key="`${contact.transit}-${contact.natal}-${contact.type}`"
-                                    class="cursor-default!"
-                                >
-                                    <td>
-                                        <span class="mr-2 whitespace-nowrap" aria-hidden="true">
-                                            <span class="text-base text-link">{{ pointGlyph(contact.transit) }}</span>
-                                            <span class="aspect-glyph mx-1 text-base" :class="`asp-${contact.type}`">{{
-                                                ASPECT_GLYPHS[contact.type]
-                                            }}</span>
-                                            <span class="text-ink-2">{{ pointGlyph(contact.natal) }}</span>
-                                        </span>
-                                        {{ contactText(contact) }}
-                                    </td>
-                                    <td class="text-right font-mono whitespace-nowrap">{{ formatOrb(contact.orb) }}</td>
-                                    <td class="text-right text-xs whitespace-nowrap text-ink-3">
-                                        {{ exactText(contact) }}
-                                    </td>
-                                </tr>
-                            </tbody>
-                        </table>
+                    <div
+                        v-else
+                        class="grid items-start md:grid-cols-[240px_minmax(0,1fr)] 2xl:grid-cols-[300px_minmax(0,1fr)]"
+                    >
+                        <div v-if="shownTransits?.natal" class="mx-auto w-full max-w-72 px-3 pt-3 md:sticky md:top-16">
+                            <div class="wheel-wrap">
+                                <ChartWheel
+                                    :chart="shownTransits.natal"
+                                    :name="shownTransits.client.full_name"
+                                    compact
+                                    :outer="shownTransits.positions"
+                                    :outer-label="t('transits.title')"
+                                    :contacts="shownLines"
+                                    :focus="transitPointed"
+                                    @point="transitPointed = $event"
+                                />
+                            </div>
+                            <p class="mt-1 text-center text-xs text-ink-3">{{ shownTransits.client.full_name }}</p>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="data">
+                                <caption class="sr-only">
+                                    {{
+                                        t('dashboard.transits.title')
+                                    }}
+                                </caption>
+                                <tbody v-for="entry in board.transits.clients" :key="entry.client.id">
+                                    <tr @pointerenter="enterTransits($event, entry)">
+                                        <th colspan="3" class="bg-surface-2">
+                                            <span class="flex flex-wrap items-center gap-x-3 gap-y-1">
+                                                <RouterLink
+                                                    :to="{ name: 'clients.show', params: { id: entry.client.id } }"
+                                                    class="hover:underline"
+                                                    >{{ entry.client.full_name }}</RouterLink
+                                                >
+                                                <span class="text-xs font-normal text-ink-3">{{
+                                                    t('dashboard.transits.next', {
+                                                        when: when(entry.appointment, false),
+                                                    })
+                                                }}</span>
+                                                <RouterLink
+                                                    :to="
+                                                        transitsRoute(
+                                                            entry.client.id,
+                                                            entry.appointment.starts_at,
+                                                            zone,
+                                                        )
+                                                    "
+                                                    class="btn btn-sm ml-auto"
+                                                    v-tip="t('tips.dashboard.transits.open')"
+                                                    ><AppIcon name="transits" />{{
+                                                        t('dashboard.transits.open')
+                                                    }}</RouterLink
+                                                >
+                                            </span>
+                                        </th>
+                                    </tr>
+                                    <tr
+                                        v-for="contact in entry.contacts"
+                                        :key="`${contact.transit}-${contact.natal}-${contact.type}`"
+                                        class="cursor-default!"
+                                        :class="{ 'is-pointed': contactShown(entry, contact) }"
+                                        @pointerenter="enterTransits($event, entry, contact)"
+                                        @pointerleave="leaveTransits"
+                                    >
+                                        <td>
+                                            <span class="mr-2 whitespace-nowrap" aria-hidden="true">
+                                                <span class="text-base text-link">{{
+                                                    pointGlyph(contact.transit)
+                                                }}</span>
+                                                <span
+                                                    class="aspect-glyph mx-1 text-base"
+                                                    :class="`asp-${contact.type}`"
+                                                    >{{ ASPECT_GLYPHS[contact.type] }}</span
+                                                >
+                                                <span class="text-ink-2">{{ pointGlyph(contact.natal) }}</span>
+                                            </span>
+                                            {{ contactText(contact) }}
+                                        </td>
+                                        <td class="text-right font-mono whitespace-nowrap">
+                                            {{ formatOrb(contact.orb) }}
+                                        </td>
+                                        <td class="text-right text-xs whitespace-nowrap text-ink-3">
+                                            {{ exactText(contact) }}
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
                     <p class="engine-note font-sans!">{{ t('dashboard.transits.hint') }}</p>
                 </section>

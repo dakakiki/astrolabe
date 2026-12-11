@@ -18,6 +18,7 @@ use App\Http\Resources\ConsultationResource;
 use App\Http\Resources\TaskResource;
 use App\Models\Appointment;
 use App\Models\Attachment;
+use App\Models\ChartCalculation;
 use App\Models\Client;
 use App\Models\Consultation;
 use App\Models\Task;
@@ -218,6 +219,12 @@ class DashboardController extends Controller
                         'client' => ['id' => $appointment->client->id, 'full_name' => $appointment->client->fullName()],
                         'appointment' => ['id' => $appointment->id, 'starts_at' => $appointment->starts_at->toIso8601ZuluString()],
                         'contacts' => array_slice($contacts, 0, self::TRANSITS_EACH),
+                        // For the small wheel beside the list: the natal chart inside, the sky outside.
+                        'natal' => self::wheel($report['natal']),
+                        'positions' => array_map(
+                            fn (array $position) => array_intersect_key($position, array_flip(['body', 'longitude', 'retrograde', 'house'])),
+                            $report['positions'],
+                        ),
                     ];
                 }
             }
@@ -228,6 +235,22 @@ class DashboardController extends Controller
         }
 
         return ['moment' => $moment->toIso8601ZuluString(), 'clients' => $clients];
+    }
+
+    /**
+     * What the wheel draws of a natal chart: its positions, houses and angles
+     * (the Moon's span without a birth time); no aspects, the contacts are its lines.
+     *
+     * @return array{positions: list<array<string, mixed>>, moon_range: array<string, mixed>|null, houses: array<string, mixed>|null, angles: array<string, float>|null}
+     */
+    private static function wheel(ChartCalculation $chart): array
+    {
+        return [
+            'positions' => $chart->payload['positions'],
+            'moon_range' => $chart->payload['moon_range'] ?? null,
+            'houses' => $chart->payload['houses'] ?? null,
+            'angles' => $chart->payload['angles'] ?? null,
+        ];
     }
 
     /**

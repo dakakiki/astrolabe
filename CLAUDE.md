@@ -609,6 +609,10 @@ before starting a phase. The user communicates in Serbian.
 - `GET /dashboard` (`DashboardController`) is one request for the whole start screen; the
   viewer's own appointments and tasks, the practice's clients and files. Add a new widget there
   rather than as a separate call, and keep its lists short (limits in the controller).
+- Its transits card has one small wheel for the client whose rows the pointer reached last (the
+  first at the start): each client comes with `natal` (what the wheel draws, no aspects) and the
+  transit `positions`. Switching client redraws the wheel, which lets go of its focus, so a
+  contact's line is set after `nextTick`.
 - Deadline wording lives in `resources/js/lib/tasks.js` (Vitest); the server's `due_state`
   decides overdue / today, the frontend only words it.
 
