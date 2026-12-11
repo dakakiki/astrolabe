@@ -2357,25 +2357,26 @@
         }
     }
 
-    /* Transits on the client profile (TransitsPanel split): from 1024px the wheel card is the left
-       column, as tall as the tables beside it; once its head has scrolled away the wheel and its
-       legend stay under the top bar, the wheel sized to the window height. */
-    @media (min-width: 64rem) {
-        .transits-side {
+    /* A wheel beside its tables (transits and synastry on the client profile): from 1280px the
+       wheel card is the left column, as tall as the tables beside it; once its head has scrolled
+       away the wheel and its legend stay under the top bar, the wheel sized to the window height.
+       Narrower, the left column would leave the wheel too small, so it stands above the tables. */
+    @media (min-width: 80rem) {
+        .wheel-column {
             display: flex;
             flex-direction: column;
         }
 
-        .transits-side > .card-body {
+        .wheel-column > .card-body {
             flex: 1;
         }
 
-        .transits-stick {
+        .wheel-stick {
             position: sticky;
             top: 64px;
         }
 
-        .transits-stick .wheel {
+        .wheel-stick .wheel {
             max-width: min(720px, max(320px, calc(100vh - 130px)));
         }
     }

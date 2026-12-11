@@ -112,8 +112,19 @@ const cancelRoute = computed(() =>
         <div v-if="!personId && clientName" class="sub">{{ t('related.form.newSub', { name: clientName }) }}</div>
     </div>
 
-    <form v-if="loaded" class="max-w-4xl space-y-4" novalidate @submit.prevent="save">
-        <section class="card">
+    <!-- As the client form: on a laptop a new person's relationship stands in a side column, and
+         Cancel and Save stay at the bottom of the window. -->
+    <form
+        v-if="loaded"
+        class="max-w-4xl space-y-4"
+        :class="{
+            'lg:grid lg:max-w-[1200px] lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start lg:gap-4 lg:space-y-0':
+                !personId,
+        }"
+        novalidate
+        @submit.prevent="save"
+    >
+        <section class="card lg:col-start-1">
             <div class="card-head">
                 <h2>{{ t('related.form.person') }}</h2>
             </div>
@@ -162,27 +173,10 @@ const cancelRoute = computed(() =>
                         />
                     </FormField>
                 </div>
-                <div v-if="!personId" class="row">
-                    <FormField
-                        v-slot="{ id, aria }"
-                        :label="t('related.form.relationship', { name: clientName })"
-                        :error="form.errors.value.relationship_type"
-                        :hint="t('related.form.relationshipHint')"
-                    >
-                        <select :id="id" v-model="form.data.relationship_type" v-bind="aria" class="input">
-                            <option v-for="type in reference.data?.relationship_types ?? []" :key="type" :value="type">
-                                {{ labels.relationship(type) }}
-                            </option>
-                        </select>
-                    </FormField>
-                    <FormField v-slot="{ id, aria }" :label="t('related.form.notes')" :error="form.errors.value.notes">
-                        <input :id="id" v-model="form.data.notes" v-bind="aria" class="input" autocomplete="off" />
-                    </FormField>
-                </div>
             </div>
         </section>
 
-        <section class="card">
+        <section class="card lg:col-start-1">
             <div class="card-head">
                 <h2>{{ t('clients.birth.title') }}</h2>
             </div>
@@ -195,7 +189,30 @@ const cancelRoute = computed(() =>
             </div>
         </section>
 
-        <div class="form-actions">
+        <section v-if="!personId" class="card lg:col-start-2 lg:row-span-2 lg:row-start-1">
+            <div class="card-head">
+                <h2>{{ t('related.form.relationshipTitle') }}</h2>
+            </div>
+            <div class="card-body">
+                <FormField
+                    v-slot="{ id, aria }"
+                    :label="t('related.form.relationship', { name: clientName })"
+                    :error="form.errors.value.relationship_type"
+                    :hint="t('related.form.relationshipHint')"
+                >
+                    <select :id="id" v-model="form.data.relationship_type" v-bind="aria" class="input">
+                        <option v-for="type in reference.data?.relationship_types ?? []" :key="type" :value="type">
+                            {{ labels.relationship(type) }}
+                        </option>
+                    </select>
+                </FormField>
+                <FormField v-slot="{ id, aria }" :label="t('related.form.notes')" :error="form.errors.value.notes">
+                    <input :id="id" v-model="form.data.notes" v-bind="aria" class="input" autocomplete="off" />
+                </FormField>
+            </div>
+        </section>
+
+        <div class="form-actions form-actions-sticky" :class="{ 'lg:col-span-2': !personId }">
             <RouterLink :to="cancelRoute" class="btn btn-ghost form-cancel" v-tip="t('tips.related.form.cancel')"
                 ><AppIcon name="cancel" />{{ t('related.form.cancel') }}</RouterLink
             >

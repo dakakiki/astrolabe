@@ -1462,6 +1462,7 @@
             "editTitle": "Edit {name}",
             "person": "Person",
             "relationship": "Relationship to {name}",
+            "relationshipTitle": "Relationship",
             "relationshipHint": "What this person is to the client.",
             "notes": "Notes on the relationship",
             "save": "Save",

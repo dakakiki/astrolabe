@@ -17,16 +17,18 @@ const transitsTab = profile.slice(profile.indexOf('<!-- Transits -->'), profile.
 const dialog = panel.slice(panel.indexOf('<ChartZoomDialog'), panel.indexOf('</ChartZoomDialog>'));
 
 describe('the transits tab on a laptop', () => {
-    it('puts the wheel beside the tables on the client profile only', () => {
+    it('puts the wheel beside the tables on the client profile and a related person', () => {
         expect(transitsTab).toMatch(/<TransitsPanel[^>]*\bsplit\b/);
-        expect(related).not.toMatch(/<TransitsPanel[^>]*\bsplit\b/);
+        expect(related).toMatch(/<TransitsPanel[^>]*\bsplit\b/);
         expect(panel).toMatch(/split: \{ type: Boolean, default: false \}/);
         // Only once there is something to show: loading and missing data keep one column.
         expect(panel).toMatch(/const sideBySide = computed\(\(\) => props\.split && report\.value !== null\);/);
     });
 
-    it('gives the contacts a column of their own beside the wheel from 1024px', () => {
-        expect(panel).toMatch(/'grid grid-cols-1 gap-4 lg:grid-cols-\[minmax\(0,1fr\)_minmax\(0,36rem\)\]'/);
+    it('gives the contacts a column of their own beside the wheel from 1280px', () => {
+        // Narrower, a 36rem column would leave the wheel too small: it stands above the tables.
+        expect(panel).toMatch(/'grid grid-cols-1 gap-4 xl:grid-cols-\[minmax\(0,1fr\)_minmax\(0,36rem\)\]'/);
+        expect(panel).toMatch(/:class="\{ 'wheel-column': sideBySide \}"/);
         // Beside the wheel the contacts and the planets go one under the other.
         expect(panel).toMatch(/sideBySide\s*\?\s*'space-y-4'\s*:\s*'grid grid-cols-1 items-start gap-4 @4xl:/);
         // What produced them moves under the tables.
@@ -35,14 +37,13 @@ describe('the transits tab on a laptop', () => {
     });
 
     it('keeps the wheel and its legend under the top bar once the card head has scrolled away', () => {
-        expect(panel).toMatch(
-            /<div class="space-y-4" :class="\{ 'transits-stick': split \}">\s*<div class="wheel-wrap"/,
-        );
-        expect(css).toMatch(/\.transits-side > \.card-body \{\s*flex: 1;/);
-        expect(css).toMatch(/\.transits-stick \{\s*position: sticky;\s*top: 64px;/);
-        expect(css).toMatch(
-            /\.transits-stick \.wheel \{\s*max-width: min\(720px, max\(320px, calc\(100vh - 130px\)\)\);/,
-        );
+        expect(panel).toMatch(/<div class="space-y-4" :class="\{ 'wheel-stick': split \}">\s*<div class="wheel-wrap"/);
+        // The same classes as synastry's wheel, from 1280px.
+        expect(css).toMatch(/@media \(min-width: 80rem\) \{\s*\.wheel-column \{\s*display: flex;/);
+        expect(css).toMatch(/\.wheel-column > \.card-body \{\s*flex: 1;/);
+        expect(css).toMatch(/\.wheel-stick \{\s*position: sticky;\s*top: 64px;/);
+        expect(css).toMatch(/\.wheel-stick \.wheel \{\s*max-width: min\(720px, max\(320px, calc\(100vh - 130px\)\)\);/);
+        expect(css).not.toMatch(/transits-(side|stick)/);
         // The note on the rings goes above the wheel there, so it does not stick with it.
         expect(panel).toMatch(/<p v-if="split" class="text-xs text-ink-3">\{\{ t\('transits\.wheelNote'\) \}\}<\/p>/);
         expect(panel).toMatch(/<p v-if="!split" class="text-center text-xs text-ink-3">/);

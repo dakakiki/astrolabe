@@ -18,13 +18,15 @@ const lookup = (key) => key.split('.').reduce((node, part) => node?.[part], mess
 const chartTab = profile.slice(profile.indexOf('<!-- Birth data and chart'), profile.indexOf('<!-- Transits'));
 
 describe('the birth data and chart tab on a laptop', () => {
-    it('puts the wheel beside the birth data and the tables on the client profile only', () => {
+    it('puts the wheel beside the birth data and the tables on the client profile and a related person', () => {
         expect(chartTab).toMatch(/<NatalChart[^>]*\bsplit\b/);
         expect(chartTab).toMatch(/<template #lead>\s*<BirthDetailsCard/);
         // Without a chart yet, the birth data still shows on its own.
         expect(chartTab).toMatch(/<template v-else>\s*<BirthDetailsCard/);
-        // The related person's page has its own side column and keeps one column of cards.
-        expect(related).not.toMatch(/<NatalChart[^>]*\bsplit\b/);
+        // A related person's chart tab is laid out the same way.
+        expect(related).toMatch(/<NatalChart[^>]*\bsplit\b/);
+        expect(related).toMatch(/<template #lead>\s*<BirthDetailsCard/);
+        expect(related).toMatch(/<template v-else>\s*<BirthDetailsCard/);
     });
 
     it('lays the split chart out in two columns from 1024px, birth data first on a phone', () => {

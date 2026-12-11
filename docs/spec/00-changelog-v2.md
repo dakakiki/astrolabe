@@ -692,6 +692,14 @@ Korisnik je primetio da se posle klika na „Now“ u tranzitima naslov kartice 
 - 11: „Prikaz“ — dok se točak ponovo računa, „Calculating…“ stoji preko zatamnjenog točka, a ne u zaglavlju kartice.
 - Van specifikacije: nova komponenta `WheelBusy.vue`, `NatalChart.vue`, `TransitsPanel.vue`, `components.css` (`.wheel-busy`, `.spinner`); test `tests/js/wheel-busy.test.js`; STATUS, CLAUDE.md.
 
+## Interfejs prema laptopu: sinastrija i povezana osoba (11. 12. 2026)
+
+Šesti ekran modula Clients, pa strana povezane osobe. Točak sinastrije je bio iznad tabela, a strana povezane osobe imala je svoj raspored, sa kartom u jednoj koloni.
+
+- 02: „Klijenti“ — nov odeljak „Tab ‚Synastry‘ na laptopu“: od 1280 px točak levo, tabele desno, uvećan prikaz sa parom ispod naslova. Tab „Transits“ dobija kolonu tabela tek od 1280 px (između 1024 i 1280 px točak bi bio premali), i kod povezane osobe. U odeljku o tabu karte isti raspored ima i povezana osoba. „Povezane osobe“ — nov odeljak „Strana povezane osobe na laptopu“: tabovi Overview, Birth data & chart, Transits; forma nove osobe sa bočnom karticom „Relationship“ i trakom Cancel / Save na dnu prozora.
+- 11: „Prikaz“ natalne karte, tranzita i sinastrije — raspored kod povezane osobe, tranziti od 1280 px, uvećan točak sinastrije.
+- Van specifikacije: `SynastryPanel.vue`, `TransitsPanel.vue` (`xl`), `ChartZoomDialog.vue` (drugi red naslova običnim slovima), `RelatedPersonPage.vue`, `RelatedPersonFormPage.vue`, `components.css` (`.wheel-column`, `.wheel-stick` umesto klasa samo za tranzite), `en.json`; testovi `tests/js/synastry-laptop.test.js`, `tests/js/related-person-laptop.test.js`, `tests/js/transits-laptop.test.js`, `tests/js/natal-chart-laptop.test.js`; STATUS, CLAUDE.md.
+
 ## Nedostaje dokument 08
 
 U poslatom materijalu nema dokumenta između 07 i 09. Ako postoji, treba ga uskladiti sa ovim izmenama — posebno ako se tiče notifikacija ili izveštaja.

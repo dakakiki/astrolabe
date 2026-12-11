@@ -7,10 +7,12 @@ import AppIcon from '@/components/AppIcon.vue';
 import ChartPdfButton from '@/components/ChartPdfButton.vue';
 import AspectsTable from '@/components/AspectsTable.vue';
 import ChartWheel from '@/components/ChartWheel.vue';
+import ChartZoomDialog from '@/components/ChartZoomDialog.vue';
 import ClientPicker from '@/components/ClientPicker.vue';
 import HouseCuspsTable from '@/components/HouseCuspsTable.vue';
 import PositionsTable from '@/components/PositionsTable.vue';
 import SynastryContactsTable from '@/components/SynastryContactsTable.vue';
+import WheelBusy from '@/components/WheelBusy.vue';
 import { useLabels } from '@/composables/useLabels';
 import { ASPECT_ORDER } from '@/lib/chart';
 import http from '@/lib/http';
@@ -31,6 +33,10 @@ import {
  * between the two, where each falls in the other's houses, and the composite
  * chart of the pair. Compared on the server from the two cached natal charts
  * on every request, never stored.
+ *
+ * From 1280px the wheel card is the left column and the tables stand beside it, the wheel and its
+ * legend staying in sight while they scroll. The wheel can be enlarged, with all the open view's
+ * tables beside it (ChartZoomDialog).
  *
  * Who is compared and which view is open live in the URL (`?with=person-5`,
  * `&view=composite`); the parent keeps them. Without a choice the first
@@ -175,6 +181,16 @@ const shownContacts = computed(() => {
     return showAll.value ? contacts : contacts.slice(0, CONTACTS_SHOWN);
 });
 
+// Each person's planets in the other's houses: the other person's first, as on the outer ring.
+const overlays = computed(() =>
+    ready.value
+        ? [
+              { title: otherName.value, host: clientName.value, chart: otherInClient.value, ring: 'outer' },
+              { title: clientName.value, host: otherName.value, chart: clientInOther.value, ring: 'inner' },
+          ]
+        : [],
+);
+
 const otherInClient = computed(() =>
     ready.value ? overlayChart(otherChart.value, clientChart.value, ready.value.overlays.other_in_client) : null,
 );
@@ -240,10 +256,25 @@ const completeTo = computed(() => {
         : { name: 'clients.edit', params: { id: other.id } };
 });
 const incompleteName = computed(() => (report.value?.side === 'client' ? clientName.value : otherName.value));
+
+// The pair, under the enlarged wheel's title; the wheel's heading; the line on how to read it.
+const pair = computed(() => t('synastry.title', { client: clientName.value, other: otherName.value }));
+const wheelHeading = computed(() =>
+    t(props.view === 'composite' ? 'synastry.composite.wheelTitle' : 'synastry.wheelTitle', {
+        client: clientName.value,
+        other: otherName.value,
+    }),
+);
+const wheelNote = computed(() =>
+    props.view === 'composite'
+        ? t('synastry.composite.wheelNote')
+        : t('synastry.wheelNote', { other: otherName.value, client: firstName(clientName.value) }),
+);
+const zoom = ref(null);
 </script>
 
 <template>
-    <div class="@container space-y-4">
+    <div :class="ready ? 'grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,32rem)]' : 'space-y-4'">
         <!-- Nobody linked with a chart, and nobody chosen -->
         <section v-if="nobody && !picking" class="card">
             <div class="empty">
@@ -267,19 +298,19 @@ const incompleteName = computed(() => (report.value?.side === 'client' ? clientN
             </div>
         </section>
 
-        <section v-else class="card">
+        <section v-else class="card" :class="{ 'wheel-column': ready }">
             <div class="card-head flex-wrap gap-y-2">
                 <h2>
                     {{ otherName ? t('synastry.title', { client: clientName, other: otherName }) : t('synastry.tab') }}
                 </h2>
-                <span class="right flex flex-wrap items-center gap-2">
-                    <span v-if="busy && report" class="text-xs text-ink-3" role="status">{{
-                        t('synastry.loading')
-                    }}</span>
-                    <label :for="`${id}-with`" class="text-xs text-ink-3">{{ t('synastry.compareWith') }}</label>
+                <!-- One row: the choice narrows so that the view switch and PDF always fit beside it -->
+                <span class="right flex min-w-0 items-center gap-2">
+                    <label :for="`${id}-with`" class="shrink-0 text-xs whitespace-nowrap text-ink-3">{{
+                        t('synastry.compareWith')
+                    }}</label>
                     <select
                         :id="`${id}-with`"
-                        class="input h-8! w-auto! max-w-64 py-0! text-xs!"
+                        class="input h-8! w-auto! max-w-64 min-w-0 py-0! text-xs!"
                         :value="picking ? '__client' : chosenValue"
                         @change="choose($event.target.value)"
                     >
@@ -298,24 +329,26 @@ const incompleteName = computed(() => (report.value?.side === 'client' ? clientN
                         </option>
                         <option value="__client">{{ t('synastry.anotherClient') }}</option>
                     </select>
-                    <div class="seg" role="group" :aria-label="t('synastry.viewLabel')">
-                        <button
-                            v-for="option in VIEWS"
-                            :key="option"
-                            type="button"
-                            :aria-pressed="view === option"
-                            @click="emit('update:view', option)"
-                        >
-                            {{ t(`synastry.views.${option}`) }}
-                        </button>
-                    </div>
-                    <ChartPdfButton
-                        v-if="ready"
-                        :endpoint="`/clients/${client.id}/synastry/pdf`"
-                        :params="pdfParams"
-                        :kind="view"
-                        :disabled="busy"
-                    />
+                    <span class="flex shrink-0 items-center gap-2">
+                        <div class="seg" role="group" :aria-label="t('synastry.viewLabel')">
+                            <button
+                                v-for="option in VIEWS"
+                                :key="option"
+                                type="button"
+                                :aria-pressed="view === option"
+                                @click="emit('update:view', option)"
+                            >
+                                {{ t(`synastry.views.${option}`) }}
+                            </button>
+                        </div>
+                        <ChartPdfButton
+                            v-if="ready"
+                            :endpoint="`/clients/${client.id}/synastry/pdf`"
+                            :params="pdfParams"
+                            :kind="view"
+                            :disabled="busy"
+                        />
+                    </span>
                 </span>
             </div>
 
@@ -365,49 +398,207 @@ const incompleteName = computed(() => (report.value?.side === 'client' ? clientN
                         {{ text }}
                     </div>
 
-                    <div class="wheel-wrap" :class="{ 'opacity-60': busy }">
-                        <ChartWheel
-                            v-if="view === 'composite'"
-                            :chart="composite"
-                            :heading="t('synastry.composite.wheelTitle', { client: clientName, other: otherName })"
-                            :focus="pointed"
-                            @point="pointed = $event"
-                        />
-                        <ChartWheel
-                            v-else
-                            :chart="clientChart"
-                            :name="clientName"
-                            :outer="otherPoints"
-                            :outer-label="otherName"
-                            :contacts="lines"
-                            :heading="t('synastry.wheelTitle', { client: clientName, other: otherName })"
-                            :focus="pointed"
-                            @point="pointed = $event"
-                        />
-                    </div>
+                    <p class="text-xs text-ink-3">{{ wheelNote }}</p>
 
-                    <div
-                        v-if="legend.length"
-                        class="legend justify-center"
-                        :aria-label="t('chart.aspects.legend')"
-                        role="group"
-                    >
-                        <span v-for="type in legend" :key="type" :class="`asp-${type}`">
-                            <svg viewBox="0 0 20 4" aria-hidden="true"><line x1="0" y1="2" x2="20" y2="2" /></svg>
-                            {{ t(`aspectTypes.${type}`) }}
-                        </span>
+                    <div class="wheel-stick space-y-4">
+                        <div class="wheel-wrap" :class="{ 'is-busy': busy }">
+                            <ChartWheel
+                                v-if="view === 'composite'"
+                                :chart="composite"
+                                :heading="wheelHeading"
+                                :focus="pointed"
+                                @point="pointed = $event"
+                            />
+                            <ChartWheel
+                                v-else
+                                :chart="clientChart"
+                                :name="clientName"
+                                :outer="otherPoints"
+                                :outer-label="otherName"
+                                :contacts="lines"
+                                :heading="wheelHeading"
+                                :focus="pointed"
+                                @point="pointed = $event"
+                            />
+                            <button
+                                type="button"
+                                class="icon-btn wheel-enlarge"
+                                :aria-label="t('chart.zoom.open')"
+                                v-tip="t('tips.chartZoom.open')"
+                                @click="zoom.open()"
+                            >
+                                <AppIcon name="enlarge" />
+                            </button>
+                            <WheelBusy :busy="busy" :label="t('synastry.loading')" />
+                        </div>
+
+                        <div
+                            v-if="legend.length"
+                            class="legend justify-center"
+                            :aria-label="t('chart.aspects.legend')"
+                            role="group"
+                        >
+                            <span v-for="type in legend" :key="type" :class="`asp-${type}`">
+                                <svg viewBox="0 0 20 4" aria-hidden="true">
+                                    <line x1="0" y1="2" x2="20" y2="2" />
+                                </svg>
+                                {{ t(`aspectTypes.${type}`) }}
+                            </span>
+                        </div>
                     </div>
-                    <p class="text-center text-xs text-ink-3">
-                        {{
-                            view === 'composite'
-                                ? t('synastry.composite.wheelNote')
-                                : t('synastry.wheelNote', { other: otherName, client: firstName(clientName) })
-                        }}
-                    </p>
+                </template>
+            </div>
+        </section>
+
+        <!-- Beside the wheel: the open view's tables, then what the charts were calculated with -->
+        <div v-if="ready" class="space-y-4">
+            <div class="space-y-4" :class="{ 'opacity-60': busy }">
+                <!-- Synastry: contacts, and each person in the other's houses -->
+                <template v-if="view !== 'composite'">
+                    <section class="card">
+                        <div class="card-head">
+                            <h2>{{ t('synastry.personal.title') }}</h2>
+                            <span class="right text-xs text-ink-3">{{ personal.length }}</span>
+                        </div>
+                        <p v-if="!personal.length" class="px-4 py-3 text-ink-3">{{ t('synastry.personal.none') }}</p>
+                        <div v-else class="overflow-x-auto">
+                            <SynastryContactsTable
+                                :contacts="personal"
+                                :other-name="firstName(otherName)"
+                                :client-name="firstName(clientName)"
+                                :caption="t('synastry.personal.title')"
+                                :pointed="pointed"
+                                @point="pointed = $event"
+                            />
+                        </div>
+                        <p class="engine-note font-sans!">
+                            {{
+                                t('synastry.personal.hint', {
+                                    other: firstName(otherName),
+                                    client: firstName(clientName),
+                                })
+                            }}
+                        </p>
+                    </section>
+
+                    <section class="card">
+                        <div class="card-head">
+                            <h2>{{ t('synastry.contacts.title') }}</h2>
+                            <span class="right text-xs text-ink-3">{{
+                                t('synastry.contacts.count', { count: ready.contacts.length }, ready.contacts.length)
+                            }}</span>
+                        </div>
+                        <p v-if="!ready.contacts.length" class="px-4 py-3 text-ink-3">
+                            {{ t('synastry.contacts.none') }}
+                        </p>
+                        <div v-else class="overflow-x-auto">
+                            <SynastryContactsTable
+                                :contacts="shownContacts"
+                                :other-name="firstName(otherName)"
+                                :client-name="firstName(clientName)"
+                                :caption="t('synastry.contacts.title')"
+                                :pointed="pointed"
+                                @point="pointed = $event"
+                            />
+                        </div>
+                        <div v-if="ready.contacts.length > CONTACTS_SHOWN" class="px-4 py-2">
+                            <button
+                                type="button"
+                                class="btn btn-sm btn-ghost"
+                                @click="showAll = !showAll"
+                                v-tip="
+                                    showAll
+                                        ? t('tips.synastry.contacts.showFewer')
+                                        : t('tips.synastry.contacts.showAll', { count: ready.contacts.length })
+                                "
+                            >
+                                <AppIcon :name="showAll ? 'less' : 'more'" />
+                                {{
+                                    showAll
+                                        ? t('synastry.contacts.showFewer')
+                                        : t('synastry.contacts.showAll', { count: ready.contacts.length })
+                                }}
+                            </button>
+                        </div>
+                        <p class="engine-note font-sans!">{{ t('synastry.contacts.orbsHint') }}</p>
+                    </section>
+
+                    <section v-for="overlay in overlays" :key="overlay.ring" class="card">
+                        <div class="card-head">
+                            <h2>{{ overlay.title }}</h2>
+                            <span v-if="overlay.chart.houses" class="right text-xs text-ink-3">{{
+                                t('synastry.overlay.inHouses', { name: firstName(overlay.host) })
+                            }}</span>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <PositionsTable
+                                :chart="overlay.chart"
+                                :caption="t('synastry.overlay.caption', { name: overlay.title, host: overlay.host })"
+                                :house-title="t('synastry.overlay.houseTitle', { name: overlay.host })"
+                                :ring="overlay.ring"
+                                :wheel-houses="overlay.ring === 'outer'"
+                                :pointed="pointed"
+                                @point="pointed = $event"
+                            />
+                        </div>
+                        <p v-if="!overlay.chart.houses" class="engine-note font-sans!">
+                            {{ t('synastry.overlay.noHouses', { name: overlay.host }) }}
+                        </p>
+                    </section>
+                </template>
+
+                <!-- Composite: positions, cusps and aspects -->
+                <template v-else>
+                    <section class="card">
+                        <div class="card-head">
+                            <h2>{{ t('synastry.composite.positions') }}</h2>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <PositionsTable
+                                :chart="composite"
+                                :caption="t('synastry.composite.positions')"
+                                ring="inner"
+                                wheel-houses
+                                :pointed="pointed"
+                                @point="pointed = $event"
+                            />
+                        </div>
+                        <p class="engine-note font-sans!">{{ t('synastry.composite.method') }}</p>
+                    </section>
+
+                    <section v-if="composite.houses" class="card">
+                        <div class="card-head">
+                            <h2>{{ t('chart.cusps.title') }}</h2>
+                            <span class="right font-mono text-xs text-ink-3">{{
+                                labels.houseSystem(composite.houses.system)
+                            }}</span>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <HouseCuspsTable
+                                :cusps="composite.houses.cusps"
+                                :pointed="pointed"
+                                @point="pointed = $event"
+                            />
+                        </div>
+                        <p class="engine-note font-sans!">{{ housesNote }}</p>
+                    </section>
+
+                    <section class="card">
+                        <div class="card-head">
+                            <h2>{{ t('synastry.composite.aspects') }}</h2>
+                            <span class="right text-xs text-ink-3">{{
+                                t('chart.aspects.count', { count: composite.aspects.length }, composite.aspects.length)
+                            }}</span>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <AspectsTable :aspects="composite.aspects" :pointed="pointed" @point="pointed = $event" />
+                        </div>
+                        <p class="engine-note font-sans!">{{ t('synastry.contacts.orbsHint') }}</p>
+                    </section>
                 </template>
             </div>
 
-            <div v-if="ready" class="engine-note">
+            <div class="engine-note border-t-0! px-0!">
                 <span>{{ zodiac }}</span>
                 <span v-if="clientChart.houses">{{ labels.houseSystem(clientChart.houses.system) }}</span>
                 <span>{{
@@ -415,21 +606,43 @@ const incompleteName = computed(() => (report.value?.side === 'client' ? clientN
                 }}</span>
                 <span>{{ t('synastry.engineNote') }}</span>
             </div>
-        </section>
+        </div>
 
-        <!-- Synastry: contacts, and each person in the other's houses -->
-        <div
-            v-if="ready && view !== 'composite'"
-            class="grid grid-cols-1 items-start gap-4 @4xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]"
-        >
-            <div class="space-y-4" :class="{ 'opacity-60': busy }">
-                <section class="card">
-                    <div class="card-head">
-                        <h2>{{ t('synastry.personal.title') }}</h2>
-                        <span class="right text-xs text-ink-3">{{ personal.length }}</span>
-                    </div>
-                    <p v-if="!personal.length" class="px-4 py-3 text-ink-3">{{ t('synastry.personal.none') }}</p>
-                    <div v-else class="overflow-x-auto">
+        <!-- The wheel enlarged, with every table of the open view beside it -->
+        <ChartZoomDialog v-if="ready" ref="zoom" :title="t(`synastry.views.${view}`)" :subtitle="pair">
+            <ChartWheel
+                v-if="view === 'composite'"
+                :chart="composite"
+                :heading="wheelHeading"
+                :focus="pointed"
+                @point="pointed = $event"
+            />
+            <ChartWheel
+                v-else
+                :chart="clientChart"
+                :name="clientName"
+                :outer="otherPoints"
+                :outer-label="otherName"
+                :contacts="lines"
+                :heading="wheelHeading"
+                :focus="pointed"
+                @point="pointed = $event"
+            />
+            <template v-if="legend.length" #legend>
+                <div class="legend" :aria-label="t('chart.aspects.legend')" role="group">
+                    <span v-for="type in legend" :key="type" :class="`asp-${type}`">
+                        <svg viewBox="0 0 20 4" aria-hidden="true"><line x1="0" y1="2" x2="20" y2="2" /></svg>
+                        {{ t(`aspectTypes.${type}`) }}
+                    </span>
+                </div>
+            </template>
+            <template #side>
+                <template v-if="view !== 'composite'">
+                    <section v-if="personal.length">
+                        <h3>
+                            {{ t('synastry.personal.title') }}
+                            <span class="text-xs font-normal text-ink-3">{{ personal.length }}</span>
+                        </h3>
                         <SynastryContactsTable
                             :contacts="personal"
                             :other-name="firstName(otherName)"
@@ -438,96 +651,44 @@ const incompleteName = computed(() => (report.value?.side === 'client' ? clientN
                             :pointed="pointed"
                             @point="pointed = $event"
                         />
-                    </div>
-                    <p class="engine-note font-sans!">
-                        {{
-                            t('synastry.personal.hint', { other: firstName(otherName), client: firstName(clientName) })
-                        }}
-                    </p>
-                </section>
-
-                <section class="card">
-                    <div class="card-head">
-                        <h2>{{ t('synastry.contacts.title') }}</h2>
-                        <span class="right text-xs text-ink-3">{{
-                            t('synastry.contacts.count', { count: ready.contacts.length }, ready.contacts.length)
-                        }}</span>
-                    </div>
-                    <p v-if="!ready.contacts.length" class="px-4 py-3 text-ink-3">{{ t('synastry.contacts.none') }}</p>
-                    <div v-else class="overflow-x-auto">
+                    </section>
+                    <section v-if="ready.contacts.length">
+                        <h3>
+                            {{ t('synastry.contacts.title') }}
+                            <span class="text-xs font-normal text-ink-3">{{
+                                t('synastry.contacts.count', { count: ready.contacts.length }, ready.contacts.length)
+                            }}</span>
+                        </h3>
                         <SynastryContactsTable
-                            :contacts="shownContacts"
+                            :contacts="ready.contacts"
                             :other-name="firstName(otherName)"
                             :client-name="firstName(clientName)"
                             :caption="t('synastry.contacts.title')"
                             :pointed="pointed"
                             @point="pointed = $event"
                         />
-                    </div>
-                    <div v-if="ready.contacts.length > CONTACTS_SHOWN" class="px-4 py-2">
-                        <button
-                            type="button"
-                            class="btn btn-sm btn-ghost"
-                            @click="showAll = !showAll"
-                            v-tip="
-                                showAll
-                                    ? t('tips.synastry.contacts.showFewer')
-                                    : t('tips.synastry.contacts.showAll', { count: ready.contacts.length })
-                            "
-                        >
-                            <AppIcon :name="showAll ? 'less' : 'more'" />
-                            {{
-                                showAll
-                                    ? t('synastry.contacts.showFewer')
-                                    : t('synastry.contacts.showAll', { count: ready.contacts.length })
-                            }}
-                        </button>
-                    </div>
-                    <p class="engine-note font-sans!">{{ t('synastry.contacts.orbsHint') }}</p>
-                </section>
-            </div>
-
-            <div class="space-y-4" :class="{ 'opacity-60': busy }">
-                <section
-                    v-for="[title, host, chart, ring] in [
-                        [otherName, clientName, otherInClient, 'outer'],
-                        [clientName, otherName, clientInOther, 'inner'],
-                    ]"
-                    :key="title"
-                    class="card"
-                >
-                    <div class="card-head">
-                        <h2>{{ title }}</h2>
-                        <span v-if="chart.houses" class="right text-xs text-ink-3">{{
-                            t('synastry.overlay.inHouses', { name: firstName(host) })
-                        }}</span>
-                    </div>
-                    <div class="overflow-x-auto">
+                    </section>
+                    <section v-for="overlay in overlays" :key="overlay.ring">
+                        <h3>
+                            {{ overlay.title }}
+                            <span v-if="overlay.chart.houses" class="text-xs font-normal text-ink-3">{{
+                                t('synastry.overlay.inHouses', { name: firstName(overlay.host) })
+                            }}</span>
+                        </h3>
                         <PositionsTable
-                            :chart="chart"
-                            :caption="t('synastry.overlay.caption', { name: title, host })"
-                            :house-title="t('synastry.overlay.houseTitle', { name: host })"
-                            :ring="ring"
-                            :wheel-houses="ring === 'outer'"
+                            :chart="overlay.chart"
+                            :caption="t('synastry.overlay.caption', { name: overlay.title, host: overlay.host })"
+                            :house-title="t('synastry.overlay.houseTitle', { name: overlay.host })"
+                            :ring="overlay.ring"
+                            :wheel-houses="overlay.ring === 'outer'"
                             :pointed="pointed"
                             @point="pointed = $event"
                         />
-                    </div>
-                    <p v-if="!chart.houses" class="engine-note font-sans!">
-                        {{ t('synastry.overlay.noHouses', { name: host }) }}
-                    </p>
-                </section>
-            </div>
-        </div>
-
-        <!-- Composite: positions and cusps beside its aspects -->
-        <div v-if="ready && view === 'composite'" class="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
-            <div class="space-y-4" :class="{ 'opacity-60': busy }">
-                <section class="card">
-                    <div class="card-head">
-                        <h2>{{ t('synastry.composite.positions') }}</h2>
-                    </div>
-                    <div class="overflow-x-auto">
+                    </section>
+                </template>
+                <template v-else>
+                    <section>
+                        <h3>{{ t('synastry.composite.positions') }}</h3>
                         <PositionsTable
                             :chart="composite"
                             :caption="t('synastry.composite.positions')"
@@ -536,36 +697,27 @@ const incompleteName = computed(() => (report.value?.side === 'client' ? clientN
                             :pointed="pointed"
                             @point="pointed = $event"
                         />
-                    </div>
-                    <p class="engine-note font-sans!">{{ t('synastry.composite.method') }}</p>
-                </section>
-
-                <section v-if="composite.houses" class="card">
-                    <div class="card-head">
-                        <h2>{{ t('chart.cusps.title') }}</h2>
-                        <span class="right font-mono text-xs text-ink-3">{{
-                            labels.houseSystem(composite.houses.system)
-                        }}</span>
-                    </div>
-                    <div class="overflow-x-auto">
+                    </section>
+                    <section v-if="composite.houses">
+                        <h3>
+                            {{ t('chart.cusps.title') }}
+                            <span class="font-mono text-xs font-normal text-ink-3">{{
+                                labels.houseSystem(composite.houses.system)
+                            }}</span>
+                        </h3>
                         <HouseCuspsTable :cusps="composite.houses.cusps" :pointed="pointed" @point="pointed = $event" />
-                    </div>
-                    <p class="engine-note font-sans!">{{ housesNote }}</p>
-                </section>
-            </div>
-
-            <section class="card" :class="{ 'opacity-60': busy }">
-                <div class="card-head">
-                    <h2>{{ t('synastry.composite.aspects') }}</h2>
-                    <span class="right text-xs text-ink-3">{{
-                        t('chart.aspects.count', { count: composite.aspects.length }, composite.aspects.length)
-                    }}</span>
-                </div>
-                <div class="overflow-x-auto">
-                    <AspectsTable :aspects="composite.aspects" :pointed="pointed" @point="pointed = $event" />
-                </div>
-                <p class="engine-note font-sans!">{{ t('synastry.contacts.orbsHint') }}</p>
-            </section>
-        </div>
+                    </section>
+                    <section>
+                        <h3>
+                            {{ t('synastry.composite.aspects') }}
+                            <span class="text-xs font-normal text-ink-3">{{
+                                t('chart.aspects.count', { count: composite.aspects.length }, composite.aspects.length)
+                            }}</span>
+                        </h3>
+                        <AspectsTable :aspects="composite.aspects" :pointed="pointed" @point="pointed = $event" />
+                    </section>
+                </template>
+            </template>
+        </ChartZoomDialog>
     </div>
 </template>

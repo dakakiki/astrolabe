@@ -424,19 +424,27 @@ before starting a phase. The user communicates in Serbian.
   column leads with private notes and open tasks (`tests/js/client-profile.test.js`).
 - The profile's chart tab uses `NatalChart` with `split`: from 1024px the wheel card is a sticky
   left column (`.chart-side`, wheel sized to the window height) and the birth data (`#lead`
-  slot), notices, tables and engine note stand on the right. The related person's page keeps the
-  one-column layout until it is reworked (`tests/js/natal-chart-laptop.test.js`).
+  slot), notices, tables and engine note stand on the right. A related person's chart tab is the
+  same (`tests/js/natal-chart-laptop.test.js`).
 - Every natal and transit wheel has an "enlarge" icon button in its corner that opens
   `ChartZoomDialog`: the wheel as large as the window allows, the legend in a corner, all the
   chart's tables in `#side`, each a `<section>` with an `<h3>` (beside the wheel on a wide
   screen, where only they scroll and each heading sticks; below it on a narrow one), an optional
-  `subtitle` (the transits' moment) and "Full screen" on the stage inside the dialog. Reuse it
-  for the synastry wheel.
-- The profile's Transits tab uses `TransitsPanel` with `split`: from 1024px the wheel card is the
-  left column, as tall as the tables; its head scrolls away and `.transits-stick` keeps the
-  wheel and legend under the top bar, while the contacts (`TransitContactsTable`, applying /
-  separating under the orb) and the planets stand in a right column of up to 36rem
-  (`tests/js/transits-laptop.test.js`).
+  `subtitle` (the transits' moment, the synastry pair; plain text, not the figures font) and
+  "Full screen" on the stage inside the dialog.
+- The profile's Transits tab (and a related person's) uses `TransitsPanel` with `split`: from
+  1280px the wheel card is the left column (`.wheel-column`), as tall as the tables; its head
+  scrolls away and `.wheel-stick` keeps the wheel and legend under the top bar, while the contacts
+  (`TransitContactsTable`, applying / separating under the orb) and the planets stand in a right
+  column of up to 36rem. Below 1280px that column would leave the wheel too small, so the wheel
+  stands above the tables (`tests/js/transits-laptop.test.js`).
+- The Synastry tab uses the same `.wheel-column` / `.wheel-stick` from 1280px, its tables in a
+  column of up to 32rem. The person select in the card head is `min-w-0` (at most 16rem), so the
+  view switch and PDF stay on its row (`tests/js/synastry-laptop.test.js`).
+- A related person's page has the client profile's tabs (Overview, Birth data & chart,
+  Transits): the Overview's side column (340px) holds the contact and "Manage person". Its form,
+  for a new person, has the Relationship card as a 320px side column and the sticky Cancel /
+  Save bar, as the client form (`tests/js/related-person-laptop.test.js`).
 - While a wheel is calculated again (another house system, another transit moment), say so with
   `<WheelBusy>` inside the `.wheel-wrap` (given `is-busy`): a pill over the dimmed wheel and an
   always-present `role="status"`. Never put the status in a card head, where it makes the head

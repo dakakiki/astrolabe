@@ -19,6 +19,10 @@ import { useToastStore } from '@/stores/toast';
  * it; their chart compared with each client's opens on that client's
  * Synastry tab. From here the person can become a client of their own, with
  * nothing entered again.
+ *
+ * Three tabs, as on the client profile: Overview (birth data, who the person is to which client,
+ * contact, and what can be done with them), then the chart and the transits laid out as on the
+ * client profile, the wheel beside the tables on a laptop.
  */
 const { t } = useI18n();
 const labels = useLabels();
@@ -33,8 +37,8 @@ const chartState = ref('idle');
 const switchingHouses = ref(false);
 const busy = ref(false);
 
-const TABS = ['chart', 'transits'];
-const tab = computed(() => (route.query.tab === 'transits' ? 'transits' : 'chart'));
+const TABS = ['overview', 'chart', 'transits'];
+const tab = computed(() => (TABS.includes(route.query.tab) ? route.query.tab : 'overview'));
 const transitMoment = computed(() => (typeof route.query.at === 'string' ? route.query.at : ''));
 
 function setTransitMoment(at) {
@@ -143,15 +147,15 @@ async function remove() {
                     </div>
                 </div>
             </div>
-            <!-- No buttons up here: editing, making a client and deleting are at the end of the
-                 right column ("Manage person"). -->
+            <!-- No buttons up here: editing, making a client and deleting are on the Overview tab
+                 ("Manage person"). -->
         </div>
 
         <nav class="tabs" :aria-label="person.full_name">
             <RouterLink
                 v-for="name in TABS"
                 :key="name"
-                :to="{ query: { tab: name === 'chart' ? undefined : name } }"
+                :to="{ query: { tab: name === 'overview' ? undefined : name } }"
                 :aria-current="tab === name ? 'page' : undefined"
                 replace
             >
@@ -159,66 +163,14 @@ async function remove() {
             </RouterLink>
         </nav>
 
-        <div class="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
-            <TransitsPanel
-                v-if="tab === 'transits'"
-                class="min-w-0"
-                :endpoint="`/related-people/${person.id}/transits`"
-                :name="person.full_name"
-                :at="transitMoment"
-                :edit-to="{ name: 'related-people.edit', params: { id: person.id } }"
-                @update:at="setTransitMoment"
-            />
-
-            <div v-else class="min-w-0 space-y-4">
+        <!-- Overview: the birth data and who the person is to which client; beside them the contact and
+             what can be done with the person -->
+        <div v-if="tab === 'overview'" class="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
+            <div class="min-w-0 space-y-4">
                 <BirthDetailsCard
                     :birth="person.birth"
                     :edit-to="{ name: 'related-people.edit', params: { id: person.id } }"
                 />
-
-                <NatalChart
-                    v-if="chart"
-                    :chart="chart"
-                    :name="person.full_name"
-                    selectable
-                    :busy="switchingHouses"
-                    :pdf="`/related-people/${person.id}/chart/pdf`"
-                    @house-system="loadChart"
-                />
-                <section v-else-if="chartState !== 'idle'" class="card">
-                    <div class="card-head">
-                        <h2>{{ t('chart.title') }}</h2>
-                    </div>
-                    <div class="card-body">
-                        <p v-if="chartState === 'loading'" class="text-ink-3" role="status">{{ t('chart.loading') }}</p>
-                        <div v-else-if="chartState === 'failed'" class="notice n-warn" role="alert">
-                            {{ t('chart.unavailable') }}
-                        </div>
-                    </div>
-                </section>
-            </div>
-
-            <div class="space-y-4">
-                <section class="card">
-                    <div class="card-head">
-                        <h2>{{ t('related.person.contact') }}</h2>
-                    </div>
-                    <dl v-if="person.email || person.phone" class="card-body facts">
-                        <template v-if="person.email">
-                            <dt>{{ t('clients.form.email') }}</dt>
-                            <dd class="truncate">
-                                <a :href="`mailto:${person.email}`">{{ person.email }}</a>
-                            </dd>
-                        </template>
-                        <template v-if="person.phone">
-                            <dt>{{ t('clients.form.phone') }}</dt>
-                            <dd>
-                                <a :href="`tel:${person.phone}`">{{ person.phone }}</a>
-                            </dd>
-                        </template>
-                    </dl>
-                    <p v-else class="card-body text-ink-3">{{ t('related.person.noContact') }}</p>
-                </section>
 
                 <section class="card">
                     <div class="card-head">
@@ -248,6 +200,29 @@ async function remove() {
                             >
                         </li>
                     </ul>
+                </section>
+            </div>
+
+            <div class="space-y-4">
+                <section class="card">
+                    <div class="card-head">
+                        <h2>{{ t('related.person.contact') }}</h2>
+                    </div>
+                    <dl v-if="person.email || person.phone" class="card-body facts">
+                        <template v-if="person.email">
+                            <dt>{{ t('clients.form.email') }}</dt>
+                            <dd class="truncate">
+                                <a :href="`mailto:${person.email}`">{{ person.email }}</a>
+                            </dd>
+                        </template>
+                        <template v-if="person.phone">
+                            <dt>{{ t('clients.form.phone') }}</dt>
+                            <dd>
+                                <a :href="`tel:${person.phone}`">{{ person.phone }}</a>
+                            </dd>
+                        </template>
+                    </dl>
+                    <p v-else class="card-body text-ink-3">{{ t('related.person.noContact') }}</p>
                 </section>
 
                 <section class="card">
@@ -292,6 +267,55 @@ async function remove() {
                 </section>
             </div>
         </div>
+
+        <!-- Birth data and chart: as on the client profile, the wheel beside the birth data and the tables -->
+        <div v-else-if="tab === 'chart'" class="space-y-4">
+            <NatalChart
+                v-if="chart"
+                :chart="chart"
+                :name="person.full_name"
+                selectable
+                split
+                :busy="switchingHouses"
+                :pdf="`/related-people/${person.id}/chart/pdf`"
+                @house-system="loadChart"
+            >
+                <template #lead>
+                    <BirthDetailsCard
+                        :birth="person.birth"
+                        :edit-to="{ name: 'related-people.edit', params: { id: person.id } }"
+                    />
+                </template>
+            </NatalChart>
+            <template v-else>
+                <BirthDetailsCard
+                    :birth="person.birth"
+                    :edit-to="{ name: 'related-people.edit', params: { id: person.id } }"
+                />
+                <section v-if="chartState !== 'idle'" class="card">
+                    <div class="card-head">
+                        <h2>{{ t('chart.title') }}</h2>
+                    </div>
+                    <div class="card-body">
+                        <p v-if="chartState === 'loading'" class="text-ink-3" role="status">{{ t('chart.loading') }}</p>
+                        <div v-else-if="chartState === 'failed'" class="notice n-warn" role="alert">
+                            {{ t('chart.unavailable') }}
+                        </div>
+                    </div>
+                </section>
+            </template>
+        </div>
+
+        <!-- Transits: as on the client profile -->
+        <TransitsPanel
+            v-else
+            :endpoint="`/related-people/${person.id}/transits`"
+            :name="person.full_name"
+            :at="transitMoment"
+            :edit-to="{ name: 'related-people.edit', params: { id: person.id } }"
+            split
+            @update:at="setTransitMoment"
+        />
     </template>
 
     <p v-else class="text-ink-3">{{ t('common.loading') }}</p>

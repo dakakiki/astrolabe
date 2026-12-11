@@ -85,7 +85,7 @@ defineExpose({ open, close });
         >
             <div class="chart-zoom-title">
                 <h2>{{ title }}</h2>
-                <p v-if="subtitle" class="font-mono text-xs text-ink-3">{{ subtitle }}</p>
+                <p v-if="subtitle" class="text-xs text-ink-3">{{ subtitle }}</p>
             </div>
 
             <div class="chart-zoom-actions">

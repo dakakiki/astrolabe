@@ -161,9 +161,9 @@ const sideBySide = computed(() => props.split && report.value !== null);
 <template>
     <div
         class="@container"
-        :class="sideBySide ? 'grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,36rem)]' : 'space-y-4'"
+        :class="sideBySide ? 'grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,36rem)]' : 'space-y-4'"
     >
-        <section class="card" :class="{ 'transits-side': sideBySide }">
+        <section class="card" :class="{ 'wheel-column': sideBySide }">
             <div class="card-head flex-wrap gap-y-2">
                 <h2>{{ t('transits.title') }}</h2>
                 <span class="right flex flex-wrap items-center gap-2">
@@ -231,7 +231,7 @@ const sideBySide = computed(() => props.split && report.value !== null);
 
                     <p v-if="split" class="text-xs text-ink-3">{{ t('transits.wheelNote') }}</p>
 
-                    <div class="space-y-4" :class="{ 'transits-stick': split }">
+                    <div class="space-y-4" :class="{ 'wheel-stick': split }">
                         <div class="wheel-wrap" :class="{ 'is-busy': busy }">
                             <ChartWheel
                                 :chart="natal"
