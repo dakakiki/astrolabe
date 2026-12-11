@@ -213,7 +213,7 @@ const body = (key) => ({ glyph: BODY_GLYPHS[key], name: t(`bodies.${key}`) });
 
                 <div v-for="group in days" :key="group.day">
                     <h3
-                        class="border-y border-line-soft bg-surface-2 px-4 py-2 font-mono text-[11.5px] font-normal tracking-wider text-ink-3 uppercase"
+                        class="border-y border-line-soft bg-surface-2 px-4 py-2 font-mono text-[0.71875rem] font-normal tracking-wider text-ink-3 uppercase"
                     >
                         {{ formatDate(group.day, locale, 'full') }}
                     </h3>
@@ -250,7 +250,7 @@ const body = (key) => ({ glyph: BODY_GLYPHS[key], name: t(`bodies.${key}`) });
                                             >℞</abbr
                                         >
                                     </span>
-                                    <span class="block font-mono text-[11px] text-ink-3">
+                                    <span class="block font-mono text-[0.6875rem] text-ink-3">
                                         <template v-for="(item, side) in event.bodies" :key="item.body">
                                             <template v-if="side"> · </template>
                                             {{ place(item.longitude).degrees }}
@@ -266,7 +266,7 @@ const body = (key) => ({ glyph: BODY_GLYPHS[key], name: t(`bodies.${key}`) });
                                 <template v-else-if="event.type === 'station'">
                                     <span aria-hidden="true">{{ body(event.body).glyph }}</span>
                                     {{ body(event.body).name }} {{ t(`sky.stations.${event.direction}`) }}
-                                    <span class="block font-mono text-[11px] text-ink-3">
+                                    <span class="block font-mono text-[0.6875rem] text-ink-3">
                                         {{ place(event.longitude).degrees }}
                                         <span
                                             :class="place(event.longitude).color"
@@ -295,7 +295,7 @@ const body = (key) => ({ glyph: BODY_GLYPHS[key], name: t(`bodies.${key}`) });
                                 <template v-else>
                                     <span aria-hidden="true">{{ event.phase === 'new' ? '●' : '○' }}</span>
                                     {{ t(`sky.lunations.${event.phase}`) }}
-                                    <span class="block font-mono text-[11px] text-ink-3">
+                                    <span class="block font-mono text-[0.6875rem] text-ink-3">
                                         {{ place(event.longitude).degrees }}
                                         <span
                                             :class="place(event.longitude).color"
@@ -343,7 +343,7 @@ const body = (key) => ({ glyph: BODY_GLYPHS[key], name: t(`bodies.${key}`) });
                 <div class="card-body">
                     <ul v-if="arcs.length" class="space-y-3">
                         <li v-for="arc in arcs" :key="`${arc.bodies.join('-')}-${arc.aspect}-${arc.passes[0].at}`">
-                            <div class="font-mono text-[12.5px]">
+                            <div class="font-mono text-[0.78125rem]">
                                 <span aria-hidden="true">{{ body(arc.bodies[0]).glyph }}</span>
                                 {{ body(arc.bodies[0]).name }}
                                 <span class="text-ink-3" :title="t(`aspectTypes.${arc.aspect}`)">{{

@@ -70,7 +70,7 @@ const isAngle = (key) => !BODY_GLYPHS[key];
                 <th scope="row" class="font-normal whitespace-nowrap">
                     <span
                         class="mr-1.5 inline-block w-4 text-center text-link"
-                        :class="isAngle(contact.a) ? 'font-mono text-[10px]' : 'text-base'"
+                        :class="isAngle(contact.a) ? 'font-mono text-[0.625rem]' : 'text-base'"
                         aria-hidden="true"
                         >{{ glyph(contact.a) }}</span>{{ labels.point(contact.a) }}
                 </th>
@@ -83,7 +83,7 @@ const isAngle = (key) => !BODY_GLYPHS[key];
                 <td class="whitespace-nowrap">
                     <span
                         class="mr-1.5 inline-block w-4 text-center text-ink-2"
-                        :class="isAngle(contact.b) ? 'font-mono text-[10px]' : 'text-base'"
+                        :class="isAngle(contact.b) ? 'font-mono text-[0.625rem]' : 'text-base'"
                         aria-hidden="true"
                         >{{ glyph(contact.b) }}</span>{{ labels.point(contact.b) }}
                 </td>

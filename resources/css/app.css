@@ -13,8 +13,27 @@
         height: 100%;
     }
 
+    /* Type grows on a wide screen, which is further from the eyes: sizes are in rem, so the root
+       sets them all. A laptop (up to 1600px) keeps the browser's own size; the steps are in
+       percent, so a reader's larger browser font still counts. */
+    @media (min-width: 100rem) {
+        html {
+            font-size: 106.25%;
+        }
+    }
+    @media (min-width: 120rem) {
+        html {
+            font-size: 112.5%;
+        }
+    }
+    @media (min-width: 150rem) {
+        html {
+            font-size: 118.75%;
+        }
+    }
+
     body {
         @apply bg-canvas font-sans text-ink antialiased;
-        font-size: 14px;
+        font-size: 0.875rem;
     }
 }

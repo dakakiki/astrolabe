@@ -22,6 +22,10 @@ before starting a phase. The user communicates in Serbian.
   checked also at 1280 × 600 and 1536 × 750; a desktop is the less common case. Height is
   the limit — what the page is for should start in the first screen. Phone and tablet keep
   working as before.
+- Font sizes are in rem, never px (components.css and `text-[…rem]` in templates): the root
+  steps up on a wide screen (106.25 % from 1600px, 112.5 % from 1920px, 118.75 % from 2400px,
+  app.css), so type grows on a desktop and a laptop keeps 14px. The sidebar is 14.5rem and
+  grows with it; `.content` is at most 1800px. The client portal keeps its own px sizes.
 - Every `.btn` gets an icon: `<AppIcon name="…" />` before the words (after them only for
   `next` / `continue`), with a name from `resources/js/lib/icons.js` — pick the meaning that
   is already there ("save", "delete", "addAppointment" …) before adding a new one; a new Lucide

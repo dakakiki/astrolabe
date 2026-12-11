@@ -646,6 +646,13 @@ Korisnik: „sada može analiza modula clients sa pripadajućim ekranima, jedan 
 - 02: „Klijenti“ — nov odeljak „Lista klijenata na laptopu“: mesto rođenja ispod datuma, podrazumevana metoda i prva oznaka uz „+N“ (tooltip i čitač ekrana navode sve), skraćivanje dugog imena i emaila; redovi 52 px, 7 vidljivih umesto 5.
 - Van specifikacije: `ClientsPage.vue`; test `tests/js/clients-list.test.js`; STATUS, CLAUDE.md.
 
+## Veći font na većim ekranima, sadržaj do 1800 px (11. 12. 2026)
+
+Korisnik: „da li možeš da povećaš font na većim rezolucijama. Da ne izgleda tako sitno na većoj rez. Ostavio bih da prostor za content ima max širinu 1800 pix“. Veličine slova bile su zadate u pikselima, pa su na monitoru od 1920 px ili širem ostajale kao na laptopu; sadržaj je bio širok najviše 1320 px.
+
+- 06: „Pristupačnost i mobilna upotreba“ — slova rastu sa širinom prozora (od 1600, 1920 i 2400 px), laptop ostaje isti; bočni meni raste sa njima; sadržaj najviše 1800 px.
+- Van specifikacije: `app.css` (koraci osnovnog fonta), `components.css` (sve veličine slova u rem, bočni meni 14,5 rem, `.content` 1800 px), Vue strane sa `text-[…px]` prešle na rem (portal za klijente nije menjan); test `tests/js/type-scale.test.js`; STATUS, CLAUDE.md.
+
 ## Nedostaje dokument 08
 
 U poslatom materijalu nema dokumenta između 07 i 09. Ako postoji, treba ga uskladiti sa ovim izmenama — posebno ako se tiče notifikacija ili izveštaja.

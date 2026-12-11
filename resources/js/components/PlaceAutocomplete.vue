@@ -130,11 +130,11 @@ onBeforeUnmount(() => {
                         <span class="text-ink">{{ place.label }}</span>
                         <span class="text-ink-3">, {{ labels.country(place.country_code) }}</span>
                     </span>
-                    <span class="font-mono text-[11px] text-ink-4">{{ place.timezone }}</span>
+                    <span class="font-mono text-[0.6875rem] text-ink-4">{{ place.timezone }}</span>
                 </li>
             </ul>
             <p v-if="searched && !results.length" class="px-2.5 py-2 text-ink-3">{{ t('clients.birth.noPlaces') }}</p>
-            <p class="border-t border-line-soft px-2.5 pt-1.5 text-[11px] text-ink-4">
+            <p class="border-t border-line-soft px-2.5 pt-1.5 text-[0.6875rem] text-ink-4">
                 <a href="https://www.geonames.org/" target="_blank" rel="noopener">{{
                     t('clients.birth.placeAttribution')
                 }}</a>

@@ -236,7 +236,7 @@ async function removeLogo() {
                 class="overflow-hidden rounded-lg border border-line"
                 :style="{ ...previewTokens(theme, palette), background: 'var(--canvas)', color: 'var(--ink)' }"
             >
-                <div class="px-3 pt-2 text-[11px] tracking-wide text-ink-3 uppercase">
+                <div class="px-3 pt-2 text-[0.6875rem] tracking-wide text-ink-3 uppercase">
                     {{ t(`settings.branding.themes.${theme}`) }}
                 </div>
                 <div class="m-3 rounded-md border border-line bg-surface">
@@ -249,7 +249,7 @@ async function removeLogo() {
                         />
                         <span
                             v-else
-                            class="grid size-7 place-items-center rounded-full bg-brand text-[11px] font-semibold text-on-brand"
+                            class="grid size-7 place-items-center rounded-full bg-brand text-[0.6875rem] font-semibold text-on-brand"
                             aria-hidden="true"
                             >{{ initials(shownName) }}</span
                         >
@@ -277,7 +277,7 @@ async function removeLogo() {
                         </button>
                     </div>
                 </div>
-                <div class="flex items-center justify-center gap-1 pb-2 text-[11px] text-ink-3">
+                <div class="flex items-center justify-center gap-1 pb-2 text-[0.6875rem] text-ink-3">
                     <BrandMark class="size-3" />{{ t('settings.branding.poweredBy') }}
                 </div>
             </div>

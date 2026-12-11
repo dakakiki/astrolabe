@@ -196,7 +196,7 @@ function signCell(longitude) {
             >
                 <th scope="row" class="font-normal">
                     <span
-                        class="mr-2 inline-block w-4 text-center font-mono text-[10px] text-ink-2"
+                        class="mr-2 inline-block w-4 text-center font-mono text-[0.625rem] text-ink-2"
                         aria-hidden="true"
                         >{{ t(`chart.angleAbbr.${row.key}`) }}</span
                     >

@@ -319,7 +319,7 @@ const dateOf = (iso) => formatDateTime(iso, locale.value, report.value.timezone,
                                 <td class="whitespace-nowrap">
                                     <span
                                         class="mr-1.5 inline-block w-4 text-center text-ink-2"
-                                        :class="isAngle(contact.natal) ? 'font-mono text-[10px]' : 'text-base'"
+                                        :class="isAngle(contact.natal) ? 'font-mono text-[0.625rem]' : 'text-base'"
                                         aria-hidden="true"
                                         >{{ glyph(contact.natal) }}</span>{{ labels.point(contact.natal) }}
                                 </td>

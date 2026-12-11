@@ -206,7 +206,7 @@ const emptyText = computed(() => {
                         {{ t(`tasks.views.${view}`) }}
                         <span
                             v-if="counts && view !== 'done' && counts[view]"
-                            class="ml-1 font-mono text-[11px]"
+                            class="ml-1 font-mono text-[0.6875rem]"
                             :class="current === view ? 'opacity-80' : view === 'overdue' ? 'text-danger' : 'text-ink-3'"
                             >{{ counts[view] }}</span
                         >

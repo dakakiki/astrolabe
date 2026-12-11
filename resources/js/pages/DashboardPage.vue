@@ -427,7 +427,7 @@ const steps = computed(() => [
                             class="flex items-center gap-3 rounded-md px-2 py-2"
                         >
                             <span
-                                class="grid size-5 place-items-center rounded-full border text-[11px]"
+                                class="grid size-5 place-items-center rounded-full border text-[0.6875rem]"
                                 :class="step.done ? 'border-ok bg-ok-bg text-ok' : 'border-line text-ink-4'"
                                 aria-hidden="true"
                                 >{{ step.done ? '✓' : '' }}</span
@@ -912,7 +912,7 @@ const steps = computed(() => [
                         <p v-if="!taskGroups.length" class="text-sm text-ink-3">{{ t('dashboard.tasks.empty') }}</p>
                         <div v-for="group in taskGroups" :key="group.key" class="mb-3 last:mb-0">
                             <h3
-                                class="text-[10.5px] font-semibold tracking-widest uppercase"
+                                class="text-[0.65625rem] font-semibold tracking-widest uppercase"
                                 :class="group.key === 'overdue' ? 'text-danger' : 'text-ink-4'"
                             >
                                 {{ t(`dashboard.tasks.${group.key}`) }}

@@ -198,7 +198,7 @@ function fit(event) {
                         :id="`text-${text.key}`"
                         :ref="(el) => (fields[text.key] = el)"
                         v-model="values[text.key]"
-                        class="input font-mono text-[13px]"
+                        class="input font-mono text-[0.8125rem]"
                         :rows="text.role === 'subject' || text.role === 'title' || text.role === 'action' ? 1 : 3"
                         :aria-invalid="errorOf(text) ? 'true' : undefined"
                         :aria-describedby="`text-${text.key}-hint`"
@@ -242,7 +242,7 @@ function fit(event) {
                             <AppIcon name="warning" class="inline-icon" />
                             {{ t('admin.notifications.shared', { count: text.shared }, text.shared) }}
                         </div>
-                        <div class="font-mono text-[11px] text-ink-4">{{ text.key }}</div>
+                        <div class="font-mono text-[0.6875rem] text-ink-4">{{ text.key }}</div>
                     </div>
                 </div>
             </div>
