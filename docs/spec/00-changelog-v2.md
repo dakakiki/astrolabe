@@ -624,6 +624,13 @@ Korisnik: „uradi isto i za tabelu na konsultaciji“. Tabele karte na konsulta
 - 11: „Prikaz“ — na konsultaciji (i u detalju termina) točak na širokom ekranu ostaje ispod gornje trake dok se skroluje kroz tabele, do kraja karte.
 - Van specifikacije: `NatalChart.vue` (kompaktni prikaz: omotači točka bez sopstvene kutije, `is-stuck`), `components.css` (`.wheel-wrap.is-stuck`, od 64rem); STATUS, CLAUDE.md.
 
+## Točak u detalju termina ponovo se pomera sa stranom (11. 12. 2026)
+
+Korisnik: „ovo na kalendaru nije upotrebljivo. vrati na "staro"“ — za zalepljen točak u detalju termina.
+
+- 11: „Prikaz“ — točak ostaje na ekranu samo na konsultaciji; u detalju termina u kalendaru se pomera sa stranom, kao pre.
+- Van specifikacije: `NatalChart.vue` (`sticky`, uz `compact`), `ConsultationPage.vue` (`sticky`); STATUS, CLAUDE.md.
+
 ## Nedostaje dokument 08
 
 U poslatom materijalu nema dokumenta između 07 i 09. Ako postoji, treba ga uskladiti sa ovim izmenama — posebno ako se tiče notifikacija ili izveštaja.

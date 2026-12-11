@@ -21,9 +21,11 @@ import { useReferenceStore } from '@/stores/reference';
  * drawn at the birth latitude, Whole Sign's first house. Every chart says
  * what produced it (docs/spec/02).
  *
- * `compact` stacks everything in one column for the consultation sidebar. There the wheel stays in
- * view while its tables scroll under it (`.wheel-wrap.is-stuck`): the wrappers around it take no
- * box (`contents`), so it sticks within the whole chart, tables included, not just its own card.
+ * `compact` stacks everything in one column (the consultation sidebar, the appointment detail).
+ * With `sticky` too (the consultation), the wheel stays in view while its tables scroll under it
+ * (`.wheel-wrap.is-stuck`): the wrappers around it take no box (`contents`), so it sticks within
+ * the whole chart, tables included, not just its own card. Not in the appointment detail beside
+ * the calendar: stuck there, the user found it unusable.
  * With `selectable`, the house system can be changed; the parent loads the
  * chart in the chosen system. With `pdf` (the chart's PDF endpoint) the card
  * offers the chart as a PDF, in the system shown.
@@ -32,12 +34,15 @@ const props = defineProps({
     chart: { type: Object, required: true },
     name: { type: String, default: '' },
     compact: { type: Boolean, default: false },
+    sticky: { type: Boolean, default: false },
     selectable: { type: Boolean, default: false },
     busy: { type: Boolean, default: false },
     pdf: { type: String, default: '' },
 });
 
 const emit = defineEmits(['house-system']);
+
+const stuck = computed(() => props.compact && props.sticky);
 
 const { t, locale } = useI18n();
 const labels = useLabels();
@@ -128,7 +133,7 @@ const aspectCount = computed(() => props.chart.aspects?.length ?? 0);
         <div v-for="([tone, text], i) in notices" :key="i" class="notice" :class="tone" role="note">{{ text }}</div>
 
         <!-- Wheel -->
-        <section :class="compact ? 'contents' : 'card'">
+        <section :class="stuck ? 'contents' : { card: !compact }">
             <div v-if="!compact" class="card-head flex-wrap gap-y-2">
                 <h2>{{ t('chart.title') }}</h2>
                 <span class="right flex flex-wrap items-center gap-2">
@@ -158,8 +163,8 @@ const aspectCount = computed(() => props.chart.aspects?.length ?? 0);
                 </span>
             </div>
 
-            <div :class="compact ? 'contents' : 'card-body'">
-                <div class="wheel-wrap" :class="{ 'opacity-60': busy, 'is-stuck': compact }">
+            <div :class="stuck ? 'contents' : { 'card-body': !compact }">
+                <div class="wheel-wrap" :class="{ 'opacity-60': busy, 'is-stuck': stuck }">
                     <ChartWheel
                         :chart="chart"
                         :name="name"
@@ -183,7 +188,7 @@ const aspectCount = computed(() => props.chart.aspects?.length ?? 0);
                 </div>
             </div>
 
-            <div class="engine-note" :class="{ 'mb-4 border-t-0! px-0!': compact }">
+            <div class="engine-note" :class="{ 'border-t-0! px-0!': compact, 'mb-4': stuck }">
                 <span>{{ zodiac }}</span>
                 <span v-if="houses">{{ labels.houseSystem(houses.system) }}</span>
                 <span

@@ -764,7 +764,7 @@ const otherZone = computed(() => {
                     </div>
                     <div class="card-body space-y-3">
                         <template v-if="consultation.chart">
-                            <NatalChart :chart="consultation.chart" :name="client?.full_name" compact />
+                            <NatalChart :chart="consultation.chart" :name="client?.full_name" compact sticky />
                             <p class="text-xs text-ink-3">{{ t('consultations.chart.snapshotNote') }}</p>
                             <div class="flex flex-wrap gap-2">
                                 <button
