@@ -2,7 +2,7 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 
-import { houseOf } from '@/lib/chart';
+import { houseOf, pointShown } from '@/lib/chart';
 import { BODY_GLYPHS, formatDegrees, splitLongitude } from '@/lib/zodiac';
 
 /**
@@ -19,9 +19,8 @@ import { BODY_GLYPHS, formatDegrees, splitLongitude } from '@/lib/zodiac';
  * chart, 'outer' — transits or the other person): the row under the mouse is
  * reported as the `point` event (null when it is left) and the parent hands it
  * to the wheel's `focus`; `pointed` is the point shown now, so its row is
- * marked whether the pointer rests here or on the wheel. A contact shown
- * (`{ line: { a, b } }`, from a contacts table) marks its end on this ring:
- * `a` on the outer ring, `b` in the chart.
+ * marked whether the pointer rests here or on the wheel. A line shown (a row
+ * of an aspects or contacts table) marks its ends (pointShown).
  */
 const props = defineProps({
     chart: { type: Object, required: true },
@@ -37,13 +36,7 @@ const props = defineProps({
 const emit = defineEmits(['point']);
 const { t } = useI18n();
 
-function isPointed(key) {
-    const shown = props.pointed;
-    if (!props.ring || !shown) return false;
-    if (shown.line) return (props.ring === 'outer' ? shown.line.a : shown.line.b) === key;
-
-    return shown.ring === props.ring && shown.key === key;
-}
+const isPointed = (key) => pointShown(props.pointed, props.ring, key);
 
 // Only the mouse: on a touch screen the wheel is out of sight while the finger is on the table.
 function enter(event, key) {

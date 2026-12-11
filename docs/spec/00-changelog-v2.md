@@ -572,6 +572,14 @@ Korisnik: „uradi isto i za tabelu pozicija“ i „imaš i mapu na synastry“
 - 03: Frontend — oblačić aplikacije i za ℞ i „H“ u tabeli pozicija (umesto `title` pregledača).
 - Van specifikacije: `ChartWheel.vue` (prop `focus` — tačka ili linija spolja — i događaj `point`), `PositionsTable.vue` (`ring`, `pointed`, događaj `point`, red `is-pointed`), `SynastryContactsTable.vue` (isto, red javlja svoju liniju), roditelji `NatalChart`, `TransitsPanel` i `SynastryPanel` (zajednički `pointed`), `wheelFocus()` prima i jednu liniju, stil `tr.is-pointed` u `components.css`; spoljni prsten sinastrije je `computed` (poziv funkcije u šablonu davao je nov niz pri svakom iscrtavanju, pa je točak odmah gasio pokazanu tačku); Vitest `chart.test.js`; CLAUDE.md, STATUS. Nisu povezane: tabela tranzita („Transits to the natal chart“) i tabela aspekata natalne karte.
 
+## Tabela tranzita i tabele aspekata povezane sa točkom (11. 12. 2026)
+
+Korisnik: „uradi isto i za tabelu tranzita i aspekata“.
+
+- 11: „Prikaz“ — red tabele aspekata (natalna karta, konsultacija, kompozit) i tabele tranzita ističe samo tu liniju i njene dve tačke, i njihove redove u tabelama pozicija; tačka pokazana na točku obeležava svoje redove i u tim tabelama.
+- 03: Frontend — oblačić aplikacije i za ℞ u tabeli tranzita i par tačaka u tabeli aspekata (umesto `title` pregledača).
+- Van specifikacije: `AspectsTable.vue` (`pointed`, događaj `point` sa linijom `{ line: { a, b }, within: true }` — aspekt unutar karte), tabela tranzita u `TransitsPanel.vue`, `pointShown()` i `lineShown()` u `lib/chart.js` (koji red pripada onome što točak prikazuje — zajedničko za sve tabele, čiste funkcije); Vitest `chart.test.js`; CLAUDE.md, STATUS.
+
 ## Nedostaje dokument 08
 
 U poslatom materijalu nema dokumenta između 07 i 09. Ako postoji, treba ga uskladiti sa ovim izmenama — posebno ako se tiče notifikacija ili izveštaja.

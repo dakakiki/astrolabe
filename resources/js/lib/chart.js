@@ -185,10 +185,11 @@ export function aspectWeight(orb) {
  * that touch it and the points at their other ends; the wheel fades the rest.
  *
  * A point is `{ ring: 'inner' | 'outer', key }` — a body or an angle ('asc', 'mc') of the
- * chart, or a position on the outer ring — or one line, `{ line: { a, b } }` (a row of a
- * contacts table): then that line and its two ends. `lines` are the wheel's lines in drawing
- * order (`{ a, b }`). Without `contacts` they are the chart's own aspects, both ends inner; with
- * them they join the outer ring (`a`) to the chart (`b`), as transits and synastry draw them.
+ * chart, or a position on the outer ring — or one line, `{ line: { a, b } }` (a row of an
+ * aspects or contacts table; `within: true` when it is an aspect of the chart itself): then
+ * that line and its two ends. `lines` are the wheel's lines in drawing order (`{ a, b }`).
+ * Without `contacts` they are the chart's own aspects, both ends inner; with them they join the
+ * outer ring (`a`) to the chart (`b`), as transits and synastry draw them.
  *
  * @returns {{ lines: Set<number>, inner: Set<string>, outer: Set<string> }} line indexes and point keys
  */
@@ -226,6 +227,37 @@ export function wheelFocus(lines, point, contacts = false) {
     });
 
     return focus;
+}
+
+/**
+ * Whether the row of a position (`key` on `ring` of the wheel beside the table) belongs to what
+ * the wheel shows (`shown`, a wheel focus as in wheelFocus): that point, or an end of the line
+ * shown — both ends of an aspect `within` the chart, `a` on the outer ring and `b` in the chart
+ * for a contact.
+ */
+export function pointShown(shown, ring, key) {
+    if (!shown || !ring) return false;
+    if (!shown.line) return shown.ring === ring && shown.key === key;
+    if (shown.within) return ring === 'inner' && (shown.line.a === key || shown.line.b === key);
+
+    return (ring === 'outer' ? shown.line.a : shown.line.b) === key;
+}
+
+/**
+ * Whether a row of an aspects or contacts table, joining `a` and `b`, belongs to what the wheel
+ * shows: that very line, or a line of the point shown. A `contact` joins the outer ring (`a`)
+ * to the chart (`b`); an aspect of the chart may be named either way round.
+ */
+export function lineShown(shown, a, b, contact = false) {
+    if (!shown) return false;
+    if (shown.line) {
+        const { line } = shown;
+
+        return (line.a === a && line.b === b) || (!contact && line.a === b && line.b === a);
+    }
+    if (contact) return shown.key === (shown.ring === 'outer' ? a : b);
+
+    return shown.ring === 'inner' && (shown.key === a || shown.key === b);
 }
 
 /**

@@ -8,7 +8,7 @@ import ChartPdfButton from '@/components/ChartPdfButton.vue';
 import ChartWheel from '@/components/ChartWheel.vue';
 import PositionsTable from '@/components/PositionsTable.vue';
 import { useLabels } from '@/composables/useLabels';
-import { ASPECT_GLYPHS, ASPECT_ORDER, formatOrb } from '@/lib/chart';
+import { ASPECT_GLYPHS, ASPECT_ORDER, formatOrb, lineShown } from '@/lib/chart';
 import { formatDateTime } from '@/lib/datetime';
 import http from '@/lib/http';
 import { contactLines, exactDates, momentInput, transitQuery } from '@/lib/transits';
@@ -51,8 +51,15 @@ const missing = ref([]);
 const momentError = ref(null);
 const busy = ref(false);
 
-// The point shown on the wheel, from the wheel or from a row of a positions table.
+// What the wheel shows: a point from the wheel or the positions table, or a contact's line from
+// the contacts table (transit on the outer ring, natal point inside). Mouse only, as everywhere.
 const pointed = ref(null);
+const contactShown = (contact) => lineShown(pointed.value, contact.transit, contact.natal, true);
+
+function pointContact(event, contact) {
+    if (event.pointerType !== 'touch')
+        pointed.value = contact ? { line: { a: contact.transit, b: contact.natal } } : null;
+}
 
 // A later request wins: a slow answer for an earlier moment must not replace it.
 let latest = 0;
@@ -286,18 +293,21 @@ const dateOf = (iso) => formatDateTime(iso, locale.value, report.value.timezone,
                                 v-for="contact in report.contacts"
                                 :key="`${contact.transit}-${contact.natal}-${contact.type}`"
                                 class="cursor-default!"
+                                :class="{ 'is-pointed': contactShown(contact) }"
+                                @pointerenter="pointContact($event, contact)"
+                                @pointerleave="pointContact($event, null)"
                             >
                                 <th scope="row" class="font-normal whitespace-nowrap">
                                     <span
                                         class="mr-1.5 inline-block w-4 text-center text-base text-link"
                                         aria-hidden="true"
                                         >{{ glyph(contact.transit) }}</span>{{ labels.point(contact.transit) }}
-                                    <abbr
+                                    <span
                                         v-if="retrograde[contact.transit]"
-                                        class="ml-0.5 font-mono text-warn no-underline"
-                                        :title="t('chart.retrograde')"
-                                        :aria-label="t('chart.retrograde')"
-                                        >℞</abbr
+                                        v-tip="t('chart.retrograde')"
+                                        class="ml-0.5 font-mono text-warn"
+                                        ><span aria-hidden="true">℞</span
+                                        ><span class="sr-only">{{ t('chart.retrograde') }}</span></span
                                     >
                                 </th>
                                 <td class="whitespace-nowrap" :class="`asp-${contact.type}`">

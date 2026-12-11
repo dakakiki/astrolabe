@@ -560,7 +560,7 @@ const incompleteName = computed(() => (report.value?.side === 'client' ? clientN
                     }}</span>
                 </div>
                 <div class="overflow-x-auto">
-                    <AspectsTable :aspects="composite.aspects" />
+                    <AspectsTable :aspects="composite.aspects" :pointed="pointed" @point="pointed = $event" />
                 </div>
                 <p class="engine-note font-sans!">{{ t('synastry.contacts.orbsHint') }}</p>
             </section>

@@ -2,7 +2,7 @@
 import { useI18n } from 'vue-i18n';
 
 import { useLabels } from '@/composables/useLabels';
-import { ASPECT_GLYPHS, formatOrb } from '@/lib/chart';
+import { ASPECT_GLYPHS, formatOrb, lineShown } from '@/lib/chart';
 import { BODY_GLYPHS } from '@/lib/zodiac';
 
 /**
@@ -28,13 +28,7 @@ const emit = defineEmits(['point']);
 const { t } = useI18n();
 const labels = useLabels();
 
-function isPointed(contact) {
-    const shown = props.pointed;
-    if (!shown) return false;
-    if (shown.line) return shown.line.a === contact.a && shown.line.b === contact.b;
-
-    return shown.key === (shown.ring === 'outer' ? contact.a : contact.b);
-}
+const isPointed = (contact) => lineShown(props.pointed, contact.a, contact.b, true);
 
 // Only the mouse: on a touch screen the wheel is out of sight while the finger is on the table.
 function enter(event, contact) {

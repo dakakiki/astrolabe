@@ -2,7 +2,7 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 
-import { ASPECT_GLYPHS, byOrb, formatOrb } from '@/lib/chart';
+import { ASPECT_GLYPHS, byOrb, formatOrb, lineShown } from '@/lib/chart';
 import { BODY_GLYPHS } from '@/lib/zodiac';
 
 /**
@@ -10,13 +10,31 @@ import { BODY_GLYPHS } from '@/lib/zodiac';
  * whether each is applying or separating (docs/spec/11). The same list the
  * wheel draws as lines, readable without it. The aspect's glyph and name never break apart;
  * `compact` (the consultation sidebar) packs the cells tighter.
+ *
+ * Beside the wheel: the row under the mouse is reported as the `point` event
+ * (`{ line: { a, b }, within: true }`, null when it is left) for the wheel's
+ * `focus`; `pointed` is what the wheel shows now, so that aspect's row, or
+ * every row of the point shown, is marked.
  */
 const props = defineProps({
     aspects: { type: Array, required: true },
     compact: { type: Boolean, default: false },
+    pointed: { type: Object, default: null },
 });
 
+const emit = defineEmits(['point']);
 const { t } = useI18n();
+
+const isPointed = (aspect) => lineShown(props.pointed, aspect.a, aspect.b);
+
+// Only the mouse: on a touch screen the wheel is out of sight while the finger is on the table.
+function enter(event, aspect) {
+    if (event.pointerType !== 'touch') emit('point', { line: { a: aspect.a, b: aspect.b }, within: true });
+}
+
+function leave(event) {
+    if (event.pointerType !== 'touch') emit('point', null);
+}
 
 const rows = computed(() => byOrb(props.aspects));
 
@@ -49,10 +67,17 @@ function pointGlyph(key) {
             </tr>
         </thead>
         <tbody>
-            <tr v-for="aspect in rows" :key="`${aspect.a}-${aspect.b}`" class="cursor-default!">
+            <tr
+                v-for="aspect in rows"
+                :key="`${aspect.a}-${aspect.b}`"
+                class="cursor-default!"
+                :class="{ 'is-pointed': isPointed(aspect) }"
+                @pointerenter="enter($event, aspect)"
+                @pointerleave="leave"
+            >
                 <th scope="row" class="font-normal">
                     <span class="sr-only">{{ pointName(aspect.a) }} – {{ pointName(aspect.b) }}</span>
-                    <span aria-hidden="true" :title="`${pointName(aspect.a)} – ${pointName(aspect.b)}`">
+                    <span v-tip="`${pointName(aspect.a)} – ${pointName(aspect.b)}`" aria-hidden="true">
                         <span class="inline-block min-w-4 text-center text-base text-ink-2">{{
                             pointGlyph(aspect.a)
                         }}</span>

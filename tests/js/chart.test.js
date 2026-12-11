@@ -7,7 +7,9 @@ import {
     formatOrb,
     houseMiddle,
     houseOf,
+    lineShown,
     normalize,
+    pointShown,
     polar,
     spread,
     wheelFocus,
@@ -292,5 +294,58 @@ describe('wheelFocus for one line', () => {
         expect(sorted(focus.lines)).toEqual([1]);
         expect(sorted(focus.inner)).toEqual(['sun', 'venus']);
         expect(focus.outer.size).toBe(0);
+    });
+});
+
+describe('pointShown', () => {
+    it('marks the point shown on its own ring only', () => {
+        const shown = { ring: 'outer', key: 'sun' };
+
+        expect(pointShown(shown, 'outer', 'sun')).toBe(true);
+        expect(pointShown(shown, 'inner', 'sun')).toBe(false);
+        expect(pointShown(shown, 'outer', 'moon')).toBe(false);
+    });
+
+    it('marks one end of a contact on each ring', () => {
+        const shown = { line: { a: 'venus', b: 'mars' } };
+
+        expect(pointShown(shown, 'outer', 'venus')).toBe(true);
+        expect(pointShown(shown, 'inner', 'mars')).toBe(true);
+        expect(pointShown(shown, 'inner', 'venus')).toBe(false);
+    });
+
+    it('marks both ends of an aspect within the chart', () => {
+        const shown = { line: { a: 'sun', b: 'moon' }, within: true };
+
+        expect(pointShown(shown, 'inner', 'sun')).toBe(true);
+        expect(pointShown(shown, 'inner', 'moon')).toBe(true);
+        expect(pointShown(shown, 'outer', 'sun')).toBe(false);
+    });
+
+    it('marks nothing without a ring or a focus', () => {
+        expect(pointShown({ ring: 'inner', key: 'sun' }, null, 'sun')).toBe(false);
+        expect(pointShown(null, 'inner', 'sun')).toBe(false);
+    });
+});
+
+describe('lineShown', () => {
+    it('marks the contact shown, not its reverse', () => {
+        const shown = { line: { a: 'venus', b: 'mars' } };
+
+        expect(lineShown(shown, 'venus', 'mars', true)).toBe(true);
+        expect(lineShown(shown, 'mars', 'venus', true)).toBe(false);
+    });
+
+    it('marks the contacts of a point by its ring', () => {
+        expect(lineShown({ ring: 'outer', key: 'sun' }, 'sun', 'moon', true)).toBe(true);
+        expect(lineShown({ ring: 'inner', key: 'sun' }, 'sun', 'moon', true)).toBe(false);
+        expect(lineShown({ ring: 'inner', key: 'moon' }, 'sun', 'moon', true)).toBe(true);
+    });
+
+    it('marks an aspect of the chart either way round, and every aspect of a point', () => {
+        expect(lineShown({ line: { a: 'moon', b: 'sun' }, within: true }, 'sun', 'moon')).toBe(true);
+        expect(lineShown({ ring: 'inner', key: 'moon' }, 'sun', 'moon')).toBe(true);
+        expect(lineShown({ ring: 'inner', key: 'mars' }, 'sun', 'moon')).toBe(false);
+        expect(lineShown(null, 'sun', 'moon')).toBe(false);
     });
 });
