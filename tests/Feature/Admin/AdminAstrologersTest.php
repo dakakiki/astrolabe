@@ -31,6 +31,8 @@ class AdminAstrologersTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        // The last login is compared to the second: the clock must not tick on between setUp and the check.
+        $this->freezeSecond();
 
         $this->admin = User::factory()->admin()->create(['name' => 'Operator']);
         $this->astrologer = User::factory()->withWorkspace(['name' => 'Vega Astrology'])->create(['name' => 'Mila Vega', 'email' => 'mila@example.com']);
