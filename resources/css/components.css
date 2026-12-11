@@ -2380,6 +2380,58 @@
         }
     }
 
+    /* "Calculating…" over a wheel calculated again (WheelBusy): the wheel dims, a pill in its
+       middle says why, and the card's head keeps its place. */
+    .wheel-wrap.is-busy .wheel {
+        opacity: 0.35;
+        transition: opacity 0.15s ease;
+    }
+
+    .wheel-busy {
+        position: absolute;
+        inset: 0;
+        z-index: 2;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        pointer-events: none;
+    }
+
+    .wheel-busy-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 14px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: var(--surface);
+        box-shadow: var(--shadow);
+        color: var(--ink-2);
+        font-size: 0.8125rem;
+    }
+
+    .spinner {
+        width: 14px;
+        height: 14px;
+        flex: 0 0 14px;
+        border: 2px solid var(--line);
+        border-top-color: var(--link);
+        border-radius: 50%;
+        animation: spinner-turn 0.8s linear infinite;
+    }
+
+    @keyframes spinner-turn {
+        to {
+            transform: rotate(360deg);
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .spinner {
+            animation: none;
+        }
+    }
+
     /* The wheel's "enlarge" button, in the corner the round wheel leaves free. */
     .wheel-enlarge {
         position: absolute;

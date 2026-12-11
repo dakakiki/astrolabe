@@ -436,7 +436,11 @@ before starting a phase. The user communicates in Serbian.
   left column, as tall as the tables; its head scrolls away and `.transits-stick` keeps the
   wheel and legend under the top bar, while the contacts (`TransitContactsTable`, applying /
   separating under the orb) and the planets stand in a right column of up to 36rem
-  (`tests/js/transits-laptop.test.js`). Tooltips inside a modal
+  (`tests/js/transits-laptop.test.js`).
+- While a wheel is calculated again (another house system, another transit moment), say so with
+  `<WheelBusy>` inside the `.wheel-wrap` (given `is-busy`): a pill over the dimmed wheel and an
+  always-present `role="status"`. Never put the status in a card head, where it makes the head
+  wrap (`tests/js/wheel-busy.test.js`). Tooltips inside a modal
   `<dialog>` or a full-screen element move into it (`lib/tooltip.js`); otherwise they would show
   behind the top layer.
 

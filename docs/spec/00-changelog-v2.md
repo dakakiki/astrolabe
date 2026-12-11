@@ -685,6 +685,13 @@ Peti ekran modula Clients. Na 1366 × 650 točak tranzita bio je 720 px, a konta
 - 11: „Prikaz“ natalne karte i tranzita — raspored na profilu i uvećan prikaz.
 - Van specifikacije: nova komponenta `TransitContactsTable.vue`, `TransitsPanel.vue` (`split`, dugme za uvećanje), `NatalChart.vue` (tabele u uvećanom prikazu), `ChartZoomDialog.vue` (`subtitle`, odeljci tabela), `ClientPage.vue`, `components.css`, `en.json`; testovi `tests/js/transits-laptop.test.js` i `tests/js/natal-chart-laptop.test.js`; STATUS, CLAUDE.md.
 
+## „Calculating…“ preko točka (11. 12. 2026)
+
+Korisnik je primetio da se posle klika na „Now“ u tranzitima naslov kartice prelama, jer se „Calculating…“ pojavljivalo u zaglavlju. Isto se dešavalo pri promeni sistema kuća na natalnoj karti.
+
+- 11: „Prikaz“ — dok se točak ponovo računa, „Calculating…“ stoji preko zatamnjenog točka, a ne u zaglavlju kartice.
+- Van specifikacije: nova komponenta `WheelBusy.vue`, `NatalChart.vue`, `TransitsPanel.vue`, `components.css` (`.wheel-busy`, `.spinner`); test `tests/js/wheel-busy.test.js`; STATUS, CLAUDE.md.
+
 ## Nedostaje dokument 08
 
 U poslatom materijalu nema dokumenta između 07 i 09. Ako postoji, treba ga uskladiti sa ovim izmenama — posebno ako se tiče notifikacija ili izveštaja.

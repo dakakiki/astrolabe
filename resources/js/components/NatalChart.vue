@@ -10,6 +10,7 @@ import ChartWheel from '@/components/ChartWheel.vue';
 import ChartZoomDialog from '@/components/ChartZoomDialog.vue';
 import HouseCuspsTable from '@/components/HouseCuspsTable.vue';
 import PositionsTable from '@/components/PositionsTable.vue';
+import WheelBusy from '@/components/WheelBusy.vue';
 import { useLabels } from '@/composables/useLabels';
 import { ASPECT_ORDER } from '@/lib/chart';
 import { formatCoordinate, formatRelative } from '@/lib/format';
@@ -173,7 +174,6 @@ const engineNote = computed(() => {
             <div v-if="!compact" class="card-head flex-wrap gap-y-2">
                 <h2>{{ t('chart.title') }}</h2>
                 <span class="right flex flex-wrap items-center gap-2">
-                    <span v-if="busy" class="text-xs text-ink-3" role="status">{{ t('chart.switching') }}</span>
                     <template v-if="selectable && chart.angles">
                         <label :for="`${id}-hs`" class="text-xs text-ink-3">{{ t('chart.houseSystem') }}</label>
                         <select
@@ -200,7 +200,7 @@ const engineNote = computed(() => {
             </div>
 
             <div :class="stuck ? 'contents' : { 'card-body': !compact }">
-                <div class="wheel-wrap" :class="{ 'opacity-60': busy, 'is-stuck': stuck, 'is-side': split }">
+                <div class="wheel-wrap" :class="{ 'is-busy': busy, 'is-stuck': stuck, 'is-side': split }">
                     <ChartWheel
                         :chart="chart"
                         :name="name"
@@ -217,6 +217,7 @@ const engineNote = computed(() => {
                     >
                         <AppIcon name="enlarge" />
                     </button>
+                    <WheelBusy :busy="busy" :label="t('chart.switching')" />
                 </div>
 
                 <div

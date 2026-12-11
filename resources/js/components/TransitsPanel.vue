@@ -9,6 +9,7 @@ import ChartWheel from '@/components/ChartWheel.vue';
 import ChartZoomDialog from '@/components/ChartZoomDialog.vue';
 import PositionsTable from '@/components/PositionsTable.vue';
 import TransitContactsTable from '@/components/TransitContactsTable.vue';
+import WheelBusy from '@/components/WheelBusy.vue';
 import { useLabels } from '@/composables/useLabels';
 import { ASPECT_ORDER } from '@/lib/chart';
 import { formatDateTime } from '@/lib/datetime';
@@ -166,9 +167,6 @@ const sideBySide = computed(() => props.split && report.value !== null);
             <div class="card-head flex-wrap gap-y-2">
                 <h2>{{ t('transits.title') }}</h2>
                 <span class="right flex flex-wrap items-center gap-2">
-                    <span v-if="busy && report" class="text-xs text-ink-3" role="status">{{
-                        t('transits.loading')
-                    }}</span>
                     <label :for="`${id}-at`" class="text-xs text-ink-3">{{ t('transits.at') }}</label>
                     <input
                         :id="`${id}-at`"
@@ -234,7 +232,7 @@ const sideBySide = computed(() => props.split && report.value !== null);
                     <p v-if="split" class="text-xs text-ink-3">{{ t('transits.wheelNote') }}</p>
 
                     <div class="space-y-4" :class="{ 'transits-stick': split }">
-                        <div class="wheel-wrap" :class="{ 'opacity-60': busy }">
+                        <div class="wheel-wrap" :class="{ 'is-busy': busy }">
                             <ChartWheel
                                 :chart="natal"
                                 :name="name"
@@ -253,6 +251,7 @@ const sideBySide = computed(() => props.split && report.value !== null);
                             >
                                 <AppIcon name="enlarge" />
                             </button>
+                            <WheelBusy :busy="busy" :label="t('transits.loading')" />
                         </div>
 
                         <div
