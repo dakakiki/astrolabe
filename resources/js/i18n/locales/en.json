@@ -1763,7 +1763,8 @@
         "noTimeNote": "The birth time is unknown: there are no natal houses or angles, and the natal Moon is left out of the contacts.",
         "approximateNote": "The birth time is approximate, so transits to the Ascendant and Midheaven and the natal houses are approximate too.",
         "incomplete": "No transits yet",
-        "complete": "Complete birth data"
+        "complete": "Complete birth data",
+        "zoomTitle": "{name} · transits"
     },
     "synastry": {
         "tab": "Synastry",

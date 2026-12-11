@@ -63,15 +63,21 @@ describe('the enlarged wheel', () => {
         expect(css).toMatch(/\.wheel-enlarge \{\s*position: absolute;\s*top: 0;\s*right: 0;/);
     });
 
-    it('shows the same wheel, its legend and the positions, pointing at each other', () => {
+    it('shows the same wheel, its legend and all its tables, pointing at each other', () => {
         const dialog = natal.slice(natal.indexOf('<ChartZoomDialog'), natal.indexOf('</ChartZoomDialog>'));
         expect(dialog).toMatch(
             /<ChartWheel :chart="chart" :name="name" :focus="pointed" @point="pointed = \$event" \/>/,
         );
         expect(dialog).toMatch(/<template v-if="legend\.length" #legend>/);
-        expect(dialog).toMatch(
-            /<template #side>\s*<PositionsTable[\s\S]*:pointed="pointed"\s*@point="pointed = \$event"/,
-        );
+
+        // Positions, cusps and aspects one under the other, each a section with its heading.
+        const side = dialog.slice(dialog.indexOf('<template #side>'));
+        const tables = ['<PositionsTable', '<HouseCuspsTable', '<AspectsTable'].map((tag) => side.indexOf(tag));
+        expect(tables.every((at) => at > 0)).toBe(true);
+        expect([...tables].sort((a, b) => a - b)).toEqual(tables);
+        expect(side.match(/<section/g)).toHaveLength(3);
+        expect(side.match(/<h3>/g)).toHaveLength(3);
+        expect(side.match(/:pointed="pointed"\s*@point="pointed = \$event"/g)).toHaveLength(3);
     });
 
     it('is a modal dialog that hands focus back and can go full screen', () => {
@@ -109,7 +115,7 @@ describe('the enlarged wheel', () => {
         expect(lookup('chart.zoom.title')).toContain('{name}');
     });
 
-    it('puts the positions beside the wheel on a wide screen and below it on a narrow one', () => {
+    it('puts the tables beside the wheel on a wide screen and below it on a narrow one', () => {
         expect(css).toMatch(
             /@media \(min-width: 64rem\) and \(min-aspect-ratio: 4\/3\) \{\s*\.chart-zoom-stage \{\s*grid-template-rows: auto minmax\(0, 1fr\);\s*grid-template-areas:\s*'wheel actions'\s*'wheel side';/,
         );
@@ -118,6 +124,14 @@ describe('the enlarged wheel', () => {
         expect(css).toMatch(
             /\.chart-zoom-side table\.data td,\s*\.chart-zoom-side table\.data th \{\s*padding: 4px 10px;/,
         );
+        // Only the tables scroll, without taking width for their scroll bar; each heading stays on top.
+        expect(css).toMatch(/\.chart-zoom-side \{\s*margin-top: 16px;\s*overflow-y: auto;\s*scrollbar-gutter: stable;/);
+        expect(css).toMatch(/\.chart-zoom-side h3 \{\s*position: sticky;\s*top: 0;/);
+    });
+
+    it('can show a second line under its title', () => {
+        expect(zoom).toMatch(/subtitle: \{ type: String, default: '' \}/);
+        expect(zoom).toMatch(/<p v-if="subtitle"/);
     });
 
     it('shows tooltips inside the dialog and in full screen, not behind them', () => {

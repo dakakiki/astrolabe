@@ -498,6 +498,7 @@ function deleted() {
             :name="client.full_name"
             :at="transitMoment"
             :edit-to="{ name: 'clients.edit', params: { id: client.id } }"
+            split
             @update:at="setTransitMoment"
         />
 

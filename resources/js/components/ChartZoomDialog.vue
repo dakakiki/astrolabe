@@ -8,8 +8,10 @@ import AppIcon from '@/components/AppIcon.vue';
  * A chart's wheel as large as the window allows (docs/spec/11), from the "enlarge" button in
  * the wheel's corner: on a laptop the wheel beside its tables is about 440px, here about 610px,
  * and "Full screen" gives it the whole screen, browser bars too. The parent puts the wheel in the
- * default slot, its legend in #legend and the positions table in #side; they render only while the
- * dialog is open. On a wide screen the table stands beside the wheel, on a narrow one below it.
+ * default slot, its legend in #legend and its tables in #side, each a <section> with an <h3>; they
+ * render only while the dialog is open. On a wide screen the tables stand beside the wheel, one
+ * under the other, and only they scroll; each one's heading stays on top while it is in view. On
+ * a narrow screen they go below the wheel and the whole dialog scrolls.
  *
  * A native <dialog> shown with showModal(): focus stays inside and Esc closes it (in full
  * screen, Esc first leaves full screen). The stage inside is what goes full screen, because a
@@ -19,6 +21,8 @@ import AppIcon from '@/components/AppIcon.vue';
  */
 defineProps({
     title: { type: String, required: true },
+    /** A second, smaller line under the title, such as the moment of the transits. */
+    subtitle: { type: String, default: '' },
 });
 
 const emit = defineEmits(['close']);
@@ -79,7 +83,10 @@ defineExpose({ open, close });
             tabindex="-1"
             autofocus
         >
-            <h2 class="chart-zoom-title">{{ title }}</h2>
+            <div class="chart-zoom-title">
+                <h2>{{ title }}</h2>
+                <p v-if="subtitle" class="font-mono text-xs text-ink-3">{{ subtitle }}</p>
+            </div>
 
             <div class="chart-zoom-actions">
                 <button

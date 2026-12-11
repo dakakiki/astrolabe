@@ -36,7 +36,7 @@ import { useReferenceStore } from '@/stores/reference';
  * the tables, so pointing at a row lights the wheel beside it. The wheel is sized to the window
  * height there, and what produced the chart moves under the tables.
  * Every wheel has an "enlarge" button in its corner: the same wheel, as large as the window
- * allows, in ChartZoomDialog.
+ * allows, in ChartZoomDialog, with the positions, cusps and aspects one under the other beside it.
  */
 const props = defineProps({
     chart: { type: Object, required: true },
@@ -323,7 +323,34 @@ const engineNote = computed(() => {
                 </div>
             </template>
             <template #side>
-                <PositionsTable :chart="chart" ring="inner" wheel-houses :pointed="pointed" @point="pointed = $event" />
+                <section>
+                    <h3>{{ t('chart.positionsTitle') }}</h3>
+                    <PositionsTable
+                        :chart="chart"
+                        ring="inner"
+                        wheel-houses
+                        :pointed="pointed"
+                        @point="pointed = $event"
+                    />
+                </section>
+                <section v-if="houses">
+                    <h3>
+                        {{ t('chart.cusps.title') }}
+                        <span class="font-mono text-xs font-normal text-ink-3">{{
+                            labels.houseSystem(houses.system)
+                        }}</span>
+                    </h3>
+                    <HouseCuspsTable :cusps="houses.cusps" :pointed="pointed" @point="pointed = $event" />
+                </section>
+                <section v-if="chart.aspects">
+                    <h3>
+                        {{ t('chart.aspects.title') }}
+                        <span class="text-xs font-normal text-ink-3">{{
+                            t('chart.aspects.count', { count: aspectCount }, aspectCount)
+                        }}</span>
+                    </h3>
+                    <AspectsTable :aspects="chart.aspects" :pointed="pointed" @point="pointed = $event" />
+                </section>
             </template>
         </ChartZoomDialog>
     </div>

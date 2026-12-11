@@ -677,6 +677,14 @@ Treći ekran modula Clients (korisnik: „idemo dalje, profil klijenta“). Na 1
 - 11: „Prikaz“ natalne karte — raspored na profilu i dugme za uvećan prikaz.
 - Van specifikacije: `NatalChart.vue` (`split`, slot `lead`, dugme za uvećanje), nova komponenta `ChartZoomDialog.vue`, `ClientPage.vue`, `lib/tooltip.js` (oblačić u otvorenom prozoru i u celom ekranu), `lib/icons.js` (`enlarge`, `fullScreen`, `exitFullScreen`), `components.css`, `en.json`; test `tests/js/natal-chart-laptop.test.js`; STATUS, CLAUDE.md.
 
+## Interfejs prema laptopu: tab Transits i sve tabele u uvećanom točku (11. 12. 2026)
+
+Peti ekran modula Clients. Na 1366 × 650 točak tranzita bio je 720 px, a kontakti i planete ispod njega. Korisnik je predložio da uvećan prikaz ima sve tabele, jednu ispod druge, i da se skroluju samo one.
+
+- 02: „Klijenti“ — nov odeljak „Tab ‚Transits‘ na laptopu“: točak levo, ispod gornje trake, a kontakti i planete desno; „applying / separating“ ispod orba; uvećan prikaz tranzita sa trenutkom ispod naslova. U odeljku o tabu karte uvećan prikaz sada ima sve tabele, jednu ispod druge.
+- 11: „Prikaz“ natalne karte i tranzita — raspored na profilu i uvećan prikaz.
+- Van specifikacije: nova komponenta `TransitContactsTable.vue`, `TransitsPanel.vue` (`split`, dugme za uvećanje), `NatalChart.vue` (tabele u uvećanom prikazu), `ChartZoomDialog.vue` (`subtitle`, odeljci tabela), `ClientPage.vue`, `components.css`, `en.json`; testovi `tests/js/transits-laptop.test.js` i `tests/js/natal-chart-laptop.test.js`; STATUS, CLAUDE.md.
+
 ## Nedostaje dokument 08
 
 U poslatom materijalu nema dokumenta između 07 i 09. Ako postoji, treba ga uskladiti sa ovim izmenama — posebno ako se tiče notifikacija ili izveštaja.

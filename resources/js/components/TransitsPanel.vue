@@ -6,13 +6,14 @@ import { RouterLink } from 'vue-router';
 import AppIcon from '@/components/AppIcon.vue';
 import ChartPdfButton from '@/components/ChartPdfButton.vue';
 import ChartWheel from '@/components/ChartWheel.vue';
+import ChartZoomDialog from '@/components/ChartZoomDialog.vue';
 import PositionsTable from '@/components/PositionsTable.vue';
+import TransitContactsTable from '@/components/TransitContactsTable.vue';
 import { useLabels } from '@/composables/useLabels';
-import { ASPECT_GLYPHS, ASPECT_ORDER, formatOrb, lineShown } from '@/lib/chart';
+import { ASPECT_ORDER } from '@/lib/chart';
 import { formatDateTime } from '@/lib/datetime';
 import http from '@/lib/http';
-import { contactLines, exactDates, momentInput, transitQuery } from '@/lib/transits';
-import { BODY_GLYPHS } from '@/lib/zodiac';
+import { contactLines, momentInput, transitQuery } from '@/lib/transits';
 import { useAuthStore } from '@/stores/auth';
 
 /**
@@ -25,6 +26,12 @@ import { useAuthStore } from '@/stores/auth';
  * The moment is wall-clock time on the viewer's own clock ("" = now). The
  * parent keeps it (in the URL), so a link can open transits for a date. The
  * PDF is drawn for the moment shown, also when that was "now".
+ *
+ * `split` (the client profile): from 1024px the wheel card is the left column and the contacts,
+ * the planets and what produced them stand on the right; once the card's head has scrolled away
+ * the wheel and its legend stay under the top bar, sized to the window height, so the line of
+ * the contact pointed at is always in view. The "enlarge" button in the wheel's corner shows it
+ * as large as the window allows, with the contacts and the planets beside it (ChartZoomDialog).
  */
 const props = defineProps({
     /** The transits endpoint: /clients/{id}/transits or /related-people/{id}/transits. */
@@ -34,6 +41,8 @@ const props = defineProps({
     at: { type: String, default: '' },
     /** Where the birth data is completed when a chart cannot be drawn. */
     editTo: { type: [Object, String], required: true },
+    /** The wheel beside the tables on a laptop (the client profile). */
+    split: { type: Boolean, default: false },
 });
 
 const emit = defineEmits(['update:at']);
@@ -54,12 +63,8 @@ const busy = ref(false);
 // What the wheel shows: a point from the wheel or the positions table, or a contact's line from
 // the contacts table (transit on the outer ring, natal point inside). Mouse only, as everywhere.
 const pointed = ref(null);
-const contactShown = (contact) => lineShown(pointed.value, contact.transit, contact.natal, true);
 
-function pointContact(event, contact) {
-    if (event.pointerType !== 'touch')
-        pointed.value = contact ? { line: { a: contact.transit, b: contact.natal } } : null;
-}
+const zoom = ref(null);
 
 // A later request wins: a slow answer for an earlier moment must not replace it.
 let latest = 0;
@@ -145,14 +150,19 @@ const zodiac = computed(() =>
         : t('chart.tropical'),
 );
 
-const glyph = (key) => BODY_GLYPHS[key] ?? t(`chart.angleAbbr.${key}`);
-const isAngle = (key) => !BODY_GLYPHS[key];
-const dateOf = (iso) => formatDateTime(iso, locale.value, report.value.timezone, { dateStyle: 'medium' });
+const momentShown = computed(() =>
+    report.value ? formatDateTime(report.value.moment, locale.value, report.value.timezone) : '',
+);
+const zoomTitle = computed(() => (props.name ? t('transits.zoomTitle', { name: props.name }) : t('transits.title')));
+const sideBySide = computed(() => props.split && report.value !== null);
 </script>
 
 <template>
-    <div class="@container space-y-4">
-        <section class="card">
+    <div
+        class="@container"
+        :class="sideBySide ? 'grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,36rem)]' : 'space-y-4'"
+    >
+        <section class="card" :class="{ 'transits-side': sideBySide }">
             <div class="card-head flex-wrap gap-y-2">
                 <h2>{{ t('transits.title') }}</h2>
                 <span class="right flex flex-wrap items-center gap-2">
@@ -221,34 +231,49 @@ const dateOf = (iso) => formatDateTime(iso, locale.value, report.value.timezone,
                         {{ text }}
                     </div>
 
-                    <div class="wheel-wrap" :class="{ 'opacity-60': busy }">
-                        <ChartWheel
-                            :chart="natal"
-                            :name="name"
-                            :outer="report.positions"
-                            :outer-label="t('transits.title')"
-                            :contacts="lines"
-                            :focus="pointed"
-                            @point="pointed = $event"
-                        />
-                    </div>
+                    <p v-if="split" class="text-xs text-ink-3">{{ t('transits.wheelNote') }}</p>
 
-                    <div
-                        v-if="legend.length"
-                        class="legend justify-center"
-                        :aria-label="t('chart.aspects.legend')"
-                        role="group"
-                    >
-                        <span v-for="type in legend" :key="type" :class="`asp-${type}`">
-                            <svg viewBox="0 0 20 4" aria-hidden="true"><line x1="0" y1="2" x2="20" y2="2" /></svg>
-                            {{ t(`aspectTypes.${type}`) }}
-                        </span>
+                    <div class="space-y-4" :class="{ 'transits-stick': split }">
+                        <div class="wheel-wrap" :class="{ 'opacity-60': busy }">
+                            <ChartWheel
+                                :chart="natal"
+                                :name="name"
+                                :outer="report.positions"
+                                :outer-label="t('transits.title')"
+                                :contacts="lines"
+                                :focus="pointed"
+                                @point="pointed = $event"
+                            />
+                            <button
+                                type="button"
+                                class="icon-btn wheel-enlarge"
+                                :aria-label="t('chart.zoom.open')"
+                                v-tip="t('tips.chartZoom.open')"
+                                @click="zoom.open()"
+                            >
+                                <AppIcon name="enlarge" />
+                            </button>
+                        </div>
+
+                        <div
+                            v-if="legend.length"
+                            class="legend justify-center"
+                            :aria-label="t('chart.aspects.legend')"
+                            role="group"
+                        >
+                            <span v-for="type in legend" :key="type" :class="`asp-${type}`">
+                                <svg viewBox="0 0 20 4" aria-hidden="true">
+                                    <line x1="0" y1="2" x2="20" y2="2" />
+                                </svg>
+                                {{ t(`aspectTypes.${type}`) }}
+                            </span>
+                        </div>
                     </div>
-                    <p class="text-center text-xs text-ink-3">{{ t('transits.wheelNote') }}</p>
+                    <p v-if="!split" class="text-center text-xs text-ink-3">{{ t('transits.wheelNote') }}</p>
                 </template>
             </div>
 
-            <div v-if="report" class="engine-note">
+            <div v-if="report && !sideBySide" class="engine-note">
                 <span>{{ zodiac }}</span>
                 <span v-if="natal.houses">{{ labels.houseSystem(natal.houses.system) }}</span>
                 <span>{{ t('chart.engine', { engine: report.engine.name, version: report.engine.version }) }}</span>
@@ -257,7 +282,14 @@ const dateOf = (iso) => formatDateTime(iso, locale.value, report.value.timezone,
             </div>
         </section>
 
-        <div v-if="report" class="grid grid-cols-1 items-start gap-4 @4xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        <div
+            v-if="report"
+            :class="
+                sideBySide
+                    ? 'space-y-4'
+                    : 'grid grid-cols-1 items-start gap-4 @4xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]'
+            "
+        >
             <!-- Contacts to the natal chart -->
             <section class="card" :class="{ 'opacity-60': busy }">
                 <div class="card-head">
@@ -270,92 +302,15 @@ const dateOf = (iso) => formatDateTime(iso, locale.value, report.value.timezone,
                 <p v-if="!report.contacts.length" class="px-4 py-3 text-ink-3">{{ t('transits.contacts.none') }}</p>
 
                 <div v-else class="overflow-x-auto">
-                    <table class="data">
-                        <caption class="sr-only">
-                            {{
-                                t('transits.contacts.title')
-                            }}
-                        </caption>
-                        <thead>
-                            <tr>
-                                <th scope="col">{{ t('transits.contacts.transit') }}</th>
-                                <th scope="col">{{ t('chart.aspects.aspect') }}</th>
-                                <th scope="col">{{ t('transits.contacts.natal') }}</th>
-                                <th scope="col" class="text-right">{{ t('transits.contacts.orb') }}</th>
-                                <th scope="col">
-                                    <span class="sr-only">{{ t('chart.aspects.motion') }}</span>
-                                </th>
-                                <th scope="col">{{ t('transits.contacts.exact') }}</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr
-                                v-for="contact in report.contacts"
-                                :key="`${contact.transit}-${contact.natal}-${contact.type}`"
-                                class="cursor-default!"
-                                :class="{ 'is-pointed': contactShown(contact) }"
-                                @pointerenter="pointContact($event, contact)"
-                                @pointerleave="pointContact($event, null)"
-                            >
-                                <th scope="row" class="font-normal whitespace-nowrap">
-                                    <span
-                                        class="mr-1.5 inline-block w-4 text-center text-base text-link"
-                                        aria-hidden="true"
-                                        >{{ glyph(contact.transit) }}</span>{{ labels.point(contact.transit) }}
-                                    <span
-                                        v-if="retrograde[contact.transit]"
-                                        v-tip="t('chart.retrograde')"
-                                        class="ml-0.5 font-mono text-warn"
-                                        ><span aria-hidden="true">℞</span
-                                        ><span class="sr-only">{{ t('chart.retrograde') }}</span></span
-                                    >
-                                </th>
-                                <td class="whitespace-nowrap" :class="`asp-${contact.type}`">
-                                    <span class="aspect-glyph mr-1.5 text-base" aria-hidden="true">{{
-                                        ASPECT_GLYPHS[contact.type]
-                                    }}</span>
-                                    {{ t(`aspectTypes.${contact.type}`) }}
-                                </td>
-                                <td class="whitespace-nowrap">
-                                    <span
-                                        class="mr-1.5 inline-block w-4 text-center text-ink-2"
-                                        :class="isAngle(contact.natal) ? 'font-mono text-[0.625rem]' : 'text-base'"
-                                        aria-hidden="true"
-                                        >{{ glyph(contact.natal) }}</span>{{ labels.point(contact.natal) }}
-                                </td>
-                                <td class="text-right font-mono whitespace-nowrap">{{ formatOrb(contact.orb) }}</td>
-                                <td class="text-xs text-ink-3">
-                                    <template v-if="contact.applying !== null">
-                                        {{
-                                            contact.applying
-                                                ? t('chart.aspects.applying')
-                                                : t('chart.aspects.separating')
-                                        }}
-                                    </template>
-                                </td>
-                                <td class="text-xs whitespace-nowrap">
-                                    <template v-if="contact.exact">
-                                        <span
-                                            v-for="day in exactDates(contact.exact, report.moment)"
-                                            :key="day.date"
-                                            class="block"
-                                            :class="
-                                                day.nearest
-                                                    ? 'font-medium text-ink'
-                                                    : day.past
-                                                      ? 'text-ink-4'
-                                                      : 'text-ink-3'
-                                            "
-                                            >{{ dateOf(day.date) }}</span
-                                        >
-                                        <span v-if="!contact.exact.length" class="text-ink-4">{{
-                                            t('transits.contacts.exactNone')
-                                        }}</span>
-                                    </template>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
+                    <TransitContactsTable
+                        :contacts="report.contacts"
+                        :retrograde="retrograde"
+                        :moment="report.moment"
+                        :timezone="report.timezone"
+                        :dense="split"
+                        :pointed="pointed"
+                        @point="pointed = $event"
+                    />
                 </div>
                 <p class="engine-note font-sans!">
                     {{ t('transits.contacts.exactHint') }} {{ t('transits.orbsHint') }}
@@ -382,6 +337,65 @@ const dateOf = (iso) => formatDateTime(iso, locale.value, report.value.timezone,
                     />
                 </div>
             </section>
+
+            <div v-if="sideBySide" class="engine-note border-t-0! px-0!">
+                <span>{{ zodiac }}</span>
+                <span v-if="natal.houses">{{ labels.houseSystem(natal.houses.system) }}</span>
+                <span>{{ t('chart.engine', { engine: report.engine.name, version: report.engine.version }) }}</span>
+                <span>{{ t('chart.julianDay', { value: report.julian_day_ut.toFixed(5) }) }}</span>
+                <span>{{ t('transits.engineNote') }}</span>
+            </div>
         </div>
+
+        <ChartZoomDialog v-if="report" ref="zoom" :title="zoomTitle" :subtitle="momentShown">
+            <ChartWheel
+                :chart="natal"
+                :name="name"
+                :outer="report.positions"
+                :outer-label="t('transits.title')"
+                :contacts="lines"
+                :focus="pointed"
+                @point="pointed = $event"
+            />
+            <template v-if="legend.length" #legend>
+                <div class="legend" :aria-label="t('chart.aspects.legend')" role="group">
+                    <span v-for="type in legend" :key="type" :class="`asp-${type}`">
+                        <svg viewBox="0 0 20 4" aria-hidden="true"><line x1="0" y1="2" x2="20" y2="2" /></svg>
+                        {{ t(`aspectTypes.${type}`) }}
+                    </span>
+                </div>
+            </template>
+            <template #side>
+                <section v-if="report.contacts.length">
+                    <h3>
+                        {{ t('transits.contacts.title') }}
+                        <span class="text-xs font-normal text-ink-3">{{
+                            t('transits.contacts.count', { count: report.contacts.length }, report.contacts.length)
+                        }}</span>
+                    </h3>
+                    <TransitContactsTable
+                        :contacts="report.contacts"
+                        :retrograde="retrograde"
+                        :moment="report.moment"
+                        :timezone="report.timezone"
+                        dense
+                        :pointed="pointed"
+                        @point="pointed = $event"
+                    />
+                </section>
+                <section>
+                    <h3>{{ t('transits.positions.title') }}</h3>
+                    <PositionsTable
+                        :chart="positionsChart"
+                        :caption="t('transits.positions.title')"
+                        :house-title="t('transits.positions.house')"
+                        ring="outer"
+                        wheel-houses
+                        :pointed="pointed"
+                        @point="pointed = $event"
+                    />
+                </section>
+            </template>
+        </ChartZoomDialog>
     </div>
 </template>

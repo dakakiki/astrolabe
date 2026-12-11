@@ -2357,6 +2357,29 @@
         }
     }
 
+    /* Transits on the client profile (TransitsPanel split): from 1024px the wheel card is the left
+       column, as tall as the tables beside it; once its head has scrolled away the wheel and its
+       legend stay under the top bar, the wheel sized to the window height. */
+    @media (min-width: 64rem) {
+        .transits-side {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .transits-side > .card-body {
+            flex: 1;
+        }
+
+        .transits-stick {
+            position: sticky;
+            top: 64px;
+        }
+
+        .transits-stick .wheel {
+            max-width: min(720px, max(320px, calc(100vh - 130px)));
+        }
+    }
+
     /* The wheel's "enlarge" button, in the corner the round wheel leaves free. */
     .wheel-enlarge {
         position: absolute;
@@ -2407,6 +2430,9 @@
     .chart-zoom-title {
         grid-area: title;
         align-self: center;
+    }
+
+    .chart-zoom-title h2 {
         font-size: 0.9375rem;
         font-weight: 600;
     }
@@ -2442,6 +2468,26 @@
     .chart-zoom-side table.data td,
     .chart-zoom-side table.data th {
         padding: 4px 10px;
+    }
+
+    .chart-zoom-side > section + section {
+        margin-top: 20px;
+    }
+
+    /* Each table's heading stays on top while its table scrolls by. */
+    .chart-zoom-side h3 {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 6px 10px;
+        background: var(--surface);
+        border-bottom: 1px solid var(--line);
+        font-size: 0.8125rem;
+        font-weight: 600;
     }
 
     @media (min-width: 64rem) and (min-aspect-ratio: 4/3) {
@@ -2492,9 +2538,12 @@
             min-height: 0;
         }
 
+        /* Only the tables scroll; the gutter keeps room for the scroll bar, so it takes no width
+           from them. */
         .chart-zoom-side {
             margin-top: 16px;
             overflow-y: auto;
+            scrollbar-gutter: stable;
         }
 
         .chart-zoom-side table.data th {

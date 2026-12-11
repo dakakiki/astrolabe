@@ -426,10 +426,17 @@ before starting a phase. The user communicates in Serbian.
   left column (`.chart-side`, wheel sized to the window height) and the birth data (`#lead`
   slot), notices, tables and engine note stand on the right. The related person's page keeps the
   one-column layout until it is reworked (`tests/js/natal-chart-laptop.test.js`).
-- Every natal wheel has an "enlarge" icon button in its corner that opens `ChartZoomDialog`: the
-  wheel as large as the window allows, the legend in a corner, the positions table in `#side`
-  (beside the wheel on a wide screen, below on a narrow one) and "Full screen" on the stage
-  inside the dialog. Reuse it for the transit and synastry wheels. Tooltips inside a modal
+- Every natal and transit wheel has an "enlarge" icon button in its corner that opens
+  `ChartZoomDialog`: the wheel as large as the window allows, the legend in a corner, all the
+  chart's tables in `#side`, each a `<section>` with an `<h3>` (beside the wheel on a wide
+  screen, where only they scroll and each heading sticks; below it on a narrow one), an optional
+  `subtitle` (the transits' moment) and "Full screen" on the stage inside the dialog. Reuse it
+  for the synastry wheel.
+- The profile's Transits tab uses `TransitsPanel` with `split`: from 1024px the wheel card is the
+  left column, as tall as the tables; its head scrolls away and `.transits-stick` keeps the
+  wheel and legend under the top bar, while the contacts (`TransitContactsTable`, applying /
+  separating under the orb) and the planets stand in a right column of up to 36rem
+  (`tests/js/transits-laptop.test.js`). Tooltips inside a modal
   `<dialog>` or a full-screen element move into it (`lib/tooltip.js`); otherwise they would show
   behind the top layer.
 
