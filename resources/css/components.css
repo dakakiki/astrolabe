@@ -1198,6 +1198,11 @@
         background: var(--brand-050);
     }
 
+    /* A position whose point is shown on the chart wheel beside the table. */
+    table.data tbody tr.is-pointed {
+        background: var(--brand-050);
+    }
+
     .person {
         display: flex;
         align-items: center;

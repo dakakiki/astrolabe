@@ -265,3 +265,32 @@ describe('wheelFocus', () => {
         expect(focus.lines.size + focus.inner.size + focus.outer.size).toBe(0);
     });
 });
+
+describe('wheelFocus for one line', () => {
+    const sorted = (set) => [...set].sort();
+
+    it('keeps a contact line and its two ends, one on each ring', () => {
+        const contacts = [
+            { a: 'venus', b: 'venus' },
+            { a: 'venus', b: 'mars' },
+            { a: 'mars', b: 'venus' },
+        ];
+        const focus = wheelFocus(contacts, { line: { a: 'venus', b: 'mars' } }, true);
+
+        expect(sorted(focus.lines)).toEqual([1]);
+        expect(sorted(focus.outer)).toEqual(['venus']);
+        expect(sorted(focus.inner)).toEqual(['mars']);
+    });
+
+    it('finds a chart aspect whichever way round it is named', () => {
+        const aspects = [
+            { a: 'sun', b: 'moon' },
+            { a: 'venus', b: 'sun' },
+        ];
+        const focus = wheelFocus(aspects, { line: { a: 'sun', b: 'venus' } });
+
+        expect(sorted(focus.lines)).toEqual([1]);
+        expect(sorted(focus.inner)).toEqual(['sun', 'venus']);
+        expect(focus.outer.size).toBe(0);
+    });
+});

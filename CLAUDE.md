@@ -445,6 +445,12 @@ before starting a phase. The user communicates in Serbian.
   the stylesheet (equal to the PDF's). Stop what runs on an element with `gsap.killTweensOf()` before
   a new tween: `overwrite: 'auto'` let the fade-back of the point just left win. The svg carries its
   name as `aria-label`, never a `<title>` (browsers show it as a tooltip over the whole wheel).
+- Tables beside a wheel point with it: the parent keeps one `pointed` ref, hands it to
+  `ChartWheel` as `focus` (a point `{ ring, key }` or one line `{ line: { a, b } }`, lit without a
+  tooltip) and to `PositionsTable` (`ring`) / `SynastryContactsTable` as `pointed`; both the wheel
+  and the tables report with a `point` event (null when it ends). Mouse only. Never pass the wheel
+  a `chart` / `outer` / `contacts` built by a function call in the template: a new array at every
+  render reads as a new chart and drops what is pointed — use a `computed`.
 - `HouseAccuracyTest` checks angles and houses against textbook formulas (Meeus); keep reference
   values independent of the engine and never from sources the licence contract forbids naming.
 

@@ -58,7 +58,17 @@ const props = defineProps({
     contacts: { type: Array, default: null },
     /** The wheel's title for screen readers, where the default one does not fit. */
     heading: { type: String, default: '' },
+    /**
+     * A point shown from outside — `{ ring: 'inner' | 'outer', key }`, the row the pointer rests
+     * on in a table beside the wheel, or one line `{ line: { a, b } }` from a contacts table:
+     * lit like a point under the mouse, without a tooltip (the row says it all). The wheel
+     * reports its own pointing with the `point` event (null when it ends), so tables can mark
+     * their rows.
+     */
+    focus: { type: Object, default: null },
 });
+
+const emit = defineEmits(['point']);
 
 const { t } = useI18n();
 const id = useId();
@@ -305,8 +315,15 @@ const hitRadius = computed(() => (props.compact ? 15 : 12));
 // How far the rest of the wheel fades while one point is in view.
 const FADED = 0.12;
 
-let pointed = null; // { ring, key, glyph }
+let pointed = null; // { target: { ring, key } | { line }, glyph, outside }
 let pinned = false; // a tap holds it until the next tap
+
+function sameTarget(x, y) {
+    if (!x || !y) return false;
+    if (x.line || y.line) return Boolean(x.line && y.line) && x.line.a === y.line.a && x.line.b === y.line.b;
+
+    return x.ring === y.ring && x.key === y.key;
+}
 
 /**
  * One animation per element at a time: whatever still runs on it stops first. (GSAP's
@@ -319,12 +336,18 @@ function animate(targets, vars, duration) {
     return gsap.to(targets, { ...vars, duration: reduced ? 0 : duration });
 }
 
-function point(event, ring, key, label) {
-    const glyph = event.currentTarget.querySelector('.planet-glyph, .angle-label');
-    if (pointed?.glyph && pointed.glyph !== glyph) settle(pointed.glyph);
-    pointed = { ring, key, glyph };
+/**
+ * Lights up a point or one line (`target`, see wheelFocus). A point's glyph grows a little and,
+ * given a label, names it in the tooltip; a line from a contacts table has no glyph of its own.
+ */
+function light(target, glyph = null, label = null) {
+    if (pointed?.glyph && pointed.glyph !== glyph) {
+        hideTooltip(pointed.glyph);
+        settle(pointed.glyph);
+    }
+    pointed = { target, glyph, outside: !label };
 
-    const focus = wheelFocus(aspectLines.value, { ring, key }, Boolean(props.contacts));
+    const focus = wheelFocus(aspectLines.value, target, Boolean(props.contacts));
     const lit = (line) => focus.lines.has(Number(line.dataset.line));
 
     // The point's own lines come forward in full; everything else steps back.
@@ -338,22 +361,31 @@ function point(event, ring, key, label) {
         { '--dim': (i, body) => (focus[body.dataset.ring].has(body.dataset.key) ? 1 : FADED) },
         0.25,
     );
+    if (!glyph) return;
     animate(glyph, { scale: 1.3, transformOrigin: '50% 50%', ease: 'back.out(3)' }, 0.3);
+    if (label) showTooltip(glyph, label);
+}
 
-    showTooltip(glyph, label);
+/** A point: `group` is its `[data-key]` element; without a label no tooltip shows. */
+function point(group, ring, key, label = null) {
+    light({ ring, key }, group.querySelector('.planet-glyph, .angle-label'), label);
 }
 
 function settle(glyph) {
     animate(glyph, { scale: 1 }, 0.3);
 }
 
-function release() {
+/** Everything back as drawn; `silent` when the change came from outside and needs no report. */
+function release({ silent = false } = {}) {
     if (!pointed) return;
-    hideTooltip(pointed.glyph);
-    settle(pointed.glyph);
+    if (pointed.glyph) {
+        hideTooltip(pointed.glyph);
+        settle(pointed.glyph);
+    }
     pointed = null;
     pinned = false;
     document.removeEventListener('pointerdown', onPointerDownAnywhere, true);
+    if (!silent) emit('point', null);
 
     if (!svg.value) return;
     // Back to what the stylesheet says once the fade-back ends (a new point stops it first).
@@ -362,9 +394,15 @@ function release() {
     back(svg.value.querySelectorAll('.body'), { '--dim': 1 });
 }
 
+/** The pointer (or a tap) on a point of the wheel itself. */
+function pointHere(event, ring, key, label) {
+    point(event.currentTarget, ring, key, label);
+    emit('point', { ring, key });
+}
+
 // The mouse (or a pen) rests on a point and leaves it.
 function enter(event, ring, key, label) {
-    if (event.pointerType !== 'touch' && !pinned) point(event, ring, key, label);
+    if (event.pointerType !== 'touch' && !pinned) pointHere(event, ring, key, label);
 }
 
 function leave(event) {
@@ -374,12 +412,12 @@ function leave(event) {
 // A tap on a touch screen holds the point; another tap on it, or anywhere else, lets it go.
 function tap(event, ring, key, label) {
     if (event.pointerType !== 'touch') return;
-    if (pinned && pointed?.ring === ring && pointed.key === key) {
+    if (pinned && sameTarget(pointed?.target, { ring, key })) {
         release();
         return;
     }
 
-    point(event, ring, key, label);
+    pointHere(event, ring, key, label);
     pinned = true;
     document.addEventListener('pointerdown', onPointerDownAnywhere, true);
 }
@@ -388,9 +426,36 @@ function onPointerDownAnywhere(event) {
     if (!svg.value?.contains(event.target) || !event.target.closest?.('[data-key]')) release();
 }
 
+// A row of a table beside the wheel: the same light, no tooltip. The wheel's own report comes
+// back here as the same point and changes nothing.
+watch(
+    () => props.focus,
+    (focus) => {
+        if (pinned) return;
+        if (!focus) {
+            if (pointed?.outside) release({ silent: true });
+            return;
+        }
+        if (sameTarget(pointed?.target, focus)) return;
+        if (focus.line) {
+            light(focus);
+            return;
+        }
+
+        const group = svg.value?.querySelector(`[data-ring="${focus.ring}"][data-key="${focus.key}"]`);
+        // The mean node is in the tables but not on the wheel.
+        if (group) point(group, focus.ring, focus.key);
+        else release({ silent: true });
+    },
+);
+
 // A new chart or another set of lines draws the wheel afresh.
-watch(() => [props.chart, props.outer, props.contacts], release);
-onBeforeUnmount(release);
+watch(
+    () => [props.chart, props.outer, props.contacts],
+    () => release(),
+);
+// Gone (another view took its place): the table's marked row goes too.
+onBeforeUnmount(() => release());
 </script>
 
 <template>

@@ -185,8 +185,9 @@ export function aspectWeight(orb) {
  * that touch it and the points at their other ends; the wheel fades the rest.
  *
  * A point is `{ ring: 'inner' | 'outer', key }` — a body or an angle ('asc', 'mc') of the
- * chart, or a position on the outer ring. `lines` are the wheel's lines in drawing order
- * (`{ a, b }`). Without `contacts` they are the chart's own aspects, both ends inner; with
+ * chart, or a position on the outer ring — or one line, `{ line: { a, b } }` (a row of a
+ * contacts table): then that line and its two ends. `lines` are the wheel's lines in drawing
+ * order (`{ a, b }`). Without `contacts` they are the chart's own aspects, both ends inner; with
  * them they join the outer ring (`a`) to the chart (`b`), as transits and synastry draw them.
  *
  * @returns {{ lines: Set<number>, inner: Set<string>, outer: Set<string> }} line indexes and point keys
@@ -194,6 +195,18 @@ export function aspectWeight(orb) {
 export function wheelFocus(lines, point, contacts = false) {
     const focus = { lines: new Set(), inner: new Set(), outer: new Set() };
     if (!point) return focus;
+
+    if (point.line) {
+        const { a, b } = point.line;
+        lines.forEach((line, index) => {
+            const same = (line.a === a && line.b === b) || (!contacts && line.a === b && line.b === a);
+            if (same) focus.lines.add(index);
+        });
+        (contacts ? focus.outer : focus.inner).add(a);
+        focus.inner.add(b);
+
+        return focus;
+    }
 
     focus[point.ring].add(point.key);
     lines.forEach((line, index) => {

@@ -51,6 +51,9 @@ const missing = ref([]);
 const momentError = ref(null);
 const busy = ref(false);
 
+// The point shown on the wheel, from the wheel or from a row of a positions table.
+const pointed = ref(null);
+
 // A later request wins: a slow answer for an earlier moment must not replace it.
 let latest = 0;
 
@@ -218,6 +221,8 @@ const dateOf = (iso) => formatDateTime(iso, locale.value, report.value.timezone,
                             :outer="report.positions"
                             :outer-label="t('transits.title')"
                             :contacts="lines"
+                            :focus="pointed"
+                            @point="pointed = $event"
                         />
                     </div>
 
@@ -360,6 +365,9 @@ const dateOf = (iso) => formatDateTime(iso, locale.value, report.value.timezone,
                         :chart="positionsChart"
                         :caption="t('transits.positions.title')"
                         :house-title="t('transits.positions.house')"
+                        ring="outer"
+                        :pointed="pointed"
+                        @point="pointed = $event"
                     />
                 </div>
             </section>

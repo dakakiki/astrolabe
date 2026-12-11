@@ -564,6 +564,14 @@ Korisnik: „na mapi (natal chart) … tooltips sa obeleženim linijama na hover
 - 03: Frontend — GSAP (`gsap` 3.15, „Standard no-charge“ licenca); oblačić dugmadi služi i tačkama karte.
 - Van specifikacije: `ChartWheel.vue` (tačke `data-ring` / `data-key`, prozirni krug oko glifa, GSAP animira CSS promenljive `--dim` / `--lit` i uvećanje glifa, `aria-label` umesto `<title>`), `wheelFocus()` u `lib/chart.js` (šta ostaje istaknuto — čista funkcija), `showTooltip` / `hideTooltip` u `lib/tooltip.js`, stilovi točka u `components.css` (debljina i prozirnost linija preko promenljivih; vrednosti iste kao ranije, pa PDF ostaje isti); Vitest `chart.test.js`; CLAUDE.md, STATUS. Kopije dokumenata 00 i 06 u repou bile su novije od originala (dopune od 4. 12. 2026) — preneti u original pre ove izmene.
 
+## Tabele pored točka povezane sa točkom (11. 12. 2026)
+
+Korisnik: „uradi isto i za tabelu pozicija“ i „imaš i mapu na synastry“.
+
+- 11: „Prikaz“ — red tabele pozicija ističe svoju tačku na točku (bez oblačića), red kontakta sinastrije samo tu liniju i njene dve tačke; tačka pokazana na točku obeležava svoje redove; samo mišem.
+- 03: Frontend — oblačić aplikacije i za ℞ i „H“ u tabeli pozicija (umesto `title` pregledača).
+- Van specifikacije: `ChartWheel.vue` (prop `focus` — tačka ili linija spolja — i događaj `point`), `PositionsTable.vue` (`ring`, `pointed`, događaj `point`, red `is-pointed`), `SynastryContactsTable.vue` (isto, red javlja svoju liniju), roditelji `NatalChart`, `TransitsPanel` i `SynastryPanel` (zajednički `pointed`), `wheelFocus()` prima i jednu liniju, stil `tr.is-pointed` u `components.css`; spoljni prsten sinastrije je `computed` (poziv funkcije u šablonu davao je nov niz pri svakom iscrtavanju, pa je točak odmah gasio pokazanu tačku); Vitest `chart.test.js`; CLAUDE.md, STATUS. Nisu povezane: tabela tranzita („Transits to the natal chart“) i tabela aspekata natalne karte.
+
 ## Nedostaje dokument 08
 
 U poslatom materijalu nema dokumenta između 07 i 09. Ako postoji, treba ga uskladiti sa ovim izmenama — posebno ako se tiče notifikacija ili izveštaja.

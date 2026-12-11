@@ -49,6 +49,9 @@ onMounted(() => {
 const houses = computed(() => props.chart.houses);
 const pdfParams = computed(() => (houses.value ? { house_system: houses.value.requested_system } : {}));
 
+// The point shown on the wheel, from the wheel or from a row of the positions table.
+const pointed = ref(null);
+
 // The system just picked stays in the select while its chart is loading.
 const picked = ref(null);
 const requestedSystem = computed(() => picked.value ?? houses.value?.requested_system ?? props.chart.house_system);
@@ -155,7 +158,13 @@ const aspectCount = computed(() => props.chart.aspects?.length ?? 0);
 
             <div :class="{ 'card-body': !compact }">
                 <div class="wheel-wrap" :class="{ 'opacity-60': busy }">
-                    <ChartWheel :chart="chart" :name="name" :compact="compact" />
+                    <ChartWheel
+                        :chart="chart"
+                        :name="name"
+                        :compact="compact"
+                        :focus="pointed"
+                        @point="pointed = $event"
+                    />
                 </div>
 
                 <div
@@ -188,7 +197,7 @@ const aspectCount = computed(() => props.chart.aspects?.length ?? 0);
         <!-- Consultation sidebar: one column, details folded away -->
         <template v-if="compact">
             <div class="overflow-x-auto">
-                <PositionsTable :chart="chart" compact />
+                <PositionsTable :chart="chart" compact ring="inner" :pointed="pointed" @point="pointed = $event" />
             </div>
             <AppAccordion v-if="chart.aspects">
                 <template #title>{{ t('chart.aspects.show', { count: aspectCount }) }}</template>
@@ -208,7 +217,7 @@ const aspectCount = computed(() => props.chart.aspects?.length ?? 0);
                         <h2>{{ t('chart.positionsTitle') }}</h2>
                     </div>
                     <div class="overflow-x-auto">
-                        <PositionsTable :chart="chart" />
+                        <PositionsTable :chart="chart" ring="inner" :pointed="pointed" @point="pointed = $event" />
                     </div>
                 </section>
 

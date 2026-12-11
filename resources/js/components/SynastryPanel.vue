@@ -80,6 +80,9 @@ const report = ref(null);
 const state = ref('loading');
 const busy = ref(false);
 
+// The point shown on the wheel, from the wheel or from a row of a positions table.
+const pointed = ref(null);
+
 // A later request wins: a slow answer for an earlier choice must not replace it.
 let latest = 0;
 
@@ -152,6 +155,8 @@ const pdfParams = computed(() => ({ ...synastryQuery(ready.value.other), view: p
 const clientChart = computed(() => ready.value?.client.chart ?? null);
 const otherChart = computed(() => ready.value?.other.chart ?? null);
 const composite = computed(() => ready.value?.composite ?? null);
+// One array per chart: a new one at every render would tell the wheel its outer ring changed.
+const otherPoints = computed(() => (otherChart.value ? outerPoints(otherChart.value) : null));
 
 const clientName = computed(() => props.client.full_name);
 const otherName = computed(() => report.value?.other?.full_name ?? '');
@@ -365,15 +370,19 @@ const incompleteName = computed(() => (report.value?.side === 'client' ? clientN
                             v-if="view === 'composite'"
                             :chart="composite"
                             :heading="t('synastry.composite.wheelTitle', { client: clientName, other: otherName })"
+                            :focus="pointed"
+                            @point="pointed = $event"
                         />
                         <ChartWheel
                             v-else
                             :chart="clientChart"
                             :name="clientName"
-                            :outer="outerPoints(otherChart)"
+                            :outer="otherPoints"
                             :outer-label="otherName"
                             :contacts="lines"
                             :heading="t('synastry.wheelTitle', { client: clientName, other: otherName })"
+                            :focus="pointed"
+                            @point="pointed = $event"
                         />
                     </div>
 
@@ -426,6 +435,8 @@ const incompleteName = computed(() => (report.value?.side === 'client' ? clientN
                             :other-name="firstName(otherName)"
                             :client-name="firstName(clientName)"
                             :caption="t('synastry.personal.title')"
+                            :pointed="pointed"
+                            @point="pointed = $event"
                         />
                     </div>
                     <p class="engine-note font-sans!">
@@ -449,6 +460,8 @@ const incompleteName = computed(() => (report.value?.side === 'client' ? clientN
                             :other-name="firstName(otherName)"
                             :client-name="firstName(clientName)"
                             :caption="t('synastry.contacts.title')"
+                            :pointed="pointed"
+                            @point="pointed = $event"
                         />
                     </div>
                     <div v-if="ready.contacts.length > CONTACTS_SHOWN" class="px-4 py-2">
@@ -476,9 +489,9 @@ const incompleteName = computed(() => (report.value?.side === 'client' ? clientN
 
             <div class="space-y-4" :class="{ 'opacity-60': busy }">
                 <section
-                    v-for="[title, host, chart] in [
-                        [otherName, clientName, otherInClient],
-                        [clientName, otherName, clientInOther],
+                    v-for="[title, host, chart, ring] in [
+                        [otherName, clientName, otherInClient, 'outer'],
+                        [clientName, otherName, clientInOther, 'inner'],
                     ]"
                     :key="title"
                     class="card"
@@ -494,6 +507,9 @@ const incompleteName = computed(() => (report.value?.side === 'client' ? clientN
                             :chart="chart"
                             :caption="t('synastry.overlay.caption', { name: title, host })"
                             :house-title="t('synastry.overlay.houseTitle', { name: host })"
+                            :ring="ring"
+                            :pointed="pointed"
+                            @point="pointed = $event"
                         />
                     </div>
                     <p v-if="!chart.houses" class="engine-note font-sans!">
@@ -511,7 +527,13 @@ const incompleteName = computed(() => (report.value?.side === 'client' ? clientN
                         <h2>{{ t('synastry.composite.positions') }}</h2>
                     </div>
                     <div class="overflow-x-auto">
-                        <PositionsTable :chart="composite" :caption="t('synastry.composite.positions')" />
+                        <PositionsTable
+                            :chart="composite"
+                            :caption="t('synastry.composite.positions')"
+                            ring="inner"
+                            :pointed="pointed"
+                            @point="pointed = $event"
+                        />
                     </div>
                     <p class="engine-note font-sans!">{{ t('synastry.composite.method') }}</p>
                 </section>
