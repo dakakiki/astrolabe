@@ -2214,6 +2214,17 @@
         position: relative;
     }
 
+    /* The consultation's chart in one column (NatalChart compact): the wheel stays under the top bar
+       while its tables scroll beneath it, on wide screens, where a mouse points from them. */
+    @media (min-width: 64rem) {
+        .wheel-wrap.is-stuck {
+            position: sticky;
+            top: 64px;
+            z-index: 1;
+            background: var(--surface);
+        }
+    }
+
     /* A faint glow of the night sky behind the wheel; off in the day theme. */
     .wheel-wrap::before {
         content: '';

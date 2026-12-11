@@ -457,6 +457,10 @@ before starting a phase. The user communicates in Serbian.
   only. Never pass the wheel a `chart` / `outer` / `contacts` built by a function call in the
   template: a new array at every render reads as a new chart and drops what is pointed — use a
   `computed`.
+- `NatalChart` `compact` (consultation, appointment detail) is one column, so its wheel sticks
+  under the top bar while the tables scroll beneath it (`.wheel-wrap.is-stuck`, wide screens
+  only). Its wrappers there are `display: contents`: a sticky element sticks only within its
+  parent, and the parent must reach to the end of the tables.
 - `HouseAccuracyTest` checks angles and houses against textbook formulas (Meeus); keep reference
   values independent of the engine and never from sources the licence contract forbids naming.
 

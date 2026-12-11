@@ -617,6 +617,13 @@ Korisnik: „uradi isto i za tabelu na dashboard-u“; od ponuđenog izabrao jed
 - 11: „Prikaz“ (tranziti) — `GET /dashboard` šalje i natalnu kartu za točak i tranzitne pozicije; povezivanje tabele i točka važi i za dashboard.
 - Van specifikacije: `DashboardController` (`natal`, `positions` po klijentu), `DashboardPage.vue` (`ChartWheel`, `contactLines`, `lineShown`); test u `DashboardTest`; STATUS, CLAUDE.md.
 
+## Točak na konsultaciji ostaje na ekranu (11. 12. 2026)
+
+Korisnik: „uradi isto i za tabelu na konsultaciji“. Tabele karte na konsultaciji su već bile povezane sa točkom, ali je u jednoj koloni točak izlazio sa ekrana kad se pokaže na aspekte ili kuspide; od ponuđenog korisnik je izabrao da točak ostane na ekranu.
+
+- 11: „Prikaz“ — na konsultaciji (i u detalju termina) točak na širokom ekranu ostaje ispod gornje trake dok se skroluje kroz tabele, do kraja karte.
+- Van specifikacije: `NatalChart.vue` (kompaktni prikaz: omotači točka bez sopstvene kutije, `is-stuck`), `components.css` (`.wheel-wrap.is-stuck`, od 64rem); STATUS, CLAUDE.md.
+
 ## Nedostaje dokument 08
 
 U poslatom materijalu nema dokumenta između 07 i 09. Ako postoji, treba ga uskladiti sa ovim izmenama — posebno ako se tiče notifikacija ili izveštaja.

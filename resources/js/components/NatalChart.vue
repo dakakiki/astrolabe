@@ -21,7 +21,9 @@ import { useReferenceStore } from '@/stores/reference';
  * drawn at the birth latitude, Whole Sign's first house. Every chart says
  * what produced it (docs/spec/02).
  *
- * `compact` stacks everything in one column for the consultation sidebar.
+ * `compact` stacks everything in one column for the consultation sidebar. There the wheel stays in
+ * view while its tables scroll under it (`.wheel-wrap.is-stuck`): the wrappers around it take no
+ * box (`contents`), so it sticks within the whole chart, tables included, not just its own card.
  * With `selectable`, the house system can be changed; the parent loads the
  * chart in the chosen system. With `pdf` (the chart's PDF endpoint) the card
  * offers the chart as a PDF, in the system shown.
@@ -126,7 +128,7 @@ const aspectCount = computed(() => props.chart.aspects?.length ?? 0);
         <div v-for="([tone, text], i) in notices" :key="i" class="notice" :class="tone" role="note">{{ text }}</div>
 
         <!-- Wheel -->
-        <section :class="{ card: !compact }">
+        <section :class="compact ? 'contents' : 'card'">
             <div v-if="!compact" class="card-head flex-wrap gap-y-2">
                 <h2>{{ t('chart.title') }}</h2>
                 <span class="right flex flex-wrap items-center gap-2">
@@ -156,8 +158,8 @@ const aspectCount = computed(() => props.chart.aspects?.length ?? 0);
                 </span>
             </div>
 
-            <div :class="{ 'card-body': !compact }">
-                <div class="wheel-wrap" :class="{ 'opacity-60': busy }">
+            <div :class="compact ? 'contents' : 'card-body'">
+                <div class="wheel-wrap" :class="{ 'opacity-60': busy, 'is-stuck': compact }">
                     <ChartWheel
                         :chart="chart"
                         :name="name"
@@ -181,7 +183,7 @@ const aspectCount = computed(() => props.chart.aspects?.length ?? 0);
                 </div>
             </div>
 
-            <div class="engine-note" :class="{ 'border-t-0! px-0!': compact }">
+            <div class="engine-note" :class="{ 'mb-4 border-t-0! px-0!': compact }">
                 <span>{{ zodiac }}</span>
                 <span v-if="houses">{{ labels.houseSystem(houses.system) }}</span>
                 <span
