@@ -1,5 +1,6 @@
 <script setup>
-import { computed, useId } from 'vue';
+import { gsap } from 'gsap';
+import { computed, onBeforeUnmount, ref, useId, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 import {
@@ -12,8 +13,10 @@ import {
     normalize,
     polar,
     spread,
+    wheelFocus,
     wheelRotation,
 } from '@/lib/chart';
+import { hideTooltip, showTooltip } from '@/lib/tooltip';
 import { BODY_GLYPHS, SIGNS, formatDegrees } from '@/lib/zodiac';
 
 /**
@@ -32,6 +35,11 @@ import { BODY_GLYPHS, SIGNS, formatDegrees } from '@/lib/zodiac';
  * of another moment (transits, Phase 7a) or another person's chart (synastry,
  * Phase 7e) — and the lines join them to the natal points they aspect instead
  * of showing the natal aspects.
+ *
+ * Pointing at a body or an angle — the mouse resting on it, or a tap on a
+ * touch screen — names it in the page's tooltip bubble, keeps its lines and
+ * the points at their other ends in view and fades the rest (`wheelFocus` in
+ * lib/chart decides what stays); GSAP animates the change.
  */
 const props = defineProps({
     chart: { type: Object, required: true },
@@ -143,6 +151,7 @@ const angles = computed(() => {
             pointer: segment(values[key], edge, edge + 9),
             x: f(x),
             y: f(y),
+            label: `${t(`chart.angles.${key}`)} ${longitudeText(values[key], t)}`,
         };
     });
 });
@@ -287,18 +296,115 @@ const title = computed(() => {
     return props.name ? t('chart.wheel.title', { name: props.name }) : t('chart.wheel.titleNoName');
 });
 const description = computed(() => describeChart(props.chart, t));
+
+/* ---------------- Pointing at a point ---------------- */
+
+const svg = ref(null);
+// Around a glyph, so a point is easy to hit; the compact wheel is drawn smaller.
+const hitRadius = computed(() => (props.compact ? 15 : 12));
+// How far the rest of the wheel fades while one point is in view.
+const FADED = 0.12;
+
+let pointed = null; // { ring, key, glyph }
+let pinned = false; // a tap holds it until the next tap
+
+/**
+ * One animation per element at a time: whatever still runs on it stops first. (GSAP's
+ * `overwrite: 'auto'` let the fade-back of the point just left win over the next point.)
+ */
+function animate(targets, vars, duration) {
+    gsap.killTweensOf(targets);
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+    return gsap.to(targets, { ...vars, duration: reduced ? 0 : duration });
+}
+
+function point(event, ring, key, label) {
+    const glyph = event.currentTarget.querySelector('.planet-glyph, .angle-label');
+    if (pointed?.glyph && pointed.glyph !== glyph) settle(pointed.glyph);
+    pointed = { ring, key, glyph };
+
+    const focus = wheelFocus(aspectLines.value, { ring, key }, Boolean(props.contacts));
+    const lit = (line) => focus.lines.has(Number(line.dataset.line));
+
+    // The point's own lines come forward in full; everything else steps back.
+    animate(
+        svg.value.querySelectorAll('.asp'),
+        { '--dim': (i, line) => (lit(line) ? 1 : FADED), '--lit': (i, line) => (lit(line) ? 1 : 0) },
+        0.25,
+    );
+    animate(
+        svg.value.querySelectorAll('.body'),
+        { '--dim': (i, body) => (focus[body.dataset.ring].has(body.dataset.key) ? 1 : FADED) },
+        0.25,
+    );
+    animate(glyph, { scale: 1.3, transformOrigin: '50% 50%', ease: 'back.out(3)' }, 0.3);
+
+    showTooltip(glyph, label);
+}
+
+function settle(glyph) {
+    animate(glyph, { scale: 1 }, 0.3);
+}
+
+function release() {
+    if (!pointed) return;
+    hideTooltip(pointed.glyph);
+    settle(pointed.glyph);
+    pointed = null;
+    pinned = false;
+    document.removeEventListener('pointerdown', onPointerDownAnywhere, true);
+
+    if (!svg.value) return;
+    // Back to what the stylesheet says once the fade-back ends (a new point stops it first).
+    const back = (targets, values) => animate(targets, { ...values, clearProps: Object.keys(values).join(',') }, 0.3);
+    back(svg.value.querySelectorAll('.asp'), { '--dim': 1, '--lit': 0 });
+    back(svg.value.querySelectorAll('.body'), { '--dim': 1 });
+}
+
+// The mouse (or a pen) rests on a point and leaves it.
+function enter(event, ring, key, label) {
+    if (event.pointerType !== 'touch' && !pinned) point(event, ring, key, label);
+}
+
+function leave(event) {
+    if (event.pointerType !== 'touch' && !pinned) release();
+}
+
+// A tap on a touch screen holds the point; another tap on it, or anywhere else, lets it go.
+function tap(event, ring, key, label) {
+    if (event.pointerType !== 'touch') return;
+    if (pinned && pointed?.ring === ring && pointed.key === key) {
+        release();
+        return;
+    }
+
+    point(event, ring, key, label);
+    pinned = true;
+    document.addEventListener('pointerdown', onPointerDownAnywhere, true);
+}
+
+function onPointerDownAnywhere(event) {
+    if (!svg.value?.contains(event.target) || !event.target.closest?.('[data-key]')) release();
+}
+
+// A new chart or another set of lines draws the wheel afresh.
+watch(() => [props.chart, props.outer, props.contacts], release);
+onBeforeUnmount(release);
 </script>
 
 <template>
     <svg
+        ref="svg"
         class="wheel"
         :class="{ 'is-compact': compact, 'has-outer': outer }"
         :viewBox="`0 0 ${size} ${size}`"
         role="img"
-        :aria-labelledby="`${id}-title ${id}-desc`"
+        :aria-label="title"
+        :aria-describedby="`${id}-desc`"
         xmlns="http://www.w3.org/2000/svg"
     >
-        <title :id="`${id}-title`">{{ title }}</title>
+        <!-- The name is an aria-label, not a <title>: browsers show a <title> as a tooltip over the whole wheel. -->
         <desc :id="`${id}-desc`">{{ description }}</desc>
 
         <!-- Rings -->
@@ -328,8 +434,9 @@ const description = computed(() => describeChart(props.chart, t));
         <!-- Aspects -->
         <g aria-hidden="true">
             <line
-                v-for="aspect in aspectLines"
+                v-for="(aspect, index) in aspectLines"
                 :key="`${aspect.a}-${aspect.b}-${aspect.type}`"
+                :data-line="index"
                 :x1="aspect.x1"
                 :y1="aspect.y1"
                 :x2="aspect.x2"
@@ -344,9 +451,19 @@ const description = computed(() => describeChart(props.chart, t));
             <template v-for="angle in angles" :key="angle.key">
                 <line v-bind="angle.line" class="angle-line" :class="{ 'is-main': angle.main }" />
                 <line v-bind="angle.pointer" class="angle-line" :class="{ 'is-main': angle.main }" />
-                <text :x="angle.x" :y="angle.y" class="angle-label" :class="{ 'is-main': angle.main }">
-                    {{ t(`chart.angleAbbr.${angle.key}`) }}
-                </text>
+                <g
+                    class="angle-point"
+                    data-ring="inner"
+                    :data-key="angle.key"
+                    @pointerenter="enter($event, 'inner', angle.key, angle.label)"
+                    @pointerleave="leave"
+                    @pointerdown="tap($event, 'inner', angle.key, angle.label)"
+                >
+                    <circle :cx="angle.x" :cy="angle.y" :r="hitRadius" class="hit" />
+                    <text :x="angle.x" :y="angle.y" class="angle-label" :class="{ 'is-main': angle.main }">
+                        {{ t(`chart.angleAbbr.${angle.key}`) }}
+                    </text>
+                </g>
             </template>
         </g>
 
@@ -354,10 +471,19 @@ const description = computed(() => describeChart(props.chart, t));
         <path v-if="moonRange" :d="moonRange.path" class="moon-range" aria-hidden="true" />
 
         <!-- Bodies -->
-        <g v-for="body in bodies" :key="body.body" class="body">
-            <title>{{ body.label }}</title>
+        <g
+            v-for="body in bodies"
+            :key="body.body"
+            class="body"
+            data-ring="inner"
+            :data-key="body.body"
+            @pointerenter="enter($event, 'inner', body.body, body.label)"
+            @pointerleave="leave"
+            @pointerdown="tap($event, 'inner', body.body, body.label)"
+        >
             <line v-bind="body.marker" class="marker" />
             <line v-if="body.leader" v-bind="body.leader" class="leader" />
+            <circle :cx="body.gx" :cy="body.gy" :r="hitRadius" class="hit" />
             <text :x="body.gx" :y="body.gy" class="planet-glyph">{{ body.glyph }}</text>
             <text v-if="body.degree && !compact" :x="body.dx" :y="body.dy" class="planet-deg">
                 {{ body.degree }}
@@ -366,10 +492,19 @@ const description = computed(() => describeChart(props.chart, t));
         </g>
 
         <!-- The planets of the other moment, or of the other person -->
-        <g v-for="body in outerBodies" :key="`outer-${body.body}`" class="body outer">
-            <title>{{ body.label }}</title>
+        <g
+            v-for="body in outerBodies"
+            :key="`outer-${body.body}`"
+            class="body outer"
+            data-ring="outer"
+            :data-key="body.body"
+            @pointerenter="enter($event, 'outer', body.body, body.label)"
+            @pointerleave="leave"
+            @pointerdown="tap($event, 'outer', body.body, body.label)"
+        >
             <line v-bind="body.marker" class="marker" />
             <line v-if="body.leader" v-bind="body.leader" class="leader" />
+            <circle :cx="body.gx" :cy="body.gy" :r="hitRadius" class="hit" />
             <text :x="body.gx" :y="body.gy" class="planet-glyph" :class="{ 'is-angle': body.isAngle }">
                 {{ body.glyph }}
             </text>

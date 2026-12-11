@@ -4,6 +4,9 @@
  * clips it. It shows after a short pause under the mouse and at once on keyboard focus, hides on
  * leave, blur, click, Escape, scroll and resize, and is linked with aria-describedby while it
  * shows. Touch screens get none (no hover); the button's own words still say what it does.
+ *
+ * The same bubble also serves things that are not buttons and say their own words at once:
+ * `showTooltip(el, text)` / `hideTooltip(el)` (the points of the chart wheel).
  */
 
 const DELAY = 300;
@@ -35,6 +38,8 @@ export function placeTooltip(anchor, size, viewport) {
 
 let bubble = null;
 let current = null;
+// The element's own aria-describedby while the bubble is linked to it.
+let describedBy = null;
 let timer = null;
 
 function element() {
@@ -50,9 +55,8 @@ function element() {
     return bubble;
 }
 
-function show(el) {
+function open(el, text) {
     clearTimeout(timer);
-    const text = el._tip?.text;
     if (!text || !el.isConnected) return;
 
     const tip = element();
@@ -69,27 +73,37 @@ function show(el) {
     tip.style.left = `${place.left}px`;
     tip.dataset.side = place.side;
 
-    if (current && current !== el) unlink(current);
-    current = el;
-    el._tip.describedBy = el.getAttribute('aria-describedby');
-    el.setAttribute('aria-describedby', [el._tip.describedBy, ID].filter(Boolean).join(' '));
+    link(el);
 
     document.addEventListener('keydown', onKey, true);
     window.addEventListener('scroll', hide, true);
     window.addEventListener('resize', hide);
 }
 
-function unlink(el) {
-    if (!el._tip) return;
-    if (el._tip.describedBy) el.setAttribute('aria-describedby', el._tip.describedBy);
-    else el.removeAttribute('aria-describedby');
+function show(el) {
+    open(el, el._tip?.text);
+}
+
+function link(el) {
+    if (current === el) return;
+    unlink();
+    current = el;
+    describedBy = el.getAttribute('aria-describedby');
+    el.setAttribute('aria-describedby', [describedBy, ID].filter(Boolean).join(' '));
+}
+
+function unlink() {
+    if (!current) return;
+    if (describedBy) current.setAttribute('aria-describedby', describedBy);
+    else current.removeAttribute('aria-describedby');
+    current = null;
+    describedBy = null;
 }
 
 function hide() {
     clearTimeout(timer);
     if (bubble) bubble.hidden = true;
-    if (current) unlink(current);
-    current = null;
+    unlink();
     document.removeEventListener('keydown', onKey, true);
     window.removeEventListener('scroll', hide, true);
     window.removeEventListener('resize', hide);
@@ -103,9 +117,19 @@ function textOf(value) {
     return typeof value === 'string' ? value.trim() : '';
 }
 
+/** Shows the bubble over an element at once, with the given words. */
+export function showTooltip(el, text) {
+    open(el, textOf(text));
+}
+
+/** Hides the bubble if it shows for this element. */
+export function hideTooltip(el) {
+    if (current === el) hide();
+}
+
 export const tip = {
     mounted(el, binding) {
-        const state = { text: textOf(binding.value), describedBy: null };
+        const state = { text: textOf(binding.value) };
         state.enter = (event) => {
             if (event.pointerType !== 'mouse') return;
             clearTimeout(timer);

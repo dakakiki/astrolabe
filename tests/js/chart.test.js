@@ -10,6 +10,7 @@ import {
     normalize,
     polar,
     spread,
+    wheelFocus,
     wheelRotation,
 } from '../../resources/js/lib/chart';
 
@@ -198,5 +199,69 @@ describe('describeChart', () => {
         );
 
         expect(text).toBe('moon between 20°00′ gemini and 3°00′ cancer. 0 aspects.');
+    });
+});
+
+describe('wheelFocus', () => {
+    const sorted = (set) => [...set].sort();
+
+    // The chart's own aspects: both ends are points of the chart.
+    const aspects = [
+        { a: 'sun', b: 'moon' },
+        { a: 'venus', b: 'sun' },
+        { a: 'mars', b: 'saturn' },
+        { a: 'moon', b: 'asc' },
+    ];
+
+    it('keeps a body, the aspects that touch it and the bodies at their other ends', () => {
+        const focus = wheelFocus(aspects, { ring: 'inner', key: 'sun' });
+
+        expect(sorted(focus.lines)).toEqual([0, 1]);
+        expect(sorted(focus.inner)).toEqual(['moon', 'sun', 'venus']);
+        expect(focus.outer.size).toBe(0);
+    });
+
+    it('works for an angle the same way', () => {
+        const focus = wheelFocus(aspects, { ring: 'inner', key: 'asc' });
+
+        expect(sorted(focus.lines)).toEqual([3]);
+        expect(sorted(focus.inner)).toEqual(['asc', 'moon']);
+    });
+
+    it('keeps only the point itself when nothing aspects it', () => {
+        const focus = wheelFocus(aspects, { ring: 'inner', key: 'pluto' });
+
+        expect(focus.lines.size).toBe(0);
+        expect(sorted(focus.inner)).toEqual(['pluto']);
+    });
+
+    // Transits and synastry: a is on the outer ring, b in the chart — the same key can be on both.
+    const contacts = [
+        { a: 'saturn', b: 'sun' },
+        { a: 'sun', b: 'sun' },
+        { a: 'saturn', b: 'mc' },
+        { a: 'jupiter', b: 'moon' },
+    ];
+
+    it('from the chart, keeps the outer points that touch it', () => {
+        const focus = wheelFocus(contacts, { ring: 'inner', key: 'sun' }, true);
+
+        expect(sorted(focus.lines)).toEqual([0, 1]);
+        expect(sorted(focus.inner)).toEqual(['sun']);
+        expect(sorted(focus.outer)).toEqual(['saturn', 'sun']);
+    });
+
+    it('from the outer ring, keeps the chart points it touches', () => {
+        const focus = wheelFocus(contacts, { ring: 'outer', key: 'saturn' }, true);
+
+        expect(sorted(focus.lines)).toEqual([0, 2]);
+        expect(sorted(focus.outer)).toEqual(['saturn']);
+        expect(sorted(focus.inner)).toEqual(['mc', 'sun']);
+    });
+
+    it('keeps nothing when nothing is pointed at', () => {
+        const focus = wheelFocus(aspects, null);
+
+        expect(focus.lines.size + focus.inner.size + focus.outer.size).toBe(0);
     });
 });

@@ -437,6 +437,14 @@ before starting a phase. The user communicates in Serbian.
   (consultation snapshots from before Phase 5 have positions only).
 - Aspects and houses are calculated on the server (`AspectCalculator`, `AspectSettings`,
   `Houses`); `resources/js/lib/chart.js` is geometry and wording only.
+- Pointing at a body or angle of `ChartWheel` (mouse; a tap holds it on touch screens) names it in
+  the shared tooltip bubble (`showTooltip` / `hideTooltip` from `lib/tooltip.js`) and keeps its lines
+  and the points at their other ends in view — `wheelFocus()` in `lib/chart.js` (pure, tested) decides
+  which. GSAP (`gsap`, core only, GSAP's Standard no-charge licence; 11 Dec 2026) tweens the CSS
+  variables `--dim` / `--lit` that `.wheel .asp` and `.wheel .body` read, so line weights stay in
+  the stylesheet (equal to the PDF's). Stop what runs on an element with `gsap.killTweensOf()` before
+  a new tween: `overwrite: 'auto'` let the fade-back of the point just left win. The svg carries its
+  name as `aria-label`, never a `<title>` (browsers show it as a tooltip over the whole wheel).
 - `HouseAccuracyTest` checks angles and houses against textbook formulas (Meeus); keep reference
   values independent of the engine and never from sources the licence contract forbids naming.
 

@@ -2368,7 +2368,8 @@
         stroke-width: 0.6;
     }
 
-    .wheel .body:hover .planet-glyph {
+    .wheel .body:hover .planet-glyph,
+    .wheel .angle-point:hover .angle-label {
         fill: var(--link);
     }
 
@@ -2419,25 +2420,50 @@
         --asp-dash: 2 3;
     }
 
+    /* Pointing at a point of the wheel (ChartWheel): GSAP turns --dim down on everything else and
+       --lit up on the point's own lines, which come forward in full and a little thicker. */
     .wheel .asp {
+        --dim: 1;
+        --lit: 0;
+        --asp-w: 1.1;
+        --asp-o: 0.7;
         fill: none;
         stroke: var(--asp);
         stroke-dasharray: var(--asp-dash, none);
+        stroke-width: calc((var(--asp-w) + var(--lit) * 0.8) * 1px);
+        opacity: calc(max(var(--asp-o), var(--lit)) * var(--dim));
     }
 
     .wheel .asp-tight {
-        stroke-width: 1.7;
-        opacity: 0.9;
+        --asp-w: 1.7;
+        --asp-o: 0.9;
     }
 
     .wheel .asp-close {
-        stroke-width: 1.1;
-        opacity: 0.7;
+        --asp-w: 1.1;
+        --asp-o: 0.7;
     }
 
     .wheel .asp-wide {
-        stroke-width: 0.8;
-        opacity: 0.5;
+        --asp-w: 0.8;
+        --asp-o: 0.5;
+    }
+
+    .wheel .body {
+        --dim: 1;
+        opacity: var(--dim);
+    }
+
+    /* A transparent disc round each glyph and angle label, so the pointer finds them easily. */
+    .wheel .hit {
+        fill: transparent;
+    }
+
+    /* A point with a tooltip keeps the plain arrow (not the text cursor) and its glyph is not selected. */
+    .wheel .body,
+    .wheel .angle-point {
+        cursor: default;
+        user-select: none;
     }
 
     .aspect-glyph {

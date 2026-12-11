@@ -556,6 +556,14 @@ Korisnik je iz odloženih funkcija izabrao javnu stranicu za zakazivanje. Odluke
 - Van specifikacije: `PublicBookingController`, `PublicBooking`, `ConfirmPublicBooking`, `PublicBookingRequest`, `PublicBookingConfirmation`, `BookAppointment` (izvor rezervacije), `PublicBookPage.vue`, `BookingRequestPage.vue`, Settings → Booking; `DeletePractice` i `Retention`; testovi `PublicBookingTest` i dopune; CLAUDE.md, STATUS.
 - Pravni tekstovi (`2026-12-04`, korisnik: „updejtuj“): Privacy Policy (pasus o javnoj stranici u uvodu) i DPA (uvod, tačke 2, 3 i 10, Prilozi 1 i 2) navode podatke osobe pre nego što postane klijent i rok od jednog dana; `docs/legal-review.md`, pitanja 37–38.
 
+## Točak karte: oblačić i istaknute linije na hover (11. 12. 2026)
+
+Korisnik: „na mapi (natal chart) … tooltips sa obeleženim linijama na hover znaka, kao što si napravio za website“, „koristi GSAP za animacije“ (paket odobren; GSAP samo za hover, bez crtanja karte pri otvaranju), „promeni izgled kursora u strelicu“ i „Chart wheel of … skloni“.
+
+- 11: „Prikaz“ — pokazivanje na planetu ili ugao: oblačić, istaknute linije i tačke na njihovom drugom kraju, ostalo prigušeno; i spoljni prsten tranzita i sinastrije; dodir na telefonu.
+- 03: Frontend — GSAP (`gsap` 3.15, „Standard no-charge“ licenca); oblačić dugmadi služi i tačkama karte.
+- Van specifikacije: `ChartWheel.vue` (tačke `data-ring` / `data-key`, prozirni krug oko glifa, GSAP animira CSS promenljive `--dim` / `--lit` i uvećanje glifa, `aria-label` umesto `<title>`), `wheelFocus()` u `lib/chart.js` (šta ostaje istaknuto — čista funkcija), `showTooltip` / `hideTooltip` u `lib/tooltip.js`, stilovi točka u `components.css` (debljina i prozirnost linija preko promenljivih; vrednosti iste kao ranije, pa PDF ostaje isti); Vitest `chart.test.js`; CLAUDE.md, STATUS. Kopije dokumenata 00 i 06 u repou bile su novije od originala (dopune od 4. 12. 2026) — preneti u original pre ove izmene.
+
 ## Nedostaje dokument 08
 
 U poslatom materijalu nema dokumenta između 07 i 09. Ako postoji, treba ga uskladiti sa ovim izmenama — posebno ako se tiče notifikacija ili izveštaja.

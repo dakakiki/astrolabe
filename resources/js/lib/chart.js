@@ -181,6 +181,41 @@ export function aspectWeight(orb) {
 }
 
 /**
+ * What stays in view while the pointer rests on a point of the wheel: the point, the lines
+ * that touch it and the points at their other ends; the wheel fades the rest.
+ *
+ * A point is `{ ring: 'inner' | 'outer', key }` — a body or an angle ('asc', 'mc') of the
+ * chart, or a position on the outer ring. `lines` are the wheel's lines in drawing order
+ * (`{ a, b }`). Without `contacts` they are the chart's own aspects, both ends inner; with
+ * them they join the outer ring (`a`) to the chart (`b`), as transits and synastry draw them.
+ *
+ * @returns {{ lines: Set<number>, inner: Set<string>, outer: Set<string> }} line indexes and point keys
+ */
+export function wheelFocus(lines, point, contacts = false) {
+    const focus = { lines: new Set(), inner: new Set(), outer: new Set() };
+    if (!point) return focus;
+
+    focus[point.ring].add(point.key);
+    lines.forEach((line, index) => {
+        if (contacts) {
+            const fromOuter = point.ring === 'outer';
+            if ((fromOuter ? line.a : line.b) !== point.key) return;
+            focus.lines.add(index);
+            if (fromOuter) focus.inner.add(line.b);
+            else focus.outer.add(line.a);
+
+            return;
+        }
+
+        if (point.ring !== 'inner' || (line.a !== point.key && line.b !== point.key)) return;
+        focus.lines.add(index);
+        focus.inner.add(line.a === point.key ? line.b : line.a);
+    });
+
+    return focus;
+}
+
+/**
  * "22°57′ Cancer" — a longitude with its sign's name, for text alternatives.
  *
  * @param {(key: string) => string} t
