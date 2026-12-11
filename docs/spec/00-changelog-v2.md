@@ -708,6 +708,15 @@ Modul Consultations. Na 1280 px lista konsultacija se pomerala u stranu. Konsult
 - 11: „Prikaz“ natalne karte — tab „Chart“ na konsultaciji umesto karte u jednoj koloni.
 - Van specifikacije: `ConsultationsTable.vue`, `ConsultationPage.vue`, nova komponenta `ConsultationChartCard.vue`, `NotesPanel.vue` (bez `compact`), `TasksPanel.vue`, `AttachmentsPanel.vue`, `components.css`, `en.json`; testovi `tests/js/consultations-laptop.test.js`, `tests/js/natal-chart-laptop.test.js`, `tests/js/subscription.test.js`; STATUS, CLAUDE.md.
 
+## Interfejs prema laptopu: kalendar (11. 12. 2026)
+
+Modul Calendar. Na 1366 × 650 mreža nedelje bila je visoka 633 px i cela strana se skrolovala; sa otvorenim terminom nedelja je bila odsečena, mesec visok 660 px, a „Show chart“ je ubacivao kartu u panel od 380 px, koji je rastao na 1859 px.
+
+- 10: „Prikazi astrologa“ — nov pododeljak „Na laptopu“: kalendar visok koliko ostane ispod trake; sati se skroluju unutar kalendara, otvara se na pravom satu; dani dele širinu; mesec deli visinu, „+N more“ pored broja dana; panel visok kao kalendar; karta iz detalja termina uvećana, preko kalendara; niža traka sa alatkama.
+- 02: „Kalendar i termini“ — kratak odeljak „Kalendar na laptopu“ sa uputom na dokument 10; karta iz detalja termina otvara se uvećana; u odeljku o uvećanom točku „Show chart“ u detalju termina.
+- 11: „Prikaz“ natalne karte — detalj termina otvara uvećan prikaz umesto karte u jednoj koloni.
+- Van specifikacije: `CalendarPage.vue`, `CalendarGrid.vue`, `CalendarMonth.vue`, `AppointmentDetail.vue`, `lib/calendar.js` (`monthShown`), nova komponenta `NatalChartZoom.vue` (uvećana natalna karta, i za dugme za uvećanje), `NatalChart.vue` bez prikaza u jednoj koloni (`compact`, `sticky`), `AspectsTable.vue` i `HouseCuspsTable.vue` bez `compact`, `components.css`, `en.json`; testovi `tests/js/calendar-laptop.test.js`, `tests/js/natal-chart-laptop.test.js`; STATUS, CLAUDE.md.
+
 ## Nedostaje dokument 08
 
 U poslatom materijalu nema dokumenta između 07 i 09. Ako postoji, treba ga uskladiti sa ovim izmenama — posebno ako se tiče notifikacija ili izveštaja.

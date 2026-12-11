@@ -1,5 +1,5 @@
 <script setup>
-import { computed } from 'vue';
+import { computed, nextTick, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 import { bookedInPortal, hasMoveRequest, layoutDay, slotStart, visibleHours, wallClock } from '@/lib/calendar';
@@ -12,6 +12,9 @@ import { serviceEdgeClass } from '@/lib/services';
  * stand side by side; clicking an empty half hour starts a new one there.
  * A booking request waiting for an answer is drawn dashed, and what the client
  * booked in the portal carries a small mark (Phase 9b).
+ * On a laptop the grid is no taller than the window (--cal-fit, set by the page): the hours scroll
+ * under the day names, and a new range opens at the time that matters — an hour before now in the
+ * week of today, else just before the first appointment.
  */
 const props = defineProps({
     days: { type: Array, required: true },
@@ -63,6 +66,31 @@ function position(item) {
     };
 }
 
+const scroller = ref(null);
+const firstStart = computed(() =>
+    Math.min(
+        ...Object.values(layouts.value)
+            .flat()
+            .map((item) => item.start),
+    ),
+);
+
+watch(
+    () => [props.days[0], props.days.length, firstStart.value],
+    async () => {
+        await nextTick();
+        const el = scroller.value;
+        if (!el || el.scrollHeight <= el.clientHeight) return;
+
+        let minutes = null;
+        if (props.nowMinutes !== null && props.days.includes(props.today)) minutes = props.nowMinutes - 60;
+        else if (Number.isFinite(firstStart.value)) minutes = firstStart.value - 30;
+
+        el.scrollTop = minutes === null ? 0 : Math.max(0, ((minutes - hours.value.from * 60) / 60) * HOUR);
+    },
+    { immediate: true, flush: 'post' },
+);
+
 const nowTop = computed(() => {
     if (props.nowMinutes === null || !props.days.includes(props.today)) return null;
     const minutes = props.nowMinutes - hours.value.from * 60;
@@ -111,7 +139,7 @@ function hint(appointment) {
 
 <template>
     <div class="cal">
-        <div class="cal-scroll">
+        <div ref="scroller" class="cal-scroll cal-fit">
             <div :style="{ '--cal-days': days.length, '--cal-hour': `${HOUR}px` }">
                 <div class="cal-head">
                     <div />

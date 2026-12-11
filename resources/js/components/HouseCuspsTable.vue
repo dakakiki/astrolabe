@@ -5,9 +5,7 @@ import { useI18n } from 'vue-i18n';
 import { formatDegrees, splitLongitude } from '@/lib/zodiac';
 
 /**
- * The twelve house cusps, in two columns of six: houses 1–6 opposite 7–12. `compact` (the
- * consultation sidebar) packs the cells tighter and puts all twelve in one column, so the
- * table never scrolls sideways there.
+ * The twelve house cusps, in two columns of six: houses 1–6 opposite 7–12.
  *
  * Beside the wheel: the house under the mouse is reported as the `point` event
  * (`{ ring: 'house', key, from, to }` — its number, its cusp and the next; null
@@ -17,7 +15,6 @@ import { formatDegrees, splitLongitude } from '@/lib/zodiac';
  */
 const props = defineProps({
     cusps: { type: Array, required: true },
-    compact: { type: Boolean, default: false },
     pointed: { type: Object, default: null },
 });
 
@@ -49,9 +46,7 @@ function leave(event) {
 
 const elementColor = { fire: 'text-fire', earth: 'text-earth', air: 'text-air', water: 'text-water' };
 
-const rows = computed(() =>
-    props.compact ? [...Array(12).keys()].map((i) => [cell(i)]) : [0, 1, 2, 3, 4, 5].map((i) => [cell(i), cell(i + 6)]),
-);
+const rows = computed(() => [0, 1, 2, 3, 4, 5].map((i) => [cell(i), cell(i + 6)]));
 
 function cell(index) {
     const longitude = props.cusps[index];
@@ -68,7 +63,7 @@ function cell(index) {
 </script>
 
 <template>
-    <table class="data by-cell" :class="{ dense: compact }">
+    <table class="data by-cell">
         <caption class="sr-only">
             {{
                 t('chart.cusps.title')
@@ -76,7 +71,7 @@ function cell(index) {
         </caption>
         <thead class="sr-only">
             <tr>
-                <template v-for="column in compact ? 1 : 2" :key="column">
+                <template v-for="column in 2" :key="column">
                     <th scope="col">{{ t('chart.cusps.house') }}</th>
                     <th scope="col">{{ t('chart.cusps.cusp') }}</th>
                 </template>

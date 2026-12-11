@@ -66,7 +66,11 @@ describe('the enlarged wheel', () => {
     });
 
     it('shows the same wheel, its legend and all its tables, pointing at each other', () => {
-        const dialog = natal.slice(natal.indexOf('<ChartZoomDialog'), natal.indexOf('</ChartZoomDialog>'));
+        // One component for the chart's enlarge button and the appointment detail's "Show chart".
+        expect(natal).toMatch(/<NatalChartZoom ref="zoom" v-model:pointed="pointed" :chart="chart" :name="name" \/>/);
+        const zoomed = read('js/components/NatalChartZoom.vue');
+        expect(zoomed).toMatch(/const pointed = defineModel\('pointed', \{ default: null \}\);/);
+        const dialog = zoomed.slice(zoomed.indexOf('<ChartZoomDialog'), zoomed.indexOf('</ChartZoomDialog>'));
         expect(dialog).toMatch(
             /<ChartWheel :chart="chart" :name="name" :focus="pointed" @point="pointed = \$event" \/>/,
         );
@@ -163,5 +167,10 @@ describe("a consultation's Chart tab", () => {
         expect(card).toMatch(/@click="emit\('detach'\)"/);
         expect(card).toMatch(/<PlanLockNote v-if="lock"/);
         expect(card).toMatch(/transitsRoute\(/);
+    });
+
+    it('no longer keeps a one-column chart with a wheel stuck above its tables', () => {
+        expect(natal).not.toMatch(/sticky: \{ type: Boolean/);
+        expect(css).not.toMatch(/\.wheel-wrap\.is-stuck/);
     });
 });

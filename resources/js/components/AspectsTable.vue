@@ -8,8 +8,7 @@ import { BODY_GLYPHS } from '@/lib/zodiac';
 /**
  * The chart's aspects from the tightest to the widest, with the orb and
  * whether each is applying or separating (docs/spec/11). The same list the
- * wheel draws as lines, readable without it. The aspect's glyph and name never break apart;
- * `compact` (the consultation sidebar) packs the cells tighter.
+ * wheel draws as lines, readable without it. The aspect's glyph and name never break apart.
  *
  * Beside the wheel: the row under the mouse is reported as the `point` event
  * (`{ line: { a, b }, within: true }`, null when it is left) for the wheel's
@@ -18,7 +17,6 @@ import { BODY_GLYPHS } from '@/lib/zodiac';
  */
 const props = defineProps({
     aspects: { type: Array, required: true },
-    compact: { type: Boolean, default: false },
     pointed: { type: Object, default: null },
 });
 
@@ -50,7 +48,7 @@ function pointGlyph(key) {
 <template>
     <p v-if="!rows.length" class="px-4 py-3 text-ink-3">{{ t('chart.aspects.none') }}</p>
 
-    <table v-else class="data" :class="{ dense: compact }">
+    <table v-else class="data">
         <caption class="sr-only">
             {{
                 t('chart.aspects.title')

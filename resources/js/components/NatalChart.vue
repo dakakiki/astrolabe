@@ -2,13 +2,12 @@
 import { computed, onMounted, ref, useId, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 
-import AppAccordion from '@/components/AppAccordion.vue';
 import AppIcon from '@/components/AppIcon.vue';
 import AspectsTable from '@/components/AspectsTable.vue';
 import ChartPdfButton from '@/components/ChartPdfButton.vue';
 import ChartWheel from '@/components/ChartWheel.vue';
-import ChartZoomDialog from '@/components/ChartZoomDialog.vue';
 import HouseCuspsTable from '@/components/HouseCuspsTable.vue';
+import NatalChartZoom from '@/components/NatalChartZoom.vue';
 import PositionsTable from '@/components/PositionsTable.vue';
 import WheelBusy from '@/components/WheelBusy.vue';
 import { useLabels } from '@/composables/useLabels';
@@ -24,26 +23,19 @@ import { useReferenceStore } from '@/stores/reference';
  * drawn at the birth latitude, Whole Sign's first house. Every chart says
  * what produced it (docs/spec/02).
  *
- * `compact` stacks everything in one column (the consultation sidebar, the appointment detail).
- * With `sticky` too (the consultation), the wheel stays in view while its tables scroll under it
- * (`.wheel-wrap.is-stuck`): the wrappers around it take no box (`contents`), so it sticks within
- * the whole chart, tables included, not just its own card. Not in the appointment detail beside
- * the calendar: stuck there, the user found it unusable.
  * With `selectable`, the house system can be changed; the parent loads the
  * chart in the chosen system. With `pdf` (the chart's PDF endpoint) the card
  * offers the chart as a PDF, in the system shown.
- * With `split` (the client profile), from 1024px the wheel is a column of its own that stays in
+ * With `split` (the client profile, a related person, a consultation's Chart tab), from 1024px the wheel is a column of its own that stays in
  * view while the other column scrolls: the page's `lead` slot (its birth data), the notices and
  * the tables, so pointing at a row lights the wheel beside it. The wheel is sized to the window
  * height there, and what produced the chart moves under the tables.
  * Every wheel has an "enlarge" button in its corner: the same wheel, as large as the window
- * allows, in ChartZoomDialog, with the positions, cusps and aspects one under the other beside it.
+ * allows, with the positions, cusps and aspects one under the other beside it (NatalChartZoom).
  */
 const props = defineProps({
     chart: { type: Object, required: true },
     name: { type: String, default: '' },
-    compact: { type: Boolean, default: false },
-    sticky: { type: Boolean, default: false },
     selectable: { type: Boolean, default: false },
     busy: { type: Boolean, default: false },
     pdf: { type: String, default: '' },
@@ -51,8 +43,6 @@ const props = defineProps({
 });
 
 const emit = defineEmits(['house-system']);
-
-const stuck = computed(() => props.compact && props.sticky);
 
 const zoom = ref(null);
 
@@ -170,8 +160,8 @@ const engineNote = computed(() => {
         </template>
 
         <!-- Wheel -->
-        <section :class="stuck ? 'contents' : { card: !compact, 'chart-side': split }">
-            <div v-if="!compact" class="card-head flex-wrap gap-y-2">
+        <section class="card" :class="{ 'chart-side': split }">
+            <div class="card-head flex-wrap gap-y-2">
                 <h2>{{ t('chart.title') }}</h2>
                 <span class="right flex flex-wrap items-center gap-2">
                     <template v-if="selectable && chart.angles">
@@ -199,15 +189,9 @@ const engineNote = computed(() => {
                 </span>
             </div>
 
-            <div :class="stuck ? 'contents' : { 'card-body': !compact }">
-                <div class="wheel-wrap" :class="{ 'is-busy': busy, 'is-stuck': stuck, 'is-side': split }">
-                    <ChartWheel
-                        :chart="chart"
-                        :name="name"
-                        :compact="compact"
-                        :focus="pointed"
-                        @point="pointed = $event"
-                    />
+            <div class="card-body">
+                <div class="wheel-wrap" :class="{ 'is-busy': busy, 'is-side': split }">
+                    <ChartWheel :chart="chart" :name="name" :focus="pointed" @point="pointed = $event" />
                     <button
                         type="button"
                         class="icon-btn wheel-enlarge"
@@ -222,8 +206,7 @@ const engineNote = computed(() => {
 
                 <div
                     v-if="legend.length"
-                    class="legend mt-4"
-                    :class="{ 'justify-center': !compact }"
+                    class="legend mt-4 justify-center"
                     :aria-label="t('chart.aspects.legend')"
                     role="group"
                 >
@@ -234,36 +217,13 @@ const engineNote = computed(() => {
                 </div>
             </div>
 
-            <div v-if="!split" class="engine-note" :class="{ 'border-t-0! px-0!': compact, 'mb-4': stuck }">
+            <div v-if="!split" class="engine-note">
                 <span v-for="part in engineNote" :key="part">{{ part }}</span>
             </div>
         </section>
 
-        <!-- Consultation sidebar: one column, details folded away -->
-        <template v-if="compact">
-            <div class="overflow-x-auto">
-                <PositionsTable
-                    :chart="chart"
-                    compact
-                    ring="inner"
-                    wheel-houses
-                    :pointed="pointed"
-                    @point="pointed = $event"
-                />
-            </div>
-            <AppAccordion v-if="chart.aspects">
-                <template #title>{{ t('chart.aspects.show', { count: aspectCount }) }}</template>
-                <AspectsTable :aspects="chart.aspects" compact :pointed="pointed" @point="pointed = $event" />
-            </AppAccordion>
-            <AppAccordion v-if="houses">
-                <template #title>{{ t('chart.cusps.title') }} · {{ labels.houseSystem(houses.system) }}</template>
-                <HouseCuspsTable :cusps="houses.cusps" compact :pointed="pointed" @point="pointed = $event" />
-            </AppAccordion>
-        </template>
-
-        <!-- Client profile: positions and cusps beside the aspects -->
+        <!-- Positions and cusps beside the aspects; split, under the birth data -->
         <div
-            v-else
             :class="
                 split ? 'space-y-4 lg:col-start-2 lg:row-start-2' : 'grid grid-cols-1 items-start gap-4 lg:grid-cols-2'
             "
@@ -313,46 +273,6 @@ const engineNote = computed(() => {
             </div>
         </div>
 
-        <ChartZoomDialog ref="zoom" :title="name ? t('chart.zoom.title', { name }) : t('chart.title')">
-            <ChartWheel :chart="chart" :name="name" :focus="pointed" @point="pointed = $event" />
-            <template v-if="legend.length" #legend>
-                <div class="legend" :aria-label="t('chart.aspects.legend')" role="group">
-                    <span v-for="type in legend" :key="type" :class="`asp-${type}`">
-                        <svg viewBox="0 0 20 4" aria-hidden="true"><line x1="0" y1="2" x2="20" y2="2" /></svg>
-                        {{ t(`aspectTypes.${type}`) }}
-                    </span>
-                </div>
-            </template>
-            <template #side>
-                <section>
-                    <h3>{{ t('chart.positionsTitle') }}</h3>
-                    <PositionsTable
-                        :chart="chart"
-                        ring="inner"
-                        wheel-houses
-                        :pointed="pointed"
-                        @point="pointed = $event"
-                    />
-                </section>
-                <section v-if="houses">
-                    <h3>
-                        {{ t('chart.cusps.title') }}
-                        <span class="font-mono text-xs font-normal text-ink-3">{{
-                            labels.houseSystem(houses.system)
-                        }}</span>
-                    </h3>
-                    <HouseCuspsTable :cusps="houses.cusps" :pointed="pointed" @point="pointed = $event" />
-                </section>
-                <section v-if="chart.aspects">
-                    <h3>
-                        {{ t('chart.aspects.title') }}
-                        <span class="text-xs font-normal text-ink-3">{{
-                            t('chart.aspects.count', { count: aspectCount }, aspectCount)
-                        }}</span>
-                    </h3>
-                    <AspectsTable :aspects="chart.aspects" :pointed="pointed" @point="pointed = $event" />
-                </section>
-            </template>
-        </ChartZoomDialog>
+        <NatalChartZoom ref="zoom" v-model:pointed="pointed" :chart="chart" :name="name" />
     </div>
 </template>

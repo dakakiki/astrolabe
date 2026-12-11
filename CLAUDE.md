@@ -432,7 +432,7 @@ before starting a phase. The user communicates in Serbian.
   chart's tables in `#side`, each a `<section>` with an `<h3>` (beside the wheel on a wide
   screen, where only they scroll and each heading sticks; below it on a narrow one), an optional
   `subtitle` (the transits' moment, the synastry pair; plain text, not the figures font) and
-  "Full screen" on the stage inside the dialog.
+  "Full screen" on the stage inside the dialog. A natal chart's is `NatalChartZoom`.
 - The profile's Transits tab (and a related person's) uses `TransitsPanel` with `split`: from
   1280px the wheel card is the left column (`.wheel-column`), as tall as the tables; its head
   scrolls away and `.wheel-stick` keeps the wheel and legend under the top bar, while the contacts
@@ -516,11 +516,11 @@ before starting a phase. The user communicates in Serbian.
   only. Never pass the wheel a `chart` / `outer` / `contacts` built by a function call in the
   template: a new array at every render reads as a new chart and drops what is pointed — use a
   `computed`.
-- `NatalChart` `compact` (consultation, appointment detail) is one column. With `sticky` too
-  (the consultation only) its wheel sticks under the top bar while the tables scroll beneath it
-  (`.wheel-wrap.is-stuck`, wide screens only). Its wrappers there are `display: contents`: a
-  sticky element sticks only within its parent, and the parent must reach to the end of the
-  tables. Not beside the calendar: the user found a stuck wheel in the appointment detail unusable.
+- `NatalChart` has no one-column mode any more. The appointment detail beside the calendar opens
+  the client's chart in `NatalChartZoom`, the natal chart's enlarged view (the same component as
+  the wheel's enlarge button, `v-model:pointed` shared with the page). Never put a chart in the
+  calendar's side panel: a 380px column has no room for it, and the user found a stuck wheel
+  there unusable.
 - `HouseAccuracyTest` checks angles and houses against textbook formulas (Meeus); keep reference
   values independent of the engine and never from sources the licence contract forbids naming.
 
@@ -658,6 +658,15 @@ before starting a phase. The user communicates in Serbian.
 - The calendar UI works on day keys in the astrologer's zone (`resources/js/lib/calendar.js`);
   keep date arithmetic there, pure and covered by Vitest. Generate idempotency keys with
   `idempotencyKey()` from `lib/http.js` (`crypto.randomUUID` needs HTTPS; the local host is HTTP).
+- On a laptop (from 1024px) the calendar fits the window: `CalendarPage` measures the height left
+  under the toolbar (`--cal-fit`, at least 320px, again on resize). Day and week hours scroll
+  inside the grid (`.cal-fit`, day names sticky), opening an hour before now this week or half an
+  hour before the first appointment; the days share the width (`minmax(0, 1fr)`), so all seven
+  fit beside an open appointment. The month's six weeks share the height (`CalendarMonth` `fit`;
+  `monthShown()` in `lib/calendar.js` says how many appointments a day shows), "+N more" beside
+  the day number. The side panel (`.cal-panel`) is as tall as the calendar and scrolls inside,
+  the appointment form's buttons sticky at its bottom. The toolbar's date and filters are
+  `h-8! text-xs!`, one line at 1280px (`tests/js/calendar-laptop.test.js`).
 
 ## Tasks and the dashboard
 

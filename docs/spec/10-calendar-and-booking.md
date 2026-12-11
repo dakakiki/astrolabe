@@ -49,6 +49,18 @@ Svi prikazi koriste isti izvor podataka i podržavaju:
 
 Prošli termini ostaju dostupni zbog istorije i vremenske linije klijenta. Otkazivanje ne briše termin. Pomeranje čuva vezu sa prethodnim terminom i audit događaj.
 
+### Na laptopu (11. 12. 2026)
+
+Na laptopu (oko 1366 × 650) mreža dana i nedelje bila je visoka 633 px, pa se cela strana skrolovala i odnosila traku sa alatkama i nazive dana. Sa otvorenim terminom nedelja je bila odsečena i pomerala se u stranu, a mesec je bio visok 660 px. Od 1024 px kalendar staje u prozor:
+
+- Kalendar je visok koliko ostane ispod trake sa alatkama (najmanje 320 px): 400 px na 1366 × 650, 349 px na 1280 × 600. Visina se meri ponovo kad se prozor promeni. Strana se ne skroluje.
+- **Day i Week:** sati se skroluju unutar kalendara, a red sa danima ostaje gore. Kalendar se otvara na pravom satu: u tekućoj nedelji sat pre sadašnjeg trenutka (vidi se crvena linija), u drugoj pola sata pre prvog termina, a bez termina od početka dana. Dani dele širinu, pa sa otvorenim terminom svih sedam dana staje (86 px na 1366, 74 px na 1280), bez pomeranja u stranu. Na 1920 × 1080 vidi se ceo dan od 08 do 20 h.
+- **Month:** šest nedelja deli visinu kalendara (61 px po nedelji na 1366 × 650, 52 px na 1280 × 600, 103 px na 1920 × 1080), a termini su manji (17 px po redu). Dan prikazuje onoliko termina koliko staje, najmanje jedan i najviše tri; „+N more“ je pored broja dana i otvara taj dan.
+- **Panel pored kalendara** (detalj termina ili forma termina) visok je kao kalendar i skroluje se iznutra, a naslov i dugme za zatvaranje ostaju gore. U formi termina Cancel i „Book appointment“ (odnosno Save) stoje na dnu panela.
+- „Show chart“ u detalju termina otvara kartu klijenta uvećanu, preko kalendara (točak i sve tabele, kao dugme za uvećanje na profilu klijenta), jer panel nema mesta za kartu: ranije je karta u njemu rasla na 1859 px.
+- Datum i filteri u traci sa alatkama su niži (32 px) i sitnijim slovima, pa traka na 1280 px staje u jedan red.
+- Agenda je lista i strana se skroluje kao ranije. Na tabletu i telefonu kalendar je kao ranije, a panel iznad njega.
+
 ## Termin
 
 Minimalni podaci:

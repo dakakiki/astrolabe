@@ -2,13 +2,15 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 
-import { bookedInPortal, groupByDay, hasMoveRequest, wallClock } from '@/lib/calendar';
+import { bookedInPortal, groupByDay, hasMoveRequest, monthShown, wallClock } from '@/lib/calendar';
 import { serviceEdgeClass } from '@/lib/services';
 
 /**
  * The month view: six weeks from Monday, up to three appointments a day and a
- * count of the rest. A day opens in the day view. Booking requests and what
+ * count of the rest beside the day's number. A day opens in the day view. Booking requests and what
  * was booked in the portal are marked as in the week (Phase 9b).
+ * With `fit` (the height the page leaves for the calendar on a laptop) the six weeks share that
+ * height, and a day shows as many appointments as its row has room for, at least one.
  */
 const props = defineProps({
     days: { type: Array, required: true },
@@ -19,12 +21,14 @@ const props = defineProps({
     today: { type: String, required: true },
     conflicts: { type: Set, default: () => new Set() },
     selectedId: { type: Number, default: null },
+    /** The calendar's height on a laptop, in px; none below 1024px. */
+    fit: { type: Number, default: null },
 });
 const emit = defineEmits(['select', 'open-day']);
 
 const { t, locale } = useI18n();
 
-const SHOWN = 3;
+const shown = computed(() => monthShown(props.fit));
 
 const byDay = computed(() =>
     Object.fromEntries(groupByDay(props.appointments, props.timeZone).map((group) => [group.date, group.appointments])),
@@ -67,7 +71,7 @@ const label = (appointment) =>
 </script>
 
 <template>
-    <div class="cal">
+    <div class="cal" :class="{ 'cal-month-fit': fit }">
         <div class="cal-head" style="grid-template-columns: repeat(7, minmax(0, 1fr))">
             <div v-for="name in weekdays" :key="name">{{ name }}</div>
         </div>
@@ -78,9 +82,21 @@ const label = (appointment) =>
                 class="cal-day"
                 :class="{ 'is-outside': day.slice(0, 7) !== month.slice(0, 7), 'is-today': day === today }"
             >
-                <button type="button" class="day-num" @click="emit('open-day', day)">{{ Number(day.slice(8)) }}</button>
+                <div class="cal-day-top">
+                    <button type="button" class="day-num" @click="emit('open-day', day)">
+                        {{ Number(day.slice(8)) }}
+                    </button>
+                    <button
+                        v-if="(byDay[day]?.length ?? 0) > shown"
+                        type="button"
+                        class="cal-more"
+                        @click="emit('open-day', day)"
+                    >
+                        {{ t('calendar.more', { n: byDay[day].length - shown }) }}
+                    </button>
+                </div>
                 <button
-                    v-for="appointment in (byDay[day] ?? []).slice(0, SHOWN)"
+                    v-for="appointment in (byDay[day] ?? []).slice(0, shown)"
                     :key="appointment.id"
                     type="button"
                     class="cal-ev"
@@ -103,14 +119,6 @@ const label = (appointment) =>
                         <span v-if="bookedInPortal(appointment)" class="cal-src" aria-hidden="true">◇</span
                         >{{ appointment.client?.full_name }}</span
                     >
-                </button>
-                <button
-                    v-if="(byDay[day]?.length ?? 0) > SHOWN"
-                    type="button"
-                    class="text-left text-xs text-link hover:underline"
-                    @click="emit('open-day', day)"
-                >
-                    {{ t('calendar.more', { n: byDay[day].length - SHOWN }) }}
                 </button>
             </div>
         </div>

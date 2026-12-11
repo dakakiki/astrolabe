@@ -1032,8 +1032,7 @@
             "applying": "applying",
             "separating": "separating",
             "orbsHint": "Orbs are set in Settings → Chart & methods.",
-            "legend": "Aspect lines",
-            "show": "Show aspects ({count})"
+            "legend": "Aspect lines"
         },
         "wheel": {
             "title": "Chart wheel of {name}",
@@ -1316,7 +1315,6 @@
             "openConsultation": "Open the consultation",
             "openClient": "Open client",
             "showChart": "Show chart",
-            "hideChart": "Hide chart",
             "noChart": "The client’s birth data is incomplete, so there is no chart yet.",
             "markHeld": "Mark as held",
             "markNoShow": "Mark as no-show",
@@ -2749,8 +2747,7 @@
                 "recordConsultation": "Start a consultation record from this appointment",
                 "recordDeposit": "Record money received for this appointment",
                 "reinstate": "Book this cancelled appointment again",
-                "showChart": "Show the client's chart here",
-                "hideChart": "Hide the chart"
+                "showChart": "Open the client's chart, large, over the calendar"
             },
             "form": {
                 "cancel": "Close without saving",

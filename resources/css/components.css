@@ -1781,6 +1781,91 @@
         padding: 2px 5px;
     }
 
+    /* The side panel beside the calendar (an appointment, or its form), from 1024px: as tall as
+       the calendar (--cal-fit), scrolling inside, its head on top and the form's buttons at the
+       bottom, so the page does not scroll. */
+    @media (min-width: 64rem) {
+        .cal-panel {
+            position: sticky;
+            top: 72px;
+            align-self: start;
+        }
+
+        .cal-panel > .card {
+            max-height: var(--cal-fit, none);
+            overflow-y: auto;
+            overscroll-behavior: contain;
+        }
+
+        .cal-panel > .card > .card-head {
+            position: sticky;
+            top: 0;
+            z-index: 6;
+            background: var(--surface);
+        }
+
+        .cal-panel > form.card > .card-body > .form-actions {
+            position: sticky;
+            bottom: 0;
+            z-index: 5;
+            margin: 0 -16px -16px;
+            padding: 12px 16px;
+            background: var(--surface);
+            border-top: 1px solid var(--line-soft);
+        }
+    }
+
+    /* The day's number, and "+2 more" beside it when not all appointments show */
+    .cal-day-top {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 4px;
+    }
+
+    .cal-more {
+        font-size: 0.6875rem;
+        color: var(--link);
+        background: none;
+        border: 0;
+        padding: 0;
+        cursor: pointer;
+        white-space: nowrap;
+    }
+
+    .cal-more:hover {
+        text-decoration: underline;
+    }
+
+    /* The month on a laptop (CalendarMonth `fit`, from 1024px): as tall as the page leaves room
+       for, the six weeks sharing that height, with smaller appointments (17px a line). */
+    @media (min-width: 64rem) {
+        .cal-month-fit {
+            height: var(--cal-fit, auto);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .cal-month-fit .cal-month {
+            flex: 1;
+            min-height: 0;
+            grid-template-rows: repeat(6, minmax(0, 1fr));
+        }
+
+        .cal-month-fit .cal-day {
+            min-height: 0;
+            padding: 4px 6px;
+            gap: 2px;
+            overflow: hidden;
+        }
+
+        .cal-month-fit .cal-day .cal-ev {
+            padding: 1px 5px;
+            font-size: 0.6875rem;
+            line-height: 1.25;
+        }
+    }
+
     @media (max-width: 860px) {
         .cal-head,
         .cal-grid {
@@ -1791,6 +1876,29 @@
             min-height: 72px;
         }
     }
+    /* The day and week grid on a laptop (from 1024px): no taller than the window (--cal-fit, the
+       height the page leaves under its toolbar), the hours scrolling inside it under the day names,
+       so the toolbar, the day names and an appointment open beside them stay in view. The days
+       share the width beside an open appointment instead of scrolling sideways. */
+    @media (min-width: 64rem) {
+        /* less its frame's 2px, so the grid is as tall as the month and the panel beside it */
+        .cal-fit {
+            max-height: calc(var(--cal-fit, 100vh) - 2px);
+            overflow-y: auto;
+        }
+
+        .cal-fit .cal-head {
+            position: sticky;
+            top: 0;
+            z-index: 6;
+        }
+
+        .cal-head,
+        .cal-grid {
+            grid-template-columns: 56px repeat(var(--cal-days, 7), minmax(0, 1fr));
+        }
+    }
+
     /* ---------------- Timeline ---------------- */
 
     .timeline {

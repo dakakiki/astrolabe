@@ -182,6 +182,26 @@ const title = computed(() => {
     return format({ day: 'numeric', month: 'short', year: 'numeric' }).formatRange(from, to);
 });
 
+// On a laptop the calendar fits the window (from 1024px): the height left under the toolbar,
+// never under 320px, is --cal-fit — the day and week hours scroll in it, the month's six weeks
+// share it (docs/spec/10).
+const body = ref(null);
+const fitHeight = ref(null);
+const fit = computed(() => (fitHeight.value ? `${fitHeight.value}px` : null));
+function measureFit() {
+    if (!body.value || !window.matchMedia?.('(min-width: 64rem)').matches) {
+        fitHeight.value = null;
+        return;
+    }
+    const top = body.value.getBoundingClientRect().top + window.scrollY;
+    fitHeight.value = Math.max(320, Math.round(window.innerHeight - top - 26));
+}
+onMounted(() => {
+    measureFit();
+    window.addEventListener('resize', measureFit);
+});
+onBeforeUnmount(() => window.removeEventListener('resize', measureFit));
+
 // The red "now" line and "today" follow the clock.
 let clock;
 onMounted(async () => {
@@ -192,6 +212,9 @@ onMounted(async () => {
 
     const [serviceResponse] = await Promise.all([http.get('/services'), load()]);
     services.value = serviceResponse.data.data;
+    // The service filter can wrap the toolbar onto a second line: measure again.
+    await nextTick();
+    measureFit();
 
     // "New appointment" from a client profile.
     if (route.query.new) {
@@ -254,7 +277,7 @@ onBeforeUnmount(() => clearInterval(clock));
             <AppIcon name="next" />
         </button>
         <input
-            class="input w-auto max-w-full"
+            class="input h-8! w-auto! max-w-full py-0! text-xs!"
             type="date"
             :value="date"
             :aria-label="t('calendar.date')"
@@ -262,7 +285,7 @@ onBeforeUnmount(() => clearInterval(clock));
         />
         <select
             v-if="services.length"
-            class="input w-auto max-w-full"
+            class="input h-8! w-auto! max-w-full py-0! text-xs!"
             :aria-label="t('calendar.filters.service')"
             :value="filters.service_id"
             @change="go({ service_id: $event.target.value || undefined })"
@@ -273,7 +296,7 @@ onBeforeUnmount(() => clearInterval(clock));
             </option>
         </select>
         <select
-            class="input w-auto max-w-full"
+            class="input h-8! w-auto! max-w-full py-0! text-xs!"
             :aria-label="t('calendar.filters.status')"
             :value="filters.status"
             @change="go({ status: $event.target.value || undefined })"
@@ -284,7 +307,7 @@ onBeforeUnmount(() => clearInterval(clock));
             </option>
         </select>
         <select
-            class="input w-auto max-w-full"
+            class="input h-8! w-auto! max-w-full py-0! text-xs!"
             :aria-label="t('calendar.filters.place')"
             :value="filters.location_type"
             @change="go({ location_type: $event.target.value || undefined })"
@@ -297,8 +320,18 @@ onBeforeUnmount(() => clearInterval(clock));
         <span v-if="loading" class="text-xs text-ink-3" role="status">{{ t('calendar.loading') }}</span>
     </div>
 
-    <div class="grid grid-cols-1 gap-4" :class="{ 'lg:grid-cols-[minmax(0,1fr)_380px]': formFor || selectedId }">
-        <div ref="panel" class="order-first min-w-0 lg:order-last" :class="{ hidden: !formFor && !selectedId }">
+    <div
+        ref="body"
+        class="grid grid-cols-1 gap-4"
+        :class="{ 'lg:grid-cols-[minmax(0,1fr)_380px]': formFor || selectedId }"
+        :style="fit ? { '--cal-fit': fit } : undefined"
+    >
+        <!-- On a laptop as tall as the calendar beside it, scrolling inside (.cal-panel) -->
+        <div
+            ref="panel"
+            class="cal-panel order-first min-w-0 lg:order-last"
+            :class="{ hidden: !formFor && !selectedId }"
+        >
             <AppointmentForm
                 v-if="formFor"
                 :key="formFor === 'new' ? `new-${preset.starts_at}` : formFor.id"
@@ -321,7 +354,8 @@ onBeforeUnmount(() => clearInterval(clock));
             />
         </div>
 
-        <div class="min-w-0" :aria-busy="loading">
+        <!-- Stays in view under the top bar while the agenda scrolls the page -->
+        <div class="min-w-0 lg:sticky lg:top-[72px] lg:self-start" :aria-busy="loading">
             <CalendarGrid
                 v-if="view === 'day' || view === 'week'"
                 :days="days"
@@ -338,6 +372,7 @@ onBeforeUnmount(() => clearInterval(clock));
                 v-else-if="view === 'month'"
                 :days="days"
                 :month="date"
+                :fit="fitHeight"
                 :appointments="drawn"
                 :time-zone="zone"
                 :today="today"

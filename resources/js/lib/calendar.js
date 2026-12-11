@@ -353,3 +353,16 @@ export function slotStart(dayKey, minutes, step = 30) {
 
     return `${dayKey}T${pad(Math.floor(snapped / 60))}:${pad(snapped % 60)}`;
 }
+
+/**
+ * How many appointments a day of the month view shows, at most three; "+N more" stands for the
+ * rest. On a laptop the six weeks share the calendar's height (`fit`, px, with the weekday row of
+ * 36px), and a day's row holds its number line (23px) and appointments of 17px each, at least
+ * one. Without `fit` (below 1024px) the rows grow, and three show.
+ */
+export function monthShown(fit) {
+    if (!fit) return 3;
+    const row = (fit - 36) / 6;
+
+    return Math.min(3, Math.max(1, Math.floor((row - 23) / 17)));
+}

@@ -5,7 +5,7 @@ import { RouterLink } from 'vue-router';
 
 import AppIcon from '@/components/AppIcon.vue';
 import AppointmentStatusBadge from '@/components/calendar/AppointmentStatusBadge.vue';
-import NatalChart from '@/components/NatalChart.vue';
+import NatalChartZoom from '@/components/NatalChartZoom.vue';
 import PaymentForm from '@/components/PaymentForm.vue';
 import { useLabels } from '@/composables/useLabels';
 import { useMoney } from '@/composables/useMoney';
@@ -22,7 +22,7 @@ import { useToastStore } from '@/stores/toast';
  * One appointment beside the calendar (docs/spec/10): when, where and with
  * whom, in the astrologer's zone and the zone it was entered in; its status;
  * and what to do next — record the consultation, open the client, look at
- * the client's chart without leaving the calendar, or open the transits for
+ * the client's chart without leaving the calendar (large, in NatalChartZoom), or open the transits for
  * the appointment's time (Phase 7a). Money paid for it before the session — a
  * deposit — is recorded here and moves to the consultation later (Phase 7b).
  *
@@ -314,21 +314,26 @@ const ended = computed(() => {
     return { ...result, when: result.at ? formatDateTime(result.at, locale.value, zone.value) : '' };
 });
 
-async function toggleChart() {
-    if (chartState.value !== 'idle') {
-        chartState.value = 'idle';
-        chart.value = null;
-        return;
+// The client's chart, loaded once, opens in the large chart dialog. The button stays enabled
+// while it loads: a disabled button loses focus, and the dialog hands focus back to it on closing.
+const chartZoom = ref(null);
+async function showChart() {
+    if (chartState.value === 'loading') return;
+    if (!chart.value) {
+        chartState.value = 'loading';
+        try {
+            const { data } = await http.get(`/clients/${appointment.value.client.id}/chart`);
+            chart.value = data.data.status === 'ready' ? data.data : null;
+            chartState.value = 'done';
+        } catch {
+            chartState.value = 'failed';
+            return;
+        }
     }
+    if (!chart.value) return;
 
-    chartState.value = 'loading';
-    try {
-        const { data } = await http.get(`/clients/${appointment.value.client.id}/chart`);
-        chart.value = data.data.status === 'ready' ? data.data : null;
-        chartState.value = 'done';
-    } catch {
-        chartState.value = 'failed';
-    }
+    await nextTick();
+    chartZoom.value?.open();
 }
 
 const moment = (item) => formatDateTime(item.starts_at, locale.value, zone.value);
@@ -760,20 +765,13 @@ async function depositSaved() {
                         <button
                             type="button"
                             class="btn btn-sm"
-                            :aria-expanded="chartState !== 'idle'"
-                            @click="toggleChart"
-                            v-tip="
-                                chartState === 'idle'
-                                    ? t('tips.appointments.detail.showChart')
-                                    : t('tips.appointments.detail.hideChart')
-                            "
+                            aria-haspopup="dialog"
+                            :aria-busy="chartState === 'loading'"
+                            @click="showChart"
+                            v-tip="t('tips.appointments.detail.showChart')"
                         >
-                            <AppIcon :name="chartState === 'idle' ? 'chart' : 'hide'" />
-                            {{
-                                chartState === 'idle'
-                                    ? t('appointments.detail.showChart')
-                                    : t('appointments.detail.hideChart')
-                            }}
+                            <AppIcon name="chart" />
+                            {{ t('appointments.detail.showChart') }}
                         </button>
                         <RouterLink
                             v-if="appointment.client.chart_ready"
@@ -783,14 +781,18 @@ async function depositSaved() {
                             ><AppIcon name="transits" />{{ t('transits.forDate') }}</RouterLink
                         >
                     </div>
-                    <div v-if="chartState !== 'idle'" class="mt-3">
+                    <!-- The chart opens large, over the calendar: the panel has no room for it. -->
+                    <div
+                        v-if="chartState === 'loading' || chartState === 'failed' || (chartState === 'done' && !chart)"
+                        class="mt-3"
+                    >
                         <p v-if="chartState === 'loading'" class="text-ink-3" role="status">{{ t('chart.loading') }}</p>
                         <div v-else-if="chartState === 'failed'" class="notice n-warn" role="alert">
                             {{ t('chart.unavailable') }}
                         </div>
-                        <div v-else-if="!chart" class="notice n-neutral">{{ t('appointments.detail.noChart') }}</div>
-                        <NatalChart v-else :chart="chart" :name="appointment.client.full_name" compact />
+                        <div v-else class="notice n-neutral">{{ t('appointments.detail.noChart') }}</div>
                     </div>
+                    <NatalChartZoom v-if="chart" ref="chartZoom" :chart="chart" :name="appointment.client.full_name" />
                 </div>
 
                 <!-- A request is answered above; it is never "scheduled again" from here, and neither
