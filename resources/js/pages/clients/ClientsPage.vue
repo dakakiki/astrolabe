@@ -71,12 +71,15 @@ onMounted(async () => {
     methods.value = methodResponse.data.data.filter((method) => method.selected);
 });
 
-function born(client) {
-    const birth = client.birth;
-    if (!birth) return '';
+// One line per row on a laptop: the birth place under the date, and the default method (then the
+// rest) and the first tag with "+N" for the others, which their tooltip names.
+const bornDate = (client) =>
+    client.birth?.birth_date ? formatDate(client.birth.birth_date, locale.value, 'medium') : '';
 
-    return [formatDate(birth.birth_date, locale.value, 'medium'), birth.birth_place].filter(Boolean).join(' · ');
-}
+const methodsOf = (client) =>
+    [...(client.methods ?? [])]
+        .sort((a, b) => Number(b.is_default) - Number(a.is_default))
+        .map((method) => labels.method(method));
 </script>
 
 <template>
@@ -161,7 +164,7 @@ function born(client) {
         </div>
 
         <div class="overflow-x-auto">
-            <table v-if="clients.length" class="data" :aria-busy="loading">
+            <table v-if="clients.length" class="data [&_td]:py-2" :aria-busy="loading">
                 <thead>
                     <tr>
                         <th>{{ t('clients.columns.client') }}</th>
@@ -181,10 +184,10 @@ function born(client) {
                         <td>
                             <div class="person">
                                 <span class="ini" aria-hidden="true">{{ initials(client.full_name) }}</span>
-                                <div class="min-w-0">
+                                <div class="max-w-52 min-w-0">
                                     <RouterLink
                                         :to="{ name: 'clients.show', params: { id: client.id } }"
-                                        class="nm hover:underline"
+                                        class="nm block truncate hover:underline"
                                         @click.stop
                                         >{{ client.full_name }}</RouterLink
                                     >
@@ -194,26 +197,49 @@ function born(client) {
                         </td>
                         <td><StatusBadge :status="client.status" /></td>
                         <td>
-                            <span class="text-ink-2">{{ born(client) }}</span>
-                            <span
-                                v-if="client.birth && !client.birth.chart.ready"
-                                class="ml-1.5 text-warn"
-                                :title="t('clients.chartIncomplete')"
-                                :aria-label="t('clients.chartIncomplete')"
-                                >⚠</span
-                            >
+                            <div class="whitespace-nowrap text-ink-2">
+                                {{ bornDate(client) }}
+                                <span
+                                    v-if="client.birth && !client.birth.chart.ready"
+                                    class="ml-1 text-warn"
+                                    :title="t('clients.chartIncomplete')"
+                                    :aria-label="t('clients.chartIncomplete')"
+                                    >⚠</span
+                                >
+                            </div>
+                            <div v-if="client.birth?.birth_place" class="max-w-48 truncate text-xs text-ink-3">
+                                {{ client.birth.birth_place }}
+                            </div>
                         </td>
-                        <td>
-                            <div class="flex flex-wrap gap-1">
-                                <span v-for="method in client.methods" :key="method.id" class="method-pill">{{
-                                    labels.method(method)
+                        <td class="whitespace-nowrap">
+                            <template v-if="client.methods?.length">
+                                <span class="sr-only">{{ methodsOf(client).join(', ') }}</span>
+                                <span class="method-pill max-w-40 truncate align-middle" aria-hidden="true">{{
+                                    methodsOf(client)[0]
                                 }}</span>
-                            </div>
+                                <span
+                                    v-if="client.methods.length > 1"
+                                    class="method-pill ml-1 align-middle"
+                                    aria-hidden="true"
+                                    v-tip="methodsOf(client).slice(1).join(', ')"
+                                    >+{{ client.methods.length - 1 }}</span
+                                >
+                            </template>
                         </td>
-                        <td>
-                            <div class="flex flex-wrap gap-1">
-                                <span v-for="tag in client.tags" :key="tag" class="tag">{{ tag }}</span>
-                            </div>
+                        <td class="whitespace-nowrap">
+                            <template v-if="client.tags?.length">
+                                <span class="sr-only">{{ client.tags.join(', ') }}</span>
+                                <span class="tag max-w-32 truncate align-middle" aria-hidden="true">{{
+                                    client.tags[0]
+                                }}</span>
+                                <span
+                                    v-if="client.tags.length > 1"
+                                    class="tag ml-1 align-middle"
+                                    aria-hidden="true"
+                                    v-tip="client.tags.slice(1).join(', ')"
+                                    >+{{ client.tags.length - 1 }}</span
+                                >
+                            </template>
                         </td>
                         <td class="whitespace-nowrap text-ink-3">
                             {{ formatRelative(client.last_activity_at, locale) }}

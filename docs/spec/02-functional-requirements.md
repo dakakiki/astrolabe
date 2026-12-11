@@ -114,6 +114,10 @@ Potrebne operacije:
 - pretraga, filtriranje i paginacija;
 - filtriranje po statusu, metodi, oznaci i poslednjoj aktivnosti.
 
+### Lista klijenata na laptopu (11. 12. 2026)
+
+Svaki red liste je jedan nizak red i svi su iste visine (oko 52 px), pa se na laptopu (oko 1366 × 650) vidi sedam klijenata umesto pet. Kolona „Born“ ima datum, a ispod njega sitnije mesto rođenja. Kolona „Methods“ prikazuje podrazumevanu metodu i „+N“ za ostale, a „Tags“ prvu oznaku i „+N“; tooltip na „+N“ navodi ostale, a čitač ekrana čuje sve. Predugo ime ili email završava se sa „…“, pa ni na 1280 px tabela nema vodoravno pomeranje.
+
 ### Brisanje klijenta (Faza 8b, implementirano)
 
 Kada klijent zatraži brisanje svojih podataka, vlasnik prakse na profilu bira „Delete permanently“ i upisuje puno ime klijenta (veličina slova i razmaci nisu bitni). Brisanje je odmah i nepovratno — za ostavljanje po strani postoji arhiva. Briše se: klijent, podaci rođenja, konsultacije, beleške, fajlovi (i sa diska), karte, termini, zadaci, stavke vremenske linije, veze sa drugim klijentima, povezane osobe koje postoje samo kroz njega (i zapis osobe koja je postala ovaj klijent) i raniji izvozi prakse (sadrže klijenta). **Uplate ostaju** kao iznos, valuta, dan i način, bez klijenta, svrhe, reference i napomene; na strani Payments su „Deleted client“, ulaze u zbirove i izvoz i mogu se samo ukloniti, ne i menjati. Audit log beleži brojeve, nikad ime. Član prakse koji nije vlasnik ne vidi ovu opciju (403).

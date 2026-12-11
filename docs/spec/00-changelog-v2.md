@@ -639,6 +639,13 @@ Korisnik: „pošto očekujem da će app najviše koristiti sa laptop računara,
 - 02: „Dashboard“ — nov odeljak „Raspored na laptopu“: pokazatelji u jednoj traci od 1024 px, uža desna kolona (300 px, od 1536 px 340 px); „Next up“ počinje na 283 px umesto 428.
 - Van specifikacije: `components.css` (`.stat-strip`), `DashboardPage.vue`; test `tests/js/dashboard.test.js`; STATUS, CLAUDE.md.
 
+## Interfejs prema laptopu: lista klijenata (11. 12. 2026)
+
+Korisnik: „sada može analiza modula clients sa pripadajućim ekranima, jedan po jedan. prvo predlog pa onda kreiramo“. Prvi ekran je lista klijenata: na 1366 × 650 videlo se 5 od 25 redova, jer su metode, oznake i „datum · mesto“ prelazili u dva reda (redovi od 60 do 73 px), a na 1280 px tabela je bila 28 px šira od prostora.
+
+- 02: „Klijenti“ — nov odeljak „Lista klijenata na laptopu“: mesto rođenja ispod datuma, podrazumevana metoda i prva oznaka uz „+N“ (tooltip i čitač ekrana navode sve), skraćivanje dugog imena i emaila; redovi 52 px, 7 vidljivih umesto 5.
+- Van specifikacije: `ClientsPage.vue`; test `tests/js/clients-list.test.js`; STATUS, CLAUDE.md.
+
 ## Nedostaje dokument 08
 
 U poslatom materijalu nema dokumenta između 07 i 09. Ako postoji, treba ga uskladiti sa ovim izmenama — posebno ako se tiče notifikacija ili izveštaja.

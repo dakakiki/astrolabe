@@ -405,6 +405,13 @@ before starting a phase. The user communicates in Serbian.
   `BACKUP_KEY`. Commands without a signed-in person audit with `Audit::system()`. Tests fake the tools
   with `Process::fake()`; the real round trip runs only where the MariaDB tools are installed.
 
+## Clients
+
+- The client list keeps one low row per client (about 52px) for a laptop: the birth place under
+  the date, the default method and the first tag with "+N" for the rest (a `v-tip` names them,
+  an `sr-only` span reads them all), and a capped client cell whose name and e-mail end in "…",
+  so the table needs no sideways scroll at 1280px (`tests/js/clients-list.test.js`).
+
 ## Birth data
 
 - Birth places come from the local GeoNames copy (`places`, `place_names`) through the
