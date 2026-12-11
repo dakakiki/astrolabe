@@ -653,6 +653,13 @@ Korisnik: „da li možeš da povećaš font na većim rezolucijama. Da ne izgle
 - 06: „Pristupačnost i mobilna upotreba“ — slova rastu sa širinom prozora (od 1600, 1920 i 2400 px), laptop ostaje isti; bočni meni raste sa njima; sadržaj najviše 1800 px.
 - Van specifikacije: `app.css` (koraci osnovnog fonta), `components.css` (sve veličine slova u rem, bočni meni 14,5 rem, `.content` 1800 px), Vue strane sa `text-[…px]` prešle na rem (portal za klijente nije menjan); test `tests/js/type-scale.test.js`; STATUS, CLAUDE.md.
 
+## Interfejs prema laptopu: forma klijenta (11. 12. 2026)
+
+Drugi ekran modula Clients (korisnik: „idemo dalje, forma klijenta“). Na 1366 × 650 forma je bila visoka 1531 px (oko 2,4 ekrana), Save se videlo tek na dnu, a forma je bila široka najviše 896 px, pa je desno ostajalo oko 220 px praznog prostora.
+
+- 02: „Klijenti“ — nov odeljak „Forma klijenta na laptopu“: „Practice“ kao bočna kolona od 320 px, forma do 1200 px, isti redosled za Tab, Cancel i Save u traci na dnu prozora; strana 1114 px umesto 1531.
+- Van specifikacije: `ClientFormPage.vue`, `components.css` (`.form-actions-sticky`, za sada samo na ovoj formi); test `tests/js/client-form.test.js`; STATUS, CLAUDE.md.
+
 ## Nedostaje dokument 08
 
 U poslatom materijalu nema dokumenta između 07 i 09. Ako postoji, treba ga uskladiti sa ovim izmenama — posebno ako se tiče notifikacija ili izveštaja.

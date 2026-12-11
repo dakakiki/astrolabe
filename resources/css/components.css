@@ -862,6 +862,17 @@
         margin-left: 16px;
     }
 
+    /* A long form keeps Cancel and Save in reach on a laptop: the bar stays at the bottom of the
+       window until the form's end scrolls into view, where it sits in its place. */
+    .form-actions-sticky {
+        position: sticky;
+        bottom: 0;
+        z-index: 5;
+        padding: 12px 0;
+        background: var(--canvas);
+        border-top: 1px solid var(--line-soft);
+    }
+
     .field {
         margin-bottom: 14px;
     }

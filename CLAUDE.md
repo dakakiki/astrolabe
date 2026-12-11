@@ -415,6 +415,10 @@ before starting a phase. The user communicates in Serbian.
   the date, the default method and the first tag with "+N" for the rest (a `v-tip` names them,
   an `sr-only` span reads them all), and a capped client cell whose name and e-mail end in "…",
   so the table needs no sideways scroll at 1280px (`tests/js/clients-list.test.js`).
+- The client form has Practice as a 320px side column from 1024px (`lg:row-span-2`, kept last
+  in the markup so the tab order stays Person, Birth data, Practice), and its Cancel / Save bar
+  is `.form-actions-sticky`: it stays at the bottom of the window until the form's end is in
+  view. Use that class on other long forms rather than a new bar (`tests/js/client-form.test.js`).
 
 ## Birth data
 

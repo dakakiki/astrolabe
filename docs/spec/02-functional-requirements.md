@@ -118,6 +118,10 @@ Potrebne operacije:
 
 Svaki red liste je jedan nizak red i svi su iste visine (oko 52 px), pa se na laptopu (oko 1366 × 650) vidi sedam klijenata umesto pet. Kolona „Born“ ima datum, a ispod njega sitnije mesto rođenja. Kolona „Methods“ prikazuje podrazumevanu metodu i „+N“ za ostale, a „Tags“ prvu oznaku i „+N“; tooltip na „+N“ navodi ostale, a čitač ekrana čuje sve. Predugo ime ili email završava se sa „…“, pa ni na 1280 px tabela nema vodoravno pomeranje.
 
+### Forma klijenta na laptopu (11. 12. 2026)
+
+Od 1024 px širine kartica „Practice“ (metode, oznake, privatne beleške) je bočna kolona od 320 px pored kartica „Person“ i „Birth data“, a metode su u njoj jedna ispod druge; forma je široka najviše 1200 px. Redosled polja za Tab ostaje Person, Birth data, Practice. Cancel i Save su u traci na dnu prozora dok se ne vidi kraj forme, pa su uvek na dohvat. Na laptopu (oko 1366 × 650) strana je visoka 1114 px umesto 1531, a na prvom ekranu su Person i cela kartica Practice. Telefon i tablet imaju jednu kolonu kao do sada, sa istom trakom na dnu.
+
 ### Brisanje klijenta (Faza 8b, implementirano)
 
 Kada klijent zatraži brisanje svojih podataka, vlasnik prakse na profilu bira „Delete permanently“ i upisuje puno ime klijenta (veličina slova i razmaci nisu bitni). Brisanje je odmah i nepovratno — za ostavljanje po strani postoji arhiva. Briše se: klijent, podaci rođenja, konsultacije, beleške, fajlovi (i sa diska), karte, termini, zadaci, stavke vremenske linije, veze sa drugim klijentima, povezane osobe koje postoje samo kroz njega (i zapis osobe koja je postala ovaj klijent) i raniji izvozi prakse (sadrže klijenta). **Uplate ostaju** kao iznos, valuta, dan i način, bez klijenta, svrhe, reference i napomene; na strani Payments su „Deleted client“, ulaze u zbirove i izvoz i mogu se samo ukloniti, ne i menjati. Audit log beleži brojeve, nikad ime. Član prakse koji nije vlasnik ne vidi ovu opciju (403).

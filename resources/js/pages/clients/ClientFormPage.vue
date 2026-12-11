@@ -128,8 +128,16 @@ async function save() {
         <h1>{{ clientId ? t('clients.form.editTitle', { name: clientName }) : t('clients.form.newTitle') }}</h1>
     </div>
 
-    <form v-if="loaded" class="max-w-4xl space-y-4" novalidate @submit.prevent="save">
-        <section class="card">
+    <!-- On a laptop and wider, Practice is a side column next to Person and Birth data (the tab
+         order stays Person, Birth data, Practice), and Cancel / Save stay at the bottom of the
+         window until the form's end is in view. -->
+    <form
+        v-if="loaded"
+        class="max-w-4xl space-y-4 lg:grid lg:max-w-[1200px] lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start lg:gap-4 lg:space-y-0"
+        novalidate
+        @submit.prevent="save"
+    >
+        <section class="card lg:col-start-1">
             <div class="card-head">
                 <h2>{{ t('clients.form.person') }}</h2>
             </div>
@@ -233,7 +241,7 @@ async function save() {
             </div>
         </section>
 
-        <section class="card">
+        <section class="card lg:col-start-1">
             <div class="card-head">
                 <h2>{{ t('clients.birth.title') }}</h2>
             </div>
@@ -246,14 +254,14 @@ async function save() {
             </div>
         </section>
 
-        <section class="card">
+        <section class="card lg:col-start-2 lg:row-span-2 lg:row-start-1">
             <div class="card-head">
                 <h2>{{ t('clients.form.practice') }}</h2>
             </div>
             <div class="card-body">
                 <fieldset class="field">
                     <legend class="label">{{ t('clients.form.methods') }}</legend>
-                    <ul class="grid gap-x-6 gap-y-1 sm:grid-cols-2">
+                    <ul class="grid gap-x-6 gap-y-1 sm:grid-cols-2 lg:grid-cols-1">
                         <li v-for="method in visibleMethods" :key="method.id" class="flex items-center gap-2">
                             <label class="flex flex-1 items-center gap-2">
                                 <input
@@ -314,7 +322,7 @@ async function save() {
             </div>
         </section>
 
-        <div class="form-actions">
+        <div class="form-actions form-actions-sticky lg:col-span-2">
             <RouterLink
                 :to="clientId ? { name: 'clients.show', params: { id: clientId } } : { name: 'clients.index' }"
                 class="btn btn-ghost form-cancel"
