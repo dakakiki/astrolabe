@@ -46,6 +46,8 @@ class PracticeDeletionTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        // The deletion day is compared to the second: the clock must not tick on between the request and the check.
+        $this->freezeSecond();
 
         Storage::fake('attachments');
         Storage::fake('exports');
