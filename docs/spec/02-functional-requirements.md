@@ -122,6 +122,10 @@ Svaki red liste je jedan nizak red i svi su iste visine (oko 52 px), pa se na la
 
 Od 1024 px širine kartica „Practice“ (metode, oznake, privatne beleške) je bočna kolona od 320 px pored kartica „Person“ i „Birth data“, a metode su u njoj jedna ispod druge; forma je široka najviše 1200 px. Redosled polja za Tab ostaje Person, Birth data, Practice. Cancel i Save su u traci na dnu prozora dok se ne vidi kraj forme, pa su uvek na dohvat. Na laptopu (oko 1366 × 650) strana je visoka 1114 px umesto 1531, a na prvom ekranu su Person i cela kartica Practice. Telefon i tablet imaju jednu kolonu kao do sada, sa istom trakom na dnu.
 
+### Pregled profila klijenta na laptopu (11. 12. 2026)
+
+Na vrhu taba „Overview“, odmah ispod tabova, je traka od četiri pokazatelja, kao na dashboardu: „Consultations“ (ukupno i koliko je završeno), „Received“ (uplate minus povraćaji), „Outstanding“ (iznos i za koliko konsultacija) i „Last activity“ (relativno, sa datumom). Prva tri vode na tab Consultations, odnosno na uplate klijenta; „Last activity“ ne vodi nigde. Broj beleški i fajlova ostaje na tabovima, pa nekadašnja kartica „Summary“ više ne postoji. Desna kolona počinje onim što treba pred konsultaciju: privatne beleške, otvoreni zadaci, kontakt, klijentski portal i upravljanje klijentom. Na laptopu (oko 1366 × 650) novac i poslednja aktivnost su na prvom ekranu, a strana je visoka 1335 px umesto 1485. Na telefonu su pokazatelji dva po dva, od tableta u jednom redu.
+
 ### Brisanje klijenta (Faza 8b, implementirano)
 
 Kada klijent zatraži brisanje svojih podataka, vlasnik prakse na profilu bira „Delete permanently“ i upisuje puno ime klijenta (veličina slova i razmaci nisu bitni). Brisanje je odmah i nepovratno — za ostavljanje po strani postoji arhiva. Briše se: klijent, podaci rođenja, konsultacije, beleške, fajlovi (i sa diska), karte, termini, zadaci, stavke vremenske linije, veze sa drugim klijentima, povezane osobe koje postoje samo kroz njega (i zapis osobe koja je postala ovaj klijent) i raniji izvozi prakse (sadrže klijenta). **Uplate ostaju** kao iznos, valuta, dan i način, bez klijenta, svrhe, reference i napomene; na strani Payments su „Deleted client“, ulaze u zbirove i izvoz i mogu se samo ukloniti, ne i menjati. Audit log beleži brojeve, nikad ime. Član prakse koji nije vlasnik ne vidi ovu opciju (403).
@@ -491,7 +495,7 @@ Model je promenjen (odluka korisnika, 25. 9. 2026): status se ne vodi na uplati,
 - **Valute se ne mešaju ni ne preračunavaju:** uplate jedne konsultacije su u valuti njene cene (bez cene — u valuti prve uplate); cena ne može preći u drugu valutu ako uplate postoje; zbirovi se vode po valuti, valuta prakse prva.
 - **Strana Payments** (Business → Payments): primljeno ovog meseca, prošlog meseca i ove godine (uplate minus povraćaji) i ukupno dugovanje; tab „Received“ sa filterima (period, način, vrsta, pretraga po klijentu, referenci i napomeni), zbirom po valuti i izvozom u CSV (povraćaji kao negativni iznosi; tekst koji bi tabela protumačila kao formulu se neutrališe); tab „Waiting on payment“ — konsultacije koje duguju, najstarije prve; beleženje, izmena i uklanjanje uplate.
 - **Konsultacija:** polje cene u detaljima i kartica „Billing“ (cena, primljeno, vraćeno, preostalo, uplate sa izmenom i uklanjanjem, beleženje nove uplate sa predloženim preostalim iznosom). Lista konsultacija ima kolonu statusa naplate.
-- **Profil klijenta:** u pregledu „Received“ (ukupno) i „Outstanding“ (sa brojem konsultacija), sa vezom na njegove uplate.
+- **Profil klijenta:** u traci pokazatelja na vrhu pregleda „Received“ (ukupno, vodi na njegove uplate) i „Outstanding“ (sa brojem konsultacija, vodi na tab Consultations).
 - Svi članovi prakse vide i beleže uplate (kao konsultacije); finije dozvole dolaze sa timovima. Klijent ih ne vidi (dokument 09).
 
 Posle MVP-a: avansi, računi, paketi konsultacija i automatske potvrde. Naplata SaaS pretplate ide preko Freemius-a (do 25. 9. 2026 Paddle) i opisana je u dokumentu 07; ovde je reč isključivo o evidenciji naplate koju astrolog vodi prema svojim klijentima.
@@ -568,6 +572,8 @@ Dva nova pokazatelja — „Received in {mesec}“ (uplate minus povraćaji od p
 ### Raspored na laptopu (11. 12. 2026)
 
 Dashboard je podešen za laptop (dokument 06, „Pristupačnost i mobilna upotreba“). Šest pokazatelja je na telefonu i tabletu u pločicama (dve, pa tri u redu), a od 1024 px u jednoj niskoj traci sa tankim razdelnicima; kolone trake su široke koliko im treba tekst, pa i „Received in September“ staje u jedan red na 1280 px. Desna kolona (zadaci, nedavno aktivni klijenti) je 300 px, od 1536 px 340 px. Na laptopu (oko 1366 × 650 vidljivo) cela lista „Next up“ staje na prvi ekran.
+
+Pokazatelj koji vodi na sadržaj to i pokazuje: strelica desno od broja, tooltip koji kaže kuda vodi i, pod mišem ili u fokusu tastature, obojena pozadina, naziv i strelica. Pokazatelj bez veze nema ni strelicu ni promenu pod mišem. Isto važi za traku na profilu klijenta.
 
 ## Klijentski portal — Faza 9a, implementirano
 

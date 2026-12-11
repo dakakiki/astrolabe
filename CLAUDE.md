@@ -419,6 +419,9 @@ before starting a phase. The user communicates in Serbian.
   in the markup so the tab order stays Person, Birth data, Practice), and its Cancel / Save bar
   is `.form-actions-sticky`: it stays at the bottom of the window until the form's end is in
   view. Use that class on other long forms rather than a new bar (`tests/js/client-form.test.js`).
+- The profile's Overview opens with `.stat-strip.stat-strip-4` (consultations, received,
+  outstanding, last activity; notes and files keep their counts on the tabs), and its side
+  column leads with private notes and open tasks (`tests/js/client-profile.test.js`).
 
 ## Birth data
 
@@ -640,6 +643,9 @@ before starting a phase. The user communicates in Serbian.
 - Its six figures are one `.stat-strip` (components.css): tiles on a phone and a tablet, one low
   strip of six from 1024px with `repeat(6, auto)` columns, so a long label ("Received in
   September") keeps one line at 1280px. The side column is 300px, 340px from 1536px.
+- A figure in a `.stat-strip` that opens something is an `<a>` with `<AppIcon name="open"
+  class="stat-go" />` and a `v-tip` saying where it goes; only `a.stat` reacts to the pointer,
+  so a plain figure (a `div`) reads as a number, not a link. Same on the client profile.
 - Deadline wording lives in `resources/js/lib/tasks.js` (Vitest); the server's `due_state`
   decides overdue / today, the frontend only words it.
 

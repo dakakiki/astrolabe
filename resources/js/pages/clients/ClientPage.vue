@@ -175,6 +175,48 @@ const clientLocalTime = computed(() => {
     }
 });
 
+// The client's figures at the head of the Overview, one strip like the dashboard's: what is
+// worth seeing before scrolling on a laptop. Notes and files keep their counts on their tabs.
+const figures = computed(() => {
+    const stats = client.value?.stats ?? {};
+    const owed = stats.owed_consultations ?? 0;
+
+    return [
+        {
+            key: t('clients.profile.consultations'),
+            value: stats.consultations ?? 0,
+            detail: t('clients.profile.figures.completed', stats.completed_consultations ?? 0),
+            to: { query: tabQuery('consultations') },
+            tip: t('tips.clients.profile.figures.consultations'),
+        },
+        {
+            key: t('clients.profile.paid'),
+            value: money.formatList(stats.paid),
+            detail: t('clients.profile.figures.paidDetail'),
+            to: { name: 'payments.index', query: { client: client.value.id } },
+            tip: t('tips.clients.profile.figures.paid'),
+            money: true,
+        },
+        {
+            key: t('clients.profile.outstanding'),
+            value: owed ? money.formatList(stats.outstanding) : '—',
+            detail: t('clients.profile.figures.owed', owed),
+            to: { query: tabQuery('consultations') },
+            tip: t('tips.clients.profile.figures.outstanding'),
+            money: true,
+        },
+        {
+            key: t('clients.profile.lastActivity'),
+            value: formatRelative(client.value.last_activity_at, locale.value),
+            detail: client.value.last_activity_at
+                ? formatDate(client.value.last_activity_at.slice(0, 10), locale.value, 'medium')
+                : '',
+            to: null,
+            money: true,
+        },
+    ];
+});
+
 async function toggleArchive() {
     const archived = client.value.status === 'archived';
     const { data } = archived
@@ -259,189 +301,161 @@ function deleted() {
             </RouterLink>
         </nav>
 
-        <!-- Overview -->
-        <div v-if="tab === 'overview'" class="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
-            <ClientTimeline ref="timeline" :client-id="client.id" @open-tab="goToTab" />
+        <!-- Overview: the figures in one strip, then the timeline and a side column led by what
+             matters before a session (private notes, open tasks). -->
+        <template v-if="tab === 'overview'">
+            <div class="stat-strip stat-strip-4 mb-4">
+                <template v-for="figure in figures" :key="figure.key">
+                    <RouterLink v-if="figure.to" :to="figure.to" class="card stat block" replace v-tip="figure.tip">
+                        <AppIcon name="open" class="stat-go" />
+                        <div class="k">{{ figure.key }}</div>
+                        <div class="v" :class="{ 'text-xl': figure.money }">{{ figure.value }}</div>
+                        <div class="d">{{ figure.detail }}</div>
+                    </RouterLink>
+                    <div v-else class="card stat">
+                        <div class="k">{{ figure.key }}</div>
+                        <div class="v" :class="{ 'text-xl': figure.money }">{{ figure.value }}</div>
+                        <div class="d">{{ figure.detail }}</div>
+                    </div>
+                </template>
+            </div>
 
-            <div class="space-y-4">
-                <section class="card">
-                    <div class="card-head">
-                        <h2>{{ t('clients.profile.contact') }}</h2>
-                    </div>
-                    <dl class="card-body facts">
-                        <template v-if="client.email">
-                            <dt>{{ t('clients.form.email') }}</dt>
-                            <dd class="truncate">
-                                <a :href="`mailto:${client.email}`">{{ client.email }}</a>
-                            </dd>
-                        </template>
-                        <template v-if="client.phone">
-                            <dt>{{ t('clients.form.phone') }}</dt>
-                            <dd>
-                                <a :href="`tel:${client.phone}`">{{ client.phone }}</a>
-                            </dd>
-                        </template>
-                        <template v-if="client.country_code">
-                            <dt>{{ t('clients.form.country') }}</dt>
-                            <dd>{{ labels.country(client.country_code) }}</dd>
-                        </template>
-                        <template v-if="client.timezone">
-                            <dt>{{ t('clients.form.timezone') }}</dt>
-                            <dd>
-                                <span class="font-mono text-xs">{{ client.timezone }}</span>
-                                <span v-if="clientLocalTime" class="block text-xs text-ink-3">
-                                    {{ t('clients.profile.localTime') }}: {{ clientLocalTime }}
-                                </span>
-                            </dd>
-                        </template>
-                        <template v-if="client.preferred_locale">
-                            <dt>{{ t('clients.form.language') }}</dt>
-                            <dd>{{ labels.languageName(client.preferred_locale) }}</dd>
-                        </template>
-                        <dt>{{ t('clients.profile.created') }}</dt>
-                        <dd>{{ formatDate(client.created_at?.slice(0, 10), locale, 'medium') }}</dd>
-                    </dl>
-                </section>
+            <div class="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
+                <ClientTimeline ref="timeline" :client-id="client.id" @open-tab="goToTab" />
 
-                <ClientPortalCard
-                    :key="`${client.status}-${client.email}`"
-                    :client-id="client.id"
-                    :client-status="client.status"
-                />
-
-                <section class="card">
-                    <div class="card-head">
-                        <h2>{{ t('clients.profile.openTasks') }}</h2>
-                        <a href="#" class="right" @click.prevent="goToTab('tasks')">{{
-                            t('clients.profile.allTasks')
-                        }}</a>
-                    </div>
-                    <div class="card-body">
-                        <TaskList
-                            v-if="openTasks?.items.length"
-                            :tasks="openTasks.items"
-                            :show-client="false"
-                            :editable="false"
-                            @toggle="completeTask"
-                        />
-                        <p v-else-if="openTasks" class="text-sm text-ink-3">{{ t('tasks.emptyClient') }}</p>
-                        <p v-if="openTasks?.total > openTasks?.items.length" class="mt-2 text-xs">
-                            <a href="#" @click.prevent="goToTab('tasks')">{{
-                                t('dashboard.tasks.more', { count: openTasks.total - openTasks.items.length })
-                            }}</a>
-                        </p>
-                    </div>
-                </section>
-
-                <section class="card">
-                    <div class="card-head">
-                        <h2>{{ t('clients.profile.summary') }}</h2>
-                    </div>
-                    <dl class="card-body facts">
-                        <dt>{{ t('clients.profile.consultations') }}</dt>
-                        <dd>
-                            <a href="#" @click.prevent="goToTab('consultations')">{{
-                                t('clients.profile.consultationsCount', {
-                                    total: client.stats?.consultations ?? 0,
-                                    completed: client.stats?.completed_consultations ?? 0,
-                                })
-                            }}</a>
-                        </dd>
-                        <dt>{{ t('clients.profile.notesCount') }}</dt>
-                        <dd>
-                            <a href="#" @click.prevent="goToTab('notes')">{{ client.stats?.notes ?? 0 }}</a>
-                        </dd>
-                        <dt>{{ t('clients.profile.filesCount') }}</dt>
-                        <dd>
-                            <a href="#" @click.prevent="goToTab('files')">{{ client.stats?.files ?? 0 }}</a>
-                        </dd>
-                        <dt>{{ t('clients.profile.paid') }}</dt>
-                        <dd class="font-mono">
-                            <RouterLink
-                                :to="{ name: 'payments.index', query: { client: client.id } }"
-                                class="hover:underline"
-                                >{{ money.formatList(client.stats?.paid) }}</RouterLink
-                            >
-                        </dd>
-                        <dt>{{ t('clients.profile.outstanding') }}</dt>
-                        <dd>
-                            <span v-if="client.stats?.owed_consultations" class="font-mono">{{
-                                t(
-                                    'clients.profile.outstandingCount',
-                                    {
-                                        amount: money.formatList(client.stats.outstanding),
-                                        count: client.stats.owed_consultations,
-                                    },
-                                    client.stats.owed_consultations,
-                                )
-                            }}</span>
-                            <span v-else class="text-ink-3">{{ t('clients.profile.nothingOwed') }}</span>
-                        </dd>
-                        <dt>{{ t('clients.profile.lastActivity') }}</dt>
-                        <dd>{{ formatRelative(client.last_activity_at, locale) }}</dd>
-                    </dl>
-                </section>
-
-                <section class="card">
-                    <div class="card-head">
-                        <h2>{{ t('clients.profile.notes') }}</h2>
-                    </div>
-                    <div class="card-body">
-                        <p v-if="client.internal_notes" class="whitespace-pre-line">{{ client.internal_notes }}</p>
-                        <p v-else class="text-ink-3">{{ t('clients.profile.noNotes') }}</p>
-                    </div>
-                </section>
-
-                <section class="card">
-                    <div class="card-head">
-                        <h2>{{ t('clients.manage.title') }}</h2>
-                    </div>
-                    <div class="card-body manage-actions">
-                        <div>
-                            <RouterLink
-                                :to="{ name: 'clients.edit', params: { id: client.id } }"
-                                class="btn btn-sm"
-                                v-tip="t('tips.clients.manage.edit')"
-                                ><AppIcon name="edit" />{{ t('clients.manage.edit') }}</RouterLink
-                            >
-                            <p>{{ t('clients.manage.editHint') }}</p>
+                <div class="space-y-4">
+                    <section class="card">
+                        <div class="card-head">
+                            <h2>{{ t('clients.profile.notes') }}</h2>
                         </div>
-                        <div>
-                            <button
-                                type="button"
-                                class="btn btn-sm"
-                                @click="toggleArchive"
-                                v-tip="
-                                    client.status === 'archived' ? t('tips.clients.restore') : t('tips.clients.archive')
-                                "
-                            >
-                                <AppIcon :name="client.status === 'archived' ? 'unarchive' : 'archive'" />
-                                {{ client.status === 'archived' ? t('clients.restore') : t('clients.archive') }}
-                            </button>
-                            <p>
-                                {{
-                                    client.status === 'archived'
-                                        ? t('clients.manage.restoreHint')
-                                        : t('clients.manage.archiveHint')
-                                }}
+                        <div class="card-body">
+                            <p v-if="client.internal_notes" class="whitespace-pre-line">{{ client.internal_notes }}</p>
+                            <p v-else class="text-ink-3">{{ t('clients.profile.noNotes') }}</p>
+                        </div>
+                    </section>
+
+                    <section class="card">
+                        <div class="card-head">
+                            <h2>{{ t('clients.profile.openTasks') }}</h2>
+                            <a href="#" class="right" @click.prevent="goToTab('tasks')">{{
+                                t('clients.profile.allTasks')
+                            }}</a>
+                        </div>
+                        <div class="card-body">
+                            <TaskList
+                                v-if="openTasks?.items.length"
+                                :tasks="openTasks.items"
+                                :show-client="false"
+                                :editable="false"
+                                @toggle="completeTask"
+                            />
+                            <p v-else-if="openTasks" class="text-sm text-ink-3">{{ t('tasks.emptyClient') }}</p>
+                            <p v-if="openTasks?.total > openTasks?.items.length" class="mt-2 text-xs">
+                                <a href="#" @click.prevent="goToTab('tasks')">{{
+                                    t('dashboard.tasks.more', { count: openTasks.total - openTasks.items.length })
+                                }}</a>
                             </p>
                         </div>
-                        <div v-if="auth.isOwner" class="danger">
-                            <button
-                                type="button"
-                                class="btn btn-sm btn-danger"
-                                @click="deleteDialog.open()"
-                                v-tip="t('tips.clients.deletePermanently')"
-                            >
-                                <AppIcon name="delete" />
-                                {{ t('clients.deletePermanently') }}
-                            </button>
-                            <p>{{ t('clients.manage.deleteHint') }}</p>
+                    </section>
+
+                    <section class="card">
+                        <div class="card-head">
+                            <h2>{{ t('clients.profile.contact') }}</h2>
                         </div>
-                    </div>
-                </section>
+                        <dl class="card-body facts">
+                            <template v-if="client.email">
+                                <dt>{{ t('clients.form.email') }}</dt>
+                                <dd class="truncate">
+                                    <a :href="`mailto:${client.email}`">{{ client.email }}</a>
+                                </dd>
+                            </template>
+                            <template v-if="client.phone">
+                                <dt>{{ t('clients.form.phone') }}</dt>
+                                <dd>
+                                    <a :href="`tel:${client.phone}`">{{ client.phone }}</a>
+                                </dd>
+                            </template>
+                            <template v-if="client.country_code">
+                                <dt>{{ t('clients.form.country') }}</dt>
+                                <dd>{{ labels.country(client.country_code) }}</dd>
+                            </template>
+                            <template v-if="client.timezone">
+                                <dt>{{ t('clients.form.timezone') }}</dt>
+                                <dd>
+                                    <span class="font-mono text-xs">{{ client.timezone }}</span>
+                                    <span v-if="clientLocalTime" class="block text-xs text-ink-3">
+                                        {{ t('clients.profile.localTime') }}: {{ clientLocalTime }}
+                                    </span>
+                                </dd>
+                            </template>
+                            <template v-if="client.preferred_locale">
+                                <dt>{{ t('clients.form.language') }}</dt>
+                                <dd>{{ labels.languageName(client.preferred_locale) }}</dd>
+                            </template>
+                            <dt>{{ t('clients.profile.created') }}</dt>
+                            <dd>{{ formatDate(client.created_at?.slice(0, 10), locale, 'medium') }}</dd>
+                        </dl>
+                    </section>
+
+                    <ClientPortalCard
+                        :key="`${client.status}-${client.email}`"
+                        :client-id="client.id"
+                        :client-status="client.status"
+                    />
+
+                    <section class="card">
+                        <div class="card-head">
+                            <h2>{{ t('clients.manage.title') }}</h2>
+                        </div>
+                        <div class="card-body manage-actions">
+                            <div>
+                                <RouterLink
+                                    :to="{ name: 'clients.edit', params: { id: client.id } }"
+                                    class="btn btn-sm"
+                                    v-tip="t('tips.clients.manage.edit')"
+                                    ><AppIcon name="edit" />{{ t('clients.manage.edit') }}</RouterLink
+                                >
+                                <p>{{ t('clients.manage.editHint') }}</p>
+                            </div>
+                            <div>
+                                <button
+                                    type="button"
+                                    class="btn btn-sm"
+                                    @click="toggleArchive"
+                                    v-tip="
+                                        client.status === 'archived'
+                                            ? t('tips.clients.restore')
+                                            : t('tips.clients.archive')
+                                    "
+                                >
+                                    <AppIcon :name="client.status === 'archived' ? 'unarchive' : 'archive'" />
+                                    {{ client.status === 'archived' ? t('clients.restore') : t('clients.archive') }}
+                                </button>
+                                <p>
+                                    {{
+                                        client.status === 'archived'
+                                            ? t('clients.manage.restoreHint')
+                                            : t('clients.manage.archiveHint')
+                                    }}
+                                </p>
+                            </div>
+                            <div v-if="auth.isOwner" class="danger">
+                                <button
+                                    type="button"
+                                    class="btn btn-sm btn-danger"
+                                    @click="deleteDialog.open()"
+                                    v-tip="t('tips.clients.deletePermanently')"
+                                >
+                                    <AppIcon name="delete" />
+                                    {{ t('clients.deletePermanently') }}
+                                </button>
+                                <p>{{ t('clients.manage.deleteHint') }}</p>
+                            </div>
+                        </div>
+                    </section>
+                </div>
             </div>
-        </div>
+        </template>
 
         <!-- Birth data and chart -->
         <div v-else-if="tab === 'chart'" class="space-y-4">

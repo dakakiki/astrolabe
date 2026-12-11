@@ -660,6 +660,15 @@ Drugi ekran modula Clients (korisnik: „idemo dalje, forma klijenta“). Na 136
 - 02: „Klijenti“ — nov odeljak „Forma klijenta na laptopu“: „Practice“ kao bočna kolona od 320 px, forma do 1200 px, isti redosled za Tab, Cancel i Save u traci na dnu prozora; strana 1114 px umesto 1531.
 - Van specifikacije: `ClientFormPage.vue`, `components.css` (`.form-actions-sticky`, za sada samo na ovoj formi); test `tests/js/client-form.test.js`; STATUS, CLAUDE.md.
 
+## Interfejs prema laptopu: pregled profila klijenta (11. 12. 2026)
+
+Treći ekran modula Clients (korisnik: „idemo dalje, profil klijenta“). Na 1366 × 650 kartica „Summary“ (novac, poslednja aktivnost) bila je četvrta u desnoj koloni, ispod prvog ekrana. Predlog je odobren uz dopunu korisnika: „klijent neće znati da su to aktivni buttoni koji vode na određeni sadržaj. Da li možeš nekako da označiš kako bi znali da je klikabilno?“
+
+- 02: „Klijenti“ — nov odeljak „Pregled profila klijenta na laptopu“: traka od četiri pokazatelja ispod tabova, bez kartice „Summary“, nov redosled desne kolone; strana 1335 px umesto 1485.
+- 02: „Dashboard“ — pokazatelj sa vezom ima strelicu, tooltip i promenu pod mišem (i na dashboardu i na profilu).
+- 02: „Plaćanja“ — gde su „Received“ i „Outstanding“ na profilu i kuda vode.
+- Van specifikacije: `ClientPage.vue`, `DashboardPage.vue`, `components.css` (`.stat-strip-4`, `.stat-go`, hover samo na pokazatelju sa vezom), `en.json` (novi tekstovi pokazatelja i tooltipova, uklonjeni tekstovi kartice „Summary“); test `tests/js/client-profile.test.js`; STATUS, CLAUDE.md.
+
 ## Nedostaje dokument 08
 
 U poslatom materijalu nema dokumenta između 07 i 09. Ako postoji, treba ga uskladiti sa ovim izmenama — posebno ako se tiče notifikacija ili izveštaja.

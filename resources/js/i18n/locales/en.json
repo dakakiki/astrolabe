@@ -898,17 +898,16 @@
                 "tasks": "Tasks",
                 "related": "Related people"
             },
-            "summary": "Summary",
+            "figures": {
+                "completed": "none completed | one completed | {count} completed",
+                "paidDetail": "payments, less refunds",
+                "owed": "nothing owed | one consultation | {count} consultations"
+            },
             "consultations": "Consultations",
-            "consultationsCount": "{total} · {completed} completed",
-            "notesCount": "Notes",
-            "filesCount": "Files",
             "openTasks": "Open tasks",
             "allTasks": "All tasks",
             "paid": "Received",
-            "outstanding": "Outstanding",
-            "outstandingCount": "{amount} · one consultation | {amount} · {count} consultations",
-            "nothingOwed": "Nothing owed"
+            "outstanding": "Outstanding"
         },
         "missing": {
             "title": "Before a chart can be calculated:",
@@ -2814,7 +2813,12 @@
             "next": "Go to the next page",
             "previous": "Go to the previous page",
             "profile": {
-                "addBirth": "Enter the date, time and place of birth"
+                "addBirth": "Enter the date, time and place of birth",
+                "figures": {
+                    "consultations": "Show this client's consultations",
+                    "paid": "Show this client's payments",
+                    "outstanding": "Show this client's consultations and what is owed on them"
+                }
             },
             "restore": "Bring the client back to your lists",
             "archive": "Take the client off your lists — nothing is deleted"
@@ -2872,6 +2876,14 @@
             },
             "waiting": {
                 "record": "Record a payment for this consultation"
+            },
+            "stats": {
+                "today": "Open today in the calendar",
+                "week": "Open the next seven days in the calendar",
+                "tasks": "Open the task list",
+                "received": "Open the payments",
+                "outstanding": "Open the consultations waiting for payment",
+                "clients": "Open the client list"
             }
         },
         "editor": {

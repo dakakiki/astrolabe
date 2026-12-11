@@ -1930,8 +1930,42 @@
         gap: 12px;
     }
 
-    .stat-strip > .stat:hover {
+    .stat-strip > a.stat:hover {
         border-color: var(--brand-300);
+    }
+
+    /* A figure that opens something says so: an arrow on the right of its number, and on hover
+       the arrow and the label take the link colour. A plain figure (a div) has neither. */
+    .stat-strip > a.stat {
+        position: relative;
+    }
+
+    .stat-strip > a.stat .v {
+        padding-right: 22px;
+    }
+
+    .stat-strip > a.stat .stat-go {
+        position: absolute;
+        top: 50%;
+        right: 12px;
+        width: 15px;
+        height: 15px;
+        margin-top: -7px;
+        color: var(--ink-4);
+        transition:
+            color 0.15s,
+            transform 0.15s;
+    }
+
+    .stat-strip > a.stat:hover .stat-go,
+    .stat-strip > a.stat:focus-visible .stat-go {
+        color: var(--link);
+        transform: translateX(2px);
+    }
+
+    .stat-strip > a.stat:hover .k,
+    .stat-strip > a.stat:focus-visible .k {
+        color: var(--link);
     }
 
     @media (min-width: 40rem) {
@@ -1943,6 +1977,12 @@
     @media (min-width: 48rem) {
         .stat-strip {
             grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+    }
+    /* A strip of four (a client's figures): two by two on a phone, one row from a tablet up. */
+    @media (min-width: 48rem) {
+        .stat-strip.stat-strip-4 {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
         }
     }
 
@@ -1971,7 +2011,7 @@
             border-left: 1px solid var(--line-soft);
         }
 
-        .stat-strip > .stat:hover {
+        .stat-strip > a.stat:hover {
             background: var(--brand-050);
         }
 

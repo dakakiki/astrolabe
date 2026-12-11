@@ -113,12 +113,14 @@ const stats = computed(() => [
         value: counts.value.appointments_today,
         detail: t('dashboard.stats.todayDetail', counts.value.appointments_today ?? 0),
         to: { name: 'calendar', query: { view: 'day' } },
+        tip: t('tips.dashboard.stats.today'),
     },
     {
         key: t('dashboard.stats.week'),
         value: counts.value.appointments_upcoming,
         detail: t('dashboard.stats.weekDetail', counts.value.appointments_upcoming ?? 0),
         to: { name: 'calendar', query: { view: 'agenda' } },
+        tip: t('tips.dashboard.stats.week'),
     },
     {
         key: t('dashboard.stats.tasks'),
@@ -128,12 +130,14 @@ const stats = computed(() => [
             today: counts.value.tasks_today,
         }),
         to: { name: 'tasks.index' },
+        tip: t('tips.dashboard.stats.tasks'),
     },
     {
         key: t('dashboard.stats.received', { month: monthName.value }),
         value: money.formatList(board.value?.payments.received_this_month),
         detail: t('dashboard.stats.receivedDetail'),
         to: { name: 'payments.index' },
+        tip: t('tips.dashboard.stats.received'),
         money: true,
     },
     {
@@ -145,6 +149,7 @@ const stats = computed(() => [
             board.value?.payments.outstanding.count ?? 0,
         ),
         to: { name: 'payments.index', query: { view: 'waiting' } },
+        tip: t('tips.dashboard.stats.outstanding'),
         money: true,
     },
     {
@@ -156,6 +161,7 @@ const stats = computed(() => [
             counts.value.clients_new_this_month ?? 0,
         ),
         to: { name: 'clients.index' },
+        tip: t('tips.dashboard.stats.clients'),
     },
 ]);
 
@@ -404,7 +410,8 @@ const steps = computed(() => [
 
     <template v-if="board">
         <div class="stat-strip mb-4">
-            <RouterLink v-for="stat in stats" :key="stat.key" :to="stat.to" class="card stat block">
+            <RouterLink v-for="stat in stats" :key="stat.key" :to="stat.to" class="card stat block" v-tip="stat.tip">
+                <AppIcon name="open" class="stat-go" />
                 <div class="k">{{ stat.key }}</div>
                 <div class="v" :class="{ 'text-xl': stat.money }">{{ stat.value }}</div>
                 <div class="d">{{ stat.detail }}</div>
