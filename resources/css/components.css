@@ -2340,6 +2340,169 @@
         }
     }
 
+    /* The client profile's chart (NatalChart split): from 1024px the wheel's card is a column of its
+       own, kept in view under the top bar while the tables beside it scroll, and the wheel is no
+       taller than the window leaves room for, so the whole card shows on a laptop. */
+    @media (min-width: 64rem) {
+        .chart-side {
+            grid-column: 1;
+            grid-row: 1 / span 2;
+            align-self: start;
+            position: sticky;
+            top: 64px;
+        }
+
+        .wheel-wrap.is-side .wheel {
+            max-width: min(600px, max(340px, calc(100vh - 210px)));
+        }
+    }
+
+    /* The wheel's "enlarge" button, in the corner the round wheel leaves free. */
+    .wheel-enlarge {
+        position: absolute;
+        top: 0;
+        right: 0;
+        z-index: 1;
+        background: var(--surface);
+    }
+
+    .wheel-enlarge:hover,
+    .wheel-enlarge:focus-visible {
+        color: var(--link);
+        border-color: var(--brand-300);
+    }
+
+    /* The enlarged wheel (ChartZoomDialog): as large as the window allows. On a narrow or tall
+       screen the title and buttons go above the wheel, the legend and positions below it, and the
+       dialog scrolls. On a wide one the wheel takes the whole height on the left, the title and
+       legend in the corners the round wheel leaves free, and the positions stand on the right
+       under the buttons, in tighter rows so a laptop shows them all. */
+    .dialog.chart-zoom {
+        width: calc(100vw - 16px);
+        max-width: none;
+        height: calc(100vh - 16px);
+        max-height: none;
+        overflow: hidden;
+    }
+
+    .chart-zoom-stage {
+        position: relative;
+        outline: none;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-areas:
+            'title actions'
+            'wheel wheel'
+            'legend legend'
+            'side side';
+        align-content: start;
+        gap: 8px 12px;
+        height: 100%;
+        overflow-y: auto;
+        padding: 12px 16px;
+        background: var(--surface);
+        color: var(--ink);
+    }
+
+    .chart-zoom-title {
+        grid-area: title;
+        align-self: center;
+        font-size: 0.9375rem;
+        font-weight: 600;
+    }
+
+    .chart-zoom-actions {
+        grid-area: actions;
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+    }
+
+    .chart-zoom-wheel {
+        grid-area: wheel;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .chart-zoom-wheel .wheel {
+        width: min(100%, calc(100vh - 140px));
+        height: auto;
+        margin: 0;
+    }
+
+    .chart-zoom-legend {
+        grid-area: legend;
+    }
+
+    .chart-zoom-side {
+        grid-area: side;
+    }
+
+    .chart-zoom-side table.data td,
+    .chart-zoom-side table.data th {
+        padding: 4px 10px;
+    }
+
+    @media (min-width: 64rem) and (min-aspect-ratio: 4/3) {
+        .chart-zoom-stage {
+            grid-template-rows: auto minmax(0, 1fr);
+            grid-template-areas:
+                'wheel actions'
+                'wheel side';
+            align-content: stretch;
+            row-gap: 0;
+            overflow: hidden;
+        }
+
+        .chart-zoom-stage:not(.has-side) {
+            grid-template-areas:
+                'wheel actions'
+                'wheel .';
+        }
+
+        .chart-zoom-wheel .wheel {
+            width: auto;
+            height: 100%;
+            max-width: 100%;
+        }
+
+        .chart-zoom-title {
+            position: absolute;
+            top: 16px;
+            left: 20px;
+            max-width: 22%;
+        }
+
+        .chart-zoom-legend {
+            position: absolute;
+            bottom: 16px;
+            left: 20px;
+        }
+
+        .chart-zoom-legend .legend {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 6px;
+        }
+
+        /* Rows the stage's height holds: the wheel and the table shrink into them. */
+        .chart-zoom-wheel,
+        .chart-zoom-side {
+            min-height: 0;
+        }
+
+        .chart-zoom-side {
+            margin-top: 16px;
+            overflow-y: auto;
+        }
+
+        .chart-zoom-side table.data th {
+            padding-top: 0;
+            padding-bottom: 6px;
+        }
+    }
+
     /* A faint glow of the night sky behind the wheel; off in the day theme. */
     .wheel-wrap::before {
         content: '';

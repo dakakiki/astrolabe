@@ -3,9 +3,11 @@ import { computed, onMounted, ref, useId, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 import AppAccordion from '@/components/AppAccordion.vue';
+import AppIcon from '@/components/AppIcon.vue';
 import AspectsTable from '@/components/AspectsTable.vue';
 import ChartPdfButton from '@/components/ChartPdfButton.vue';
 import ChartWheel from '@/components/ChartWheel.vue';
+import ChartZoomDialog from '@/components/ChartZoomDialog.vue';
 import HouseCuspsTable from '@/components/HouseCuspsTable.vue';
 import PositionsTable from '@/components/PositionsTable.vue';
 import { useLabels } from '@/composables/useLabels';
@@ -29,6 +31,12 @@ import { useReferenceStore } from '@/stores/reference';
  * With `selectable`, the house system can be changed; the parent loads the
  * chart in the chosen system. With `pdf` (the chart's PDF endpoint) the card
  * offers the chart as a PDF, in the system shown.
+ * With `split` (the client profile), from 1024px the wheel is a column of its own that stays in
+ * view while the other column scrolls: the page's `lead` slot (its birth data), the notices and
+ * the tables, so pointing at a row lights the wheel beside it. The wheel is sized to the window
+ * height there, and what produced the chart moves under the tables.
+ * Every wheel has an "enlarge" button in its corner: the same wheel, as large as the window
+ * allows, in ChartZoomDialog.
  */
 const props = defineProps({
     chart: { type: Object, required: true },
@@ -38,11 +46,14 @@ const props = defineProps({
     selectable: { type: Boolean, default: false },
     busy: { type: Boolean, default: false },
     pdf: { type: String, default: '' },
+    split: { type: Boolean, default: false },
 });
 
 const emit = defineEmits(['house-system']);
 
 const stuck = computed(() => props.compact && props.sticky);
+
+const zoom = ref(null);
 
 const { t, locale } = useI18n();
 const labels = useLabels();
@@ -126,14 +137,39 @@ const legend = computed(() => {
 });
 
 const aspectCount = computed(() => props.chart.aspects?.length ?? 0);
+
+// What produced the chart (docs/spec/02), under the wheel or, split, under the tables.
+const engineNote = computed(() => {
+    const chart = props.chart;
+    const engine = t('chart.engine', { engine: chart.engine.name, version: chart.engine.version });
+
+    return [
+        zodiac.value,
+        houses.value ? labels.houseSystem(houses.value.system) : null,
+        ephemerisFiles.value ? `${engine} (${ephemerisFiles.value})` : engine,
+        t('chart.tzdata', { version: chart.engine.tzdata }),
+        t('chart.julianDay', { value: chart.julian_day_ut.toFixed(5) }),
+        t('chart.calculated', { when: formatRelative(chart.calculated_at, locale.value) }),
+    ].filter(Boolean);
+});
 </script>
 
 <template>
-    <div class="space-y-4">
-        <div v-for="([tone, text], i) in notices" :key="i" class="notice" :class="tone" role="note">{{ text }}</div>
+    <div :class="split ? 'grid grid-cols-1 items-start gap-4 lg:grid-cols-2' : 'space-y-4'">
+        <div v-if="split" class="space-y-4 lg:col-start-2 lg:row-start-1">
+            <slot name="lead" />
+            <div v-for="([tone, text], i) in notices" :key="i" class="notice" :class="tone" role="note">
+                {{ text }}
+            </div>
+        </div>
+        <template v-else>
+            <div v-for="([tone, text], i) in notices" :key="i" class="notice" :class="tone" role="note">
+                {{ text }}
+            </div>
+        </template>
 
         <!-- Wheel -->
-        <section :class="stuck ? 'contents' : { card: !compact }">
+        <section :class="stuck ? 'contents' : { card: !compact, 'chart-side': split }">
             <div v-if="!compact" class="card-head flex-wrap gap-y-2">
                 <h2>{{ t('chart.title') }}</h2>
                 <span class="right flex flex-wrap items-center gap-2">
@@ -164,7 +200,7 @@ const aspectCount = computed(() => props.chart.aspects?.length ?? 0);
             </div>
 
             <div :class="stuck ? 'contents' : { 'card-body': !compact }">
-                <div class="wheel-wrap" :class="{ 'opacity-60': busy, 'is-stuck': stuck }">
+                <div class="wheel-wrap" :class="{ 'opacity-60': busy, 'is-stuck': stuck, 'is-side': split }">
                     <ChartWheel
                         :chart="chart"
                         :name="name"
@@ -172,6 +208,15 @@ const aspectCount = computed(() => props.chart.aspects?.length ?? 0);
                         :focus="pointed"
                         @point="pointed = $event"
                     />
+                    <button
+                        type="button"
+                        class="icon-btn wheel-enlarge"
+                        :aria-label="t('chart.zoom.open')"
+                        v-tip="t('tips.chartZoom.open')"
+                        @click="zoom.open()"
+                    >
+                        <AppIcon name="enlarge" />
+                    </button>
                 </div>
 
                 <div
@@ -188,16 +233,8 @@ const aspectCount = computed(() => props.chart.aspects?.length ?? 0);
                 </div>
             </div>
 
-            <div class="engine-note" :class="{ 'border-t-0! px-0!': compact, 'mb-4': stuck }">
-                <span>{{ zodiac }}</span>
-                <span v-if="houses">{{ labels.houseSystem(houses.system) }}</span>
-                <span
-                    >{{ t('chart.engine', { engine: chart.engine.name, version: chart.engine.version })
-                    }}<template v-if="ephemerisFiles"> ({{ ephemerisFiles }})</template></span
-                >
-                <span>{{ t('chart.tzdata', { version: chart.engine.tzdata }) }}</span>
-                <span>{{ t('chart.julianDay', { value: chart.julian_day_ut.toFixed(5) }) }}</span>
-                <span>{{ t('chart.calculated', { when: formatRelative(chart.calculated_at, locale) }) }}</span>
+            <div v-if="!split" class="engine-note" :class="{ 'border-t-0! px-0!': compact, 'mb-4': stuck }">
+                <span v-for="part in engineNote" :key="part">{{ part }}</span>
             </div>
         </section>
 
@@ -224,7 +261,12 @@ const aspectCount = computed(() => props.chart.aspects?.length ?? 0);
         </template>
 
         <!-- Client profile: positions and cusps beside the aspects -->
-        <div v-else class="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
+        <div
+            v-else
+            :class="
+                split ? 'space-y-4 lg:col-start-2 lg:row-start-2' : 'grid grid-cols-1 items-start gap-4 lg:grid-cols-2'
+            "
+        >
             <div class="space-y-4">
                 <section class="card">
                     <div class="card-head">
@@ -264,6 +306,25 @@ const aspectCount = computed(() => props.chart.aspects?.length ?? 0);
                 </div>
                 <p class="engine-note font-sans!">{{ t('chart.aspects.orbsHint') }}</p>
             </section>
+
+            <div v-if="split" class="engine-note border-t-0! px-0!">
+                <span v-for="part in engineNote" :key="part">{{ part }}</span>
+            </div>
         </div>
+
+        <ChartZoomDialog ref="zoom" :title="name ? t('chart.zoom.title', { name }) : t('chart.title')">
+            <ChartWheel :chart="chart" :name="name" :focus="pointed" @point="pointed = $event" />
+            <template v-if="legend.length" #legend>
+                <div class="legend" :aria-label="t('chart.aspects.legend')" role="group">
+                    <span v-for="type in legend" :key="type" :class="`asp-${type}`">
+                        <svg viewBox="0 0 20 4" aria-hidden="true"><line x1="0" y1="2" x2="20" y2="2" /></svg>
+                        {{ t(`aspectTypes.${type}`) }}
+                    </span>
+                </div>
+            </template>
+            <template #side>
+                <PositionsTable :chart="chart" ring="inner" wheel-houses :pointed="pointed" @point="pointed = $event" />
+            </template>
+        </ChartZoomDialog>
     </div>
 </template>

@@ -669,6 +669,14 @@ Treći ekran modula Clients (korisnik: „idemo dalje, profil klijenta“). Na 1
 - 02: „Plaćanja“ — gde su „Received“ i „Outstanding“ na profilu i kuda vode.
 - Van specifikacije: `ClientPage.vue`, `DashboardPage.vue`, `components.css` (`.stat-strip-4`, `.stat-go`, hover samo na pokazatelju sa vezom), `en.json` (novi tekstovi pokazatelja i tooltipova, uklonjeni tekstovi kartice „Summary“); test `tests/js/client-profile.test.js`; STATUS, CLAUDE.md.
 
+## Interfejs prema laptopu: tab karte i uvećan točak (11. 12. 2026)
+
+Četvrti ekran modula Clients. Na 1366 × 650 točak je počinjao na 633 px, ispod podataka rođenja, a tabele su bile ispod točka, pa se pri pokazivanju reda nije videlo šta se na točku istaklo. Korisnik je predložio uvećan prikaz točka, a zatim i tabelu pozicija u njemu.
+
+- 02: „Klijenti“ — nov odeljak „Tab ‚Birth data & chart‘ na laptopu“: točak levo, ispod gornje trake, a desno podaci rođenja, napomene, tabele i čime je karta izračunata; veličina točka prati visinu prozora. Uvećan točak u prozoru preko strane, sa legendom, tabelom pozicija i „Full screen“.
+- 11: „Prikaz“ natalne karte — raspored na profilu i dugme za uvećan prikaz.
+- Van specifikacije: `NatalChart.vue` (`split`, slot `lead`, dugme za uvećanje), nova komponenta `ChartZoomDialog.vue`, `ClientPage.vue`, `lib/tooltip.js` (oblačić u otvorenom prozoru i u celom ekranu), `lib/icons.js` (`enlarge`, `fullScreen`, `exitFullScreen`), `components.css`, `en.json`; test `tests/js/natal-chart-laptop.test.js`; STATUS, CLAUDE.md.
+
 ## Nedostaje dokument 08
 
 U poslatom materijalu nema dokumenta između 07 i 09. Ako postoji, treba ga uskladiti sa ovim izmenama — posebno ako se tiče notifikacija ili izveštaja.

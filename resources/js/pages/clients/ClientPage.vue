@@ -457,32 +457,38 @@ function deleted() {
             </div>
         </template>
 
-        <!-- Birth data and chart -->
+        <!-- Birth data and chart: on a laptop the wheel beside the birth data and the tables -->
         <div v-else-if="tab === 'chart'" class="space-y-4">
-            <BirthDetailsCard :birth="birth" :edit-to="{ name: 'clients.edit', params: { id: client.id } }" />
-
             <NatalChart
                 v-if="chart"
                 :chart="chart"
                 :name="client.full_name"
                 selectable
+                split
                 :busy="switchingHouses"
                 :pdf="`/clients/${client.id}/chart/pdf`"
                 @house-system="changeHouseSystem"
-            />
-            <section v-else-if="chartState !== 'idle'" class="card">
-                <div class="card-head">
-                    <h2>{{ t('chart.title') }}</h2>
-                </div>
-                <div class="card-body">
-                    <p v-if="chartState === 'loading'" class="text-ink-3" role="status">
-                        {{ t('chart.loading') }}
-                    </p>
-                    <div v-else-if="chartState === 'failed'" class="notice n-warn" role="alert">
-                        {{ t('chart.unavailable') }}
+            >
+                <template #lead>
+                    <BirthDetailsCard :birth="birth" :edit-to="{ name: 'clients.edit', params: { id: client.id } }" />
+                </template>
+            </NatalChart>
+            <template v-else>
+                <BirthDetailsCard :birth="birth" :edit-to="{ name: 'clients.edit', params: { id: client.id } }" />
+                <section v-if="chartState !== 'idle'" class="card">
+                    <div class="card-head">
+                        <h2>{{ t('chart.title') }}</h2>
                     </div>
-                </div>
-            </section>
+                    <div class="card-body">
+                        <p v-if="chartState === 'loading'" class="text-ink-3" role="status">
+                            {{ t('chart.loading') }}
+                        </p>
+                        <div v-else-if="chartState === 'failed'" class="notice n-warn" role="alert">
+                            {{ t('chart.unavailable') }}
+                        </div>
+                    </div>
+                </section>
+            </template>
         </div>
 
         <!-- Transits -->

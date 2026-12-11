@@ -422,6 +422,16 @@ before starting a phase. The user communicates in Serbian.
 - The profile's Overview opens with `.stat-strip.stat-strip-4` (consultations, received,
   outstanding, last activity; notes and files keep their counts on the tabs), and its side
   column leads with private notes and open tasks (`tests/js/client-profile.test.js`).
+- The profile's chart tab uses `NatalChart` with `split`: from 1024px the wheel card is a sticky
+  left column (`.chart-side`, wheel sized to the window height) and the birth data (`#lead`
+  slot), notices, tables and engine note stand on the right. The related person's page keeps the
+  one-column layout until it is reworked (`tests/js/natal-chart-laptop.test.js`).
+- Every natal wheel has an "enlarge" icon button in its corner that opens `ChartZoomDialog`: the
+  wheel as large as the window allows, the legend in a corner, the positions table in `#side`
+  (beside the wheel on a wide screen, below on a narrow one) and "Full screen" on the stage
+  inside the dialog. Reuse it for the transit and synastry wheels. Tooltips inside a modal
+  `<dialog>` or a full-screen element move into it (`lib/tooltip.js`); otherwise they would show
+  behind the top layer.
 
 ## Birth data
 

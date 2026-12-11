@@ -1045,6 +1045,13 @@
             "house": "house {house}",
             "range": "between {from} and {to}",
             "aspects": "No aspects | One aspect, listed in the aspects table | {count} aspects, listed in the aspects table"
+        },
+        "zoom": {
+            "open": "Enlarge the wheel",
+            "title": "{name} · natal chart",
+            "fullScreen": "Full screen",
+            "exitFullScreen": "Exit full screen",
+            "close": "Close"
         }
     },
     "chartPdf": {
@@ -3071,6 +3078,12 @@
         },
         "announcements": {
             "close": "Close it — it will not show again for you"
+        },
+        "chartZoom": {
+            "open": "Show the wheel as large as the window allows",
+            "fullScreen": "Give the wheel the whole screen, browser bars too",
+            "exitFullScreen": "Back to the window",
+            "close": "Close the enlarged wheel (Esc)"
         }
     },
     "announcements": {

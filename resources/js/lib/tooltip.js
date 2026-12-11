@@ -7,6 +7,9 @@
  *
  * The same bubble also serves things that are not buttons and say their own words at once:
  * `showTooltip(el, text)` / `hideTooltip(el)` (the points of the chart wheel).
+ *
+ * A modal <dialog> and a full-screen element sit in the top layer, above <body>: there the
+ * bubble moves inside the one that holds the element, or it would show behind it.
  */
 
 const DELAY = 300;
@@ -55,11 +58,23 @@ function element() {
     return bubble;
 }
 
+// Where the bubble belongs for this element: the full-screen element or open modal dialog that
+// holds it (both drawn above <body>), else <body>.
+function host(el) {
+    try {
+        return el.closest(':fullscreen') ?? el.closest('dialog[open]') ?? document.body;
+    } catch {
+        return el.closest('dialog[open]') ?? document.body;
+    }
+}
+
 function open(el, text) {
     clearTimeout(timer);
     if (!text || !el.isConnected) return;
 
     const tip = element();
+    const parent = host(el);
+    if (tip.parentElement !== parent) parent.appendChild(tip);
     tip.textContent = text;
     tip.hidden = false;
     tip.dataset.side = 'top';
