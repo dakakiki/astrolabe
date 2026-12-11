@@ -700,6 +700,14 @@ Korisnik je primetio da se posle klika na „Now“ u tranzitima naslov kartice 
 - 11: „Prikaz“ natalne karte, tranzita i sinastrije — raspored kod povezane osobe, tranziti od 1280 px, uvećan točak sinastrije.
 - Van specifikacije: `SynastryPanel.vue`, `TransitsPanel.vue` (`xl`), `ChartZoomDialog.vue` (drugi red naslova običnim slovima), `RelatedPersonPage.vue`, `RelatedPersonFormPage.vue`, `components.css` (`.wheel-column`, `.wheel-stick` umesto klasa samo za tranzite), `en.json`; testovi `tests/js/synastry-laptop.test.js`, `tests/js/related-person-laptop.test.js`, `tests/js/transits-laptop.test.js`, `tests/js/natal-chart-laptop.test.js`; STATUS, CLAUDE.md.
 
+## Interfejs prema laptopu: konsultacije (11. 12. 2026)
+
+Modul Consultations. Na 1280 px lista konsultacija se pomerala u stranu. Konsultacija sa priloženom kartom imala je kartu u koloni pored forme, sa tabelama jednu ispod druge; korisnik je predložio da karta ima svoj tab, a forme imaju svoju najveću širinu i nikad ne zauzimaju celu širinu.
+
+- 02: „Konsultacije“ — nov odeljak „Konsultacije na laptopu“: lista u dva reda sa „+N“ za metode; tabovi Details, Chart, Notes, Files & links, Follow-ups, Billing; Details do 896 px sa brisanjem ispod i trakom Cancel / Save na dnu prozora; Notes i Follow-ups kao kod klijenta. U odeljku o tabu karte isti raspored ima i tab „Chart“ konsultacije.
+- 11: „Prikaz“ natalne karte — tab „Chart“ na konsultaciji umesto karte u jednoj koloni.
+- Van specifikacije: `ConsultationsTable.vue`, `ConsultationPage.vue`, nova komponenta `ConsultationChartCard.vue`, `NotesPanel.vue` (bez `compact`), `TasksPanel.vue`, `AttachmentsPanel.vue`, `components.css`, `en.json`; testovi `tests/js/consultations-laptop.test.js`, `tests/js/natal-chart-laptop.test.js`, `tests/js/subscription.test.js`; STATUS, CLAUDE.md.
+
 ## Nedostaje dokument 08
 
 U poslatom materijalu nema dokumenta između 07 i 09. Ako postoji, treba ga uskladiti sa ovim izmenama — posebno ako se tiče notifikacija ili izveštaja.

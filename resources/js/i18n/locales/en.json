@@ -1119,6 +1119,7 @@
             "nextSteps": "Conclusions and next steps",
             "create": "Record consultation",
             "save": "Save changes",
+            "cancel": "Cancel",
             "delete": "Delete consultation",
             "deleteHint": "Deletes the consultation and the files attached to it. Notes linked to it stay with the client.",
             "service": "Service",
@@ -1147,6 +1148,7 @@
         "notes": "Notes on this consultation",
         "tabs": {
             "details": "Details",
+            "chart": "Chart",
             "notes": "Notes",
             "files": "Files & links",
             "followUps": "Follow-ups",
@@ -1951,7 +1953,7 @@
         "payments": "Payments",
         "noPayments": "Nothing received yet.",
         "deposit": "deposit",
-        "feeHint": "Set the fee in the details on the left."
+        "feeHint": "The fee is set on the Details tab."
     },
     "subscription": {
         "open": "Plan & billing",
@@ -2854,6 +2856,7 @@
             },
             "form": {
                 "delete": "Delete this consultation",
+                "cancel": "Go back without saving",
                 "save": "Save the changes to this consultation",
                 "create": "Save the new consultation"
             },

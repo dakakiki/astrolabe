@@ -28,6 +28,19 @@ const date = (consultation) =>
     formatDateTime(consultation.starts_at, locale.value, auth.user?.timezone, { dateStyle: 'medium' });
 const time = (consultation) =>
     formatDateTime(consultation.starts_at, locale.value, auth.user?.timezone, { timeStyle: 'short' });
+
+// Two lines per row on a laptop, as the client list: the title, then the length, the service
+// (when the title is not the service) and the topics, cut with "…"; the first method with "+N"
+// for the others, which their tooltip names.
+const details = (consultation) =>
+    [
+        consultation.duration_minutes ? t('consultations.minutes', { n: consultation.duration_minutes }) : null,
+        consultation.title && consultation.service ? consultation.service.name : null,
+        consultation.topics,
+    ]
+        .filter(Boolean)
+        .join(' · ');
+const methodsOf = (consultation) => (consultation.methods ?? []).map((method) => labels.method(method));
 </script>
 
 <template>
@@ -57,33 +70,32 @@ const time = (consultation) =>
                         <span class="ini" aria-hidden="true">{{ initials(consultation.client.full_name) }}</span>
                         <RouterLink
                             :to="{ name: 'clients.show', params: { id: consultation.client.id } }"
-                            class="nm hover:underline"
+                            class="nm block max-w-40 min-w-0 truncate hover:underline"
                             @click.stop
                             >{{ consultation.client.full_name }}</RouterLink
                         >
                     </div>
                 </td>
-                <td class="max-w-80">
-                    <span
-                        v-if="consultation.service"
-                        class="mr-1.5 inline-block size-2 rounded-sm"
-                        :class="serviceColorClass(consultation.service.color)"
-                        :title="consultation.service.name"
-                    />
-                    <RouterLink
-                        :to="{ name: 'consultations.show', params: { id: consultation.id } }"
-                        class="font-medium text-ink hover:underline"
-                        @click.stop
-                        >{{
-                            consultation.title || consultation.service?.name || t('consultations.untitled')
-                        }}</RouterLink
-                    >
-                    <div v-if="consultation.title && consultation.service" class="text-xs text-ink-3">
-                        {{ consultation.service.name }}
+                <!-- Whatever width the other columns leave, at least 12rem; the lines are cut to it -->
+                <td class="w-full max-w-0 min-w-48">
+                    <div class="truncate">
+                        <span
+                            v-if="consultation.service"
+                            class="mr-1.5 inline-block size-2 rounded-sm"
+                            :class="serviceColorClass(consultation.service.color)"
+                            :title="consultation.service.name"
+                        />
+                        <RouterLink
+                            :to="{ name: 'consultations.show', params: { id: consultation.id } }"
+                            class="font-medium text-ink hover:underline"
+                            @click.stop
+                            >{{
+                                consultation.title || consultation.service?.name || t('consultations.untitled')
+                            }}</RouterLink
+                        >
                     </div>
-                    <div v-if="consultation.topics" class="truncate text-xs text-ink-3">{{ consultation.topics }}</div>
-                    <div v-if="consultation.duration_minutes" class="text-xs text-ink-4">
-                        {{ t('consultations.minutes', { n: consultation.duration_minutes }) }}
+                    <div v-if="details(consultation)" class="truncate text-xs text-ink-3">
+                        {{ details(consultation) }}
                     </div>
                 </td>
                 <td><ConsultationStatusBadge :status="consultation.status" /></td>
@@ -98,12 +110,20 @@ const time = (consultation) =>
                     </div>
                     <span v-if="!consultation.billing?.status" class="text-ink-4">—</span>
                 </td>
-                <td>
-                    <div class="flex flex-wrap gap-1">
-                        <span v-for="method in consultation.methods" :key="method.id" class="method-pill">{{
-                            labels.method(method)
+                <td class="whitespace-nowrap">
+                    <template v-if="consultation.methods?.length">
+                        <span class="sr-only">{{ methodsOf(consultation).join(', ') }}</span>
+                        <span class="method-pill max-w-40 truncate align-middle" aria-hidden="true">{{
+                            methodsOf(consultation)[0]
                         }}</span>
-                    </div>
+                        <span
+                            v-if="consultation.methods.length > 1"
+                            class="method-pill ml-1 align-middle"
+                            aria-hidden="true"
+                            v-tip="methodsOf(consultation).slice(1).join(', ')"
+                            >+{{ consultation.methods.length - 1 }}</span
+                        >
+                    </template>
                 </td>
                 <td>
                     <span v-if="consultation.has_chart" class="badge b-plain b-info">{{

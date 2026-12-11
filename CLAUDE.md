@@ -21,7 +21,8 @@ before starting a phase. The user communicates in Serbian.
 - Lay pages out for a laptop first (docs/spec/06): about 1366 × 650 px visible in the browser,
   checked also at 1280 × 600 and 1536 × 750; a desktop is the less common case. Height is
   the limit — what the page is for should start in the first screen. Phone and tablet keep
-  working as before.
+  working as before. A form is never wider than `max-w-4xl` (896px), or the client form's
+  1200px with its side column; it never spans the page (the user).
 - Font sizes are in rem, never px (components.css and `text-[…rem]` in templates): the root
   steps up on a wide screen (106.25 % from 1600px, 112.5 % from 1920px, 118.75 % from 2400px,
   app.css), so type grows on a desktop and a laptop keeps 14px. The sidebar is 14.5rem and
@@ -45,15 +46,15 @@ before starting a phase. The user communicates in Serbian.
   (a consultation, a related person, a service, a client), `btn-ghost … text-danger` for a row in
   a list (a note, a task, a file, a payment). Deleting the record on screen is not in the page
   header: it sits at the end of the page (client: "Manage client", related person: "Manage person"
-  card; consultation: a card under the chart) with one line on what it removes. The consultation saves only from under its form. `forms.test.js` checks the icons `delete` and
+  card; consultation: a card under its form on the Details tab) with one line on what it removes. The consultation saves only from under its form. `forms.test.js` checks the icons `delete` and
   `unlink`.
 - A section that folds away is `<AppAccordion>` (`#title` slot + content): a `<details
   class="accordion">` with the arrow on the right and the brand tint when open; it slides open
   and shut with a Web Animation of the content's height (CSS `::details-content` did not slide
   shut in Chromium), not at all with reduced motion.
 - Page tabs are `<nav class="tabs">` with RouterLinks on `?tab=` (`aria-current="page"`), as on the
-  client profile and a consultation (Details · Notes · Files & links · Follow-ups · Billing, the
-  chart beside them). The router keeps the scroll position when only `?tab=` changes.
+  client profile and a consultation (Details · Chart · Notes · Files & links · Follow-ups ·
+  Billing). The router keeps the scroll position when only `?tab=` changes.
 
 ## Multi-tenancy
 
@@ -445,6 +446,13 @@ before starting a phase. The user communicates in Serbian.
   Transits): the Overview's side column (340px) holds the contact and "Manage person". Its form,
   for a new person, has the Relationship card as a 320px side column and the sticky Cancel /
   Save bar, as the client form (`tests/js/related-person-laptop.test.js`).
+- The consultations list (`ConsultationsTable`, also the client's Consultations tab) keeps a
+  consultation in two lines (the title; duration · service · topics) and its first method with
+  "+N", so it needs no sideways scroll at 1280px. A consultation's Details tab is `max-w-4xl`,
+  deleting under it, with the sticky Cancel / Save bar (Cancel to the client's Consultations
+  tab, or to all consultations); the attached chart has a Chart tab of its own (`NatalChart`
+  `split`, `ConsultationChartCard` in `#lead`). Notes and Follow-ups are the list with a 380px
+  form beside it, as on the client (`tests/js/consultations-laptop.test.js`).
 - While a wheel is calculated again (another house system, another transit moment), say so with
   `<WheelBusy>` inside the `.wheel-wrap` (given `is-busy`): a pill over the dimmed wheel and an
   always-present `role="status"`. Never put the status in a card head, where it makes the head

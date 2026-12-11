@@ -2329,20 +2329,10 @@
         position: relative;
     }
 
-    /* The consultation's chart in one column (NatalChart compact): the wheel stays under the top bar
-       while its tables scroll beneath it, on wide screens, where a mouse points from them. */
-    @media (min-width: 64rem) {
-        .wheel-wrap.is-stuck {
-            position: sticky;
-            top: 64px;
-            z-index: 1;
-            background: var(--surface);
-        }
-    }
-
-    /* The client profile's chart (NatalChart split): from 1024px the wheel's card is a column of its
-       own, kept in view under the top bar while the tables beside it scroll, and the wheel is no
-       taller than the window leaves room for, so the whole card shows on a laptop. */
+    /* A natal chart beside its tables (NatalChart split: the client profile, a related person, a
+       consultation's Chart tab): from 1024px the wheel's card is a column of its own, kept in view
+       under the top bar while the tables beside it scroll, and the wheel is no taller than the
+       window leaves room for, so the whole card shows on a laptop. */
     @media (min-width: 64rem) {
         .chart-side {
             grid-column: 1;

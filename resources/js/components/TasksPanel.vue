@@ -145,8 +145,9 @@ const emptyText = computed(() => {
 </script>
 
 <template>
-    <!-- One consultation's follow-ups -->
-    <div v-if="compact" class="space-y-3">
+    <!-- One consultation's follow-ups: the form, once opened, beside the list (from 1024px), as on
+         the client's Tasks tab -->
+    <div v-if="compact" class="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
         <section class="card">
             <div class="card-head">
                 <h2>{{ t('tasks.followUps') }}</h2>

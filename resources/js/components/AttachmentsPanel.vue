@@ -194,7 +194,12 @@ const glyph = { image: '▣', pdf: '▤', document: '▤', audio: '♫', video: 
             </div>
         </div>
 
-        <form v-if="showLink" class="mt-3 flex flex-wrap items-start gap-2" novalidate @submit.prevent="addLink">
+        <form
+            v-if="showLink"
+            class="mt-3 flex max-w-4xl flex-wrap items-start gap-2"
+            novalidate
+            @submit.prevent="addLink"
+        >
             <div class="min-w-56 flex-1">
                 <label class="sr-only" :for="`${inputId}-url`">{{ t('files.linkUrl') }}</label>
                 <input

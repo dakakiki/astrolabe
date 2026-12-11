@@ -25,7 +25,6 @@ const props = defineProps({
     consultationId: { type: [Number, String], default: null },
     /** Consultations a note may be tied to, for the select; none shows no select. */
     consultations: { type: Array, default: () => [] },
-    compact: { type: Boolean, default: false },
 });
 const emit = defineEmits(['changed', 'count']);
 
@@ -113,7 +112,7 @@ const consultationLabel = (consultation) =>
 </script>
 
 <template>
-    <div class="grid grid-cols-1 gap-4" :class="compact ? '' : 'lg:grid-cols-[minmax(0,1fr)_380px]'">
+    <div class="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
         <div class="space-y-3">
             <article v-for="note in notes" :key="note.id" class="card">
                 <div class="card-head">

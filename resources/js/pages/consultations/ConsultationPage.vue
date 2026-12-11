@@ -7,11 +7,11 @@ import AppIcon from '@/components/AppIcon.vue';
 import AttachmentsPanel from '@/components/AttachmentsPanel.vue';
 import BillingBadge from '@/components/BillingBadge.vue';
 import ClientPicker from '@/components/ClientPicker.vue';
+import ConsultationChartCard from '@/components/ConsultationChartCard.vue';
 import ConsultationStatusBadge from '@/components/ConsultationStatusBadge.vue';
 import FormField from '@/components/FormField.vue';
 import NatalChart from '@/components/NatalChart.vue';
 import NotesPanel from '@/components/NotesPanel.vue';
-import PlanLockNote from '@/components/PlanLockNote.vue';
 import TasksPanel from '@/components/TasksPanel.vue';
 import VisibilityBadge from '@/components/VisibilityBadge.vue';
 import BillingCard from '@/components/BillingCard.vue';
@@ -23,7 +23,6 @@ import http from '@/lib/http';
 import { fromMinorUnits, toMinorUnits } from '@/lib/money';
 import { serviceColorClass } from '@/lib/services';
 import { featureLock } from '@/lib/subscription';
-import { transitsRoute } from '@/lib/transits';
 import { useAuthStore } from '@/stores/auth';
 import { useReferenceStore } from '@/stores/reference';
 import { useToastStore } from '@/stores/toast';
@@ -35,15 +34,18 @@ const RichTextEditor = defineAsyncComponent(() => import('@/components/RichTextE
  * the summary for the client are separate fields, each with its own editor.
  * Files and the chart snapshot can be attached once the record exists, and
  * the client's transits open at the consultation's time.
+ * The chart has a tab of its own, laid out as on the client profile: the wheel on the left, in
+ * view under the top bar, and beside it the snapshot card and the tables. Details, the form, is as
+ * wide as the other forms, with deleting the consultation under it.
  */
 const { t, locale } = useI18n();
 const labels = useLabels();
 const route = useRoute();
 const router = useRouter();
 
-// Page-wide tabs (?tab=), the chart beside them. Before the first save only Details exists.
+// Page-wide tabs (?tab=). Before the first save only Details exists.
 // ?panel= is the address the notes / files / follow-ups switch had for a day; it still works.
-const TABS = ['details', 'notes', 'files', 'followUps', 'billing'];
+const TABS = ['details', 'chart', 'notes', 'files', 'followUps', 'billing'];
 const tab = computed(() => {
     const asked = route.query.tab ?? route.query.panel;
     return id.value && TABS.includes(asked) ? asked : 'details';
@@ -353,6 +355,14 @@ function warnBeforeUnload(event) {
 onMounted(() => window.addEventListener('beforeunload', warnBeforeUnload));
 onBeforeUnmount(() => window.removeEventListener('beforeunload', warnBeforeUnload));
 
+// Cancel leaves without saving (the guard above still asks about unsaved changes): to the client's
+// consultations, or to all consultations while no client is chosen.
+const cancelTo = computed(() =>
+    client.value
+        ? { name: 'clients.show', params: { id: client.value.id }, query: { tab: 'consultations' } }
+        : { name: 'consultations.index' },
+);
+
 const heading = computed(() =>
     id.value
         ? form.data.title || selectedService.value?.name || consultation.value?.title || t('consultations.untitled')
@@ -469,9 +479,13 @@ const otherZone = computed(() => {
             </template>
         </nav>
 
-        <div class="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
-            <div class="min-w-0">
-                <form v-show="tab === 'details'" class="space-y-4" novalidate @submit.prevent="save">
+        <!-- Details is a form as wide as the other forms (max-w-4xl), deleting under it; the chart
+             has a tab of its own (wheel on the left, the snapshot card and the tables beside it, as
+             on the client profile). -->
+        <div class="min-w-0">
+            <div v-show="tab === 'details'" class="max-w-4xl space-y-4">
+                <p v-if="!id" class="notice n-info">{{ t('consultations.saveFirst') }}</p>
+                <form class="space-y-4" novalidate @submit.prevent="save">
                     <section class="card">
                         <div class="card-head">
                             <h2>{{ t('consultations.form.details') }}</h2>
@@ -713,7 +727,14 @@ const otherZone = computed(() => {
                         </div>
                     </section>
 
-                    <div class="flex justify-end">
+                    <!-- Cancel and Save stay at the bottom of the window until the form's end shows -->
+                    <div class="form-actions form-actions-sticky">
+                        <RouterLink
+                            :to="cancelTo"
+                            class="btn btn-ghost form-cancel"
+                            v-tip="t('tips.consultations.form.cancel')"
+                            ><AppIcon name="cancel" />{{ t('consultations.form.cancel') }}</RouterLink
+                        >
                         <button
                             type="submit"
                             class="btn btn-primary"
@@ -725,114 +746,7 @@ const otherZone = computed(() => {
                         </button>
                     </div>
                 </form>
-
-                <template v-if="id">
-                    <NotesPanel
-                        v-show="tab === 'notes'"
-                        :client-id="client.id"
-                        :consultation-id="id"
-                        compact
-                        @count="tabCounts.notes = $event"
-                    />
-                    <section v-show="tab === 'files'" class="card">
-                        <div class="card-head">
-                            <h2>{{ t('consultations.attachments') }}</h2>
-                        </div>
-                        <div class="card-body">
-                            <AttachmentsPanel :consultation-id="id" @count="tabCounts.files = $event" />
-                        </div>
-                    </section>
-                    <TasksPanel
-                        v-show="tab === 'followUps'"
-                        :client="client"
-                        :consultation="{ id, title: heading }"
-                        @count="tabCounts.followUps = $event"
-                    />
-                    <BillingCard v-show="tab === 'billing'" :consultation="consultation" @changed="reloadBilling" />
-                </template>
-            </div>
-
-            <!-- The chart stays in view whichever tab is open. -->
-            <div class="space-y-4">
-                <p v-if="!id" class="notice n-info">{{ t('consultations.saveFirst') }}</p>
-                <section v-else class="card">
-                    <div class="card-head">
-                        <h2>{{ t('consultations.chart.title') }}</h2>
-                        <span v-if="consultation.chart" class="right font-mono">{{
-                            t('consultations.snapshot').toLowerCase()
-                        }}</span>
-                    </div>
-                    <div class="card-body space-y-3">
-                        <template v-if="consultation.chart">
-                            <NatalChart :chart="consultation.chart" :name="client?.full_name" compact sticky />
-                            <p class="text-xs text-ink-3">{{ t('consultations.chart.snapshotNote') }}</p>
-                            <div class="flex flex-wrap gap-2">
-                                <button
-                                    type="button"
-                                    class="btn btn-sm"
-                                    :disabled="chartBusy || Boolean(chartLock)"
-                                    @click="attachChart"
-                                    v-tip="
-                                        chartLock === 'readOnly'
-                                            ? t('tips.subscription.readOnly')
-                                            : chartLock
-                                              ? t('tips.consultations.chart.locked')
-                                              : t('tips.consultations.chart.replace')
-                                    "
-                                >
-                                    <AppIcon name="replace" />
-                                    {{ t('consultations.chart.replace') }}
-                                </button>
-                                <button
-                                    type="button"
-                                    class="btn btn-ghost btn-sm text-danger"
-                                    :disabled="chartBusy"
-                                    @click="detachChart"
-                                    v-tip="t('tips.consultations.chart.detach')"
-                                >
-                                    <AppIcon name="unlink" />
-                                    {{ t('consultations.chart.detach') }}
-                                </button>
-                            </div>
-                        </template>
-                        <div v-else class="empty py-4!">
-                            <div class="e-glyph" aria-hidden="true">◌</div>
-                            <p class="font-medium text-ink">{{ t('consultations.chart.none') }}</p>
-                            <p class="mt-1 text-xs">{{ t('consultations.chart.attachHint') }}</p>
-                            <button
-                                type="button"
-                                class="btn btn-primary btn-sm mt-3"
-                                :disabled="chartBusy || Boolean(chartLock)"
-                                @click="attachChart"
-                                v-tip="
-                                    chartLock === 'readOnly'
-                                        ? t('tips.subscription.readOnly')
-                                        : chartLock
-                                          ? t('tips.consultations.chart.locked')
-                                          : t('tips.consultations.chart.attach')
-                                "
-                            >
-                                <AppIcon name="attach" />
-                                {{ t('consultations.chart.attach') }}
-                            </button>
-                        </div>
-                        <PlanLockNote
-                            v-if="chartLock"
-                            :reason="chartLock"
-                            :message="t('subscription.locks.chartSnapshot')"
-                        />
-                        <div v-if="consultation.starts_at && client" class="border-t border-line-soft pt-3">
-                            <RouterLink
-                                :to="transitsRoute(client.id, consultation.starts_at, auth.user?.timezone)"
-                                class="btn btn-sm"
-                                v-tip="t('tips.transits.onDate')"
-                                ><AppIcon name="transits" />{{ t('transits.onDate') }}</RouterLink
-                            >
-                        </div>
-                    </div>
-                </section>
-
-                <!-- Deleting the consultation: under the chart, red, with what it removes. -->
+                <!-- Deleting the consultation: under the form, red, with what it removes. -->
                 <section v-if="id" class="card">
                     <div class="card-body manage-actions">
                         <div>
@@ -850,6 +764,60 @@ const otherZone = computed(() => {
                     </div>
                 </section>
             </div>
+
+            <template v-if="id">
+                <!-- The chart tab: the wheel on the left, the snapshot card and the tables beside it -->
+                <div v-if="tab === 'chart'">
+                    <NatalChart v-if="consultation.chart" :chart="consultation.chart" :name="client?.full_name" split>
+                        <template #lead>
+                            <ConsultationChartCard
+                                :consultation="consultation"
+                                :client="client"
+                                :busy="chartBusy"
+                                :lock="chartLock"
+                                @attach="attachChart"
+                                @detach="detachChart"
+                            />
+                        </template>
+                    </NatalChart>
+                    <ConsultationChartCard
+                        v-else
+                        class="max-w-2xl"
+                        :consultation="consultation"
+                        :client="client"
+                        :busy="chartBusy"
+                        :lock="chartLock"
+                        @attach="attachChart"
+                        @detach="detachChart"
+                    />
+                </div>
+                <NotesPanel
+                    v-show="tab === 'notes'"
+                    :client-id="client.id"
+                    :consultation-id="id"
+                    @count="tabCounts.notes = $event"
+                />
+                <section v-show="tab === 'files'" class="card">
+                    <div class="card-head">
+                        <h2>{{ t('consultations.attachments') }}</h2>
+                    </div>
+                    <div class="card-body">
+                        <AttachmentsPanel :consultation-id="id" @count="tabCounts.files = $event" />
+                    </div>
+                </section>
+                <TasksPanel
+                    v-show="tab === 'followUps'"
+                    :client="client"
+                    :consultation="{ id, title: heading }"
+                    @count="tabCounts.followUps = $event"
+                />
+                <BillingCard
+                    v-show="tab === 'billing'"
+                    class="max-w-4xl"
+                    :consultation="consultation"
+                    @changed="reloadBilling"
+                />
+            </template>
         </div>
     </template>
 

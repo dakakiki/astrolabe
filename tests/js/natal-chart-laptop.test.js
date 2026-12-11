@@ -143,3 +143,25 @@ describe('the enlarged wheel', () => {
         expect(tooltip).toMatch(/if \(tip\.parentElement !== parent\) parent\.appendChild\(tip\)/);
     });
 });
+
+describe("a consultation's Chart tab", () => {
+    const consultation = read('js/pages/consultations/ConsultationPage.vue');
+    const card = read('js/components/ConsultationChartCard.vue');
+
+    it('lays the attached chart out as on the client profile, the snapshot card first', () => {
+        expect(consultation).toMatch(/const TABS = \['details', 'chart', 'notes', 'files', 'followUps', 'billing'\];/);
+        expect(consultation).toMatch(/<NatalChart v-if="consultation\.chart"[^>]*\bsplit\b/);
+        expect(consultation).toMatch(/<template #lead>\s*<ConsultationChartCard/);
+        // Without a chart, the card alone offers to attach one.
+        expect(consultation).toMatch(/<ConsultationChartCard\s+v-else\s+class="max-w-2xl"/);
+        expect(lookup('consultations.tabs.chart')).toBe('Chart');
+    });
+
+    it('offers to replace or detach the snapshot, and the transits on that date', () => {
+        expect(card).toMatch(/:disabled="busy \|\| Boolean\(lock\)"/);
+        expect(card).toMatch(/@click="emit\('attach'\)"/);
+        expect(card).toMatch(/@click="emit\('detach'\)"/);
+        expect(card).toMatch(/<PlanLockNote v-if="lock"/);
+        expect(card).toMatch(/transitsRoute\(/);
+    });
+});

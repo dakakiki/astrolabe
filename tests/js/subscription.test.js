@@ -352,9 +352,10 @@ describe('features the plan does not include', () => {
 
         expect(source('resources/js/components/ClientPortalCard.vue')).toContain('v-if="portal.can_invite && !lock"');
         expect(source('resources/js/components/ClientPortalCard.vue')).toContain("t('subscription.locks.portal')");
-        expect(source('resources/js/pages/consultations/ConsultationPage.vue')).toContain(
-            ':disabled="chartBusy || Boolean(chartLock)"',
+        expect(source('resources/js/components/ConsultationChartCard.vue')).toContain(
+            ':disabled="busy || Boolean(lock)"',
         );
+        expect(source('resources/js/pages/consultations/ConsultationPage.vue')).toContain(':lock="chartLock"');
         expect(source('resources/js/pages/settings/BrandingSettings.vue')).toContain('<fieldset :disabled="!canEdit">');
         expect(source('resources/js/components/PlanLockNote.vue')).toContain(':to="PLAN_ROUTE"');
         expect(en.subscription.locks.portal).toBe('The client portal comes with the Professional plan.');
