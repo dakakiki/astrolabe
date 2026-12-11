@@ -291,6 +291,9 @@ before starting a phase. The user communicates in Serbian.
   (`.portal-nav` — icon above the label as five tabs below 560 px). Navigation items keep the
   icon name in data (`icon: 'calendar'`, `sectionIcons`). No icon on choices that are not
   actions: segmented switches, tabs, text links, calendar events, portal time slots.
+- Settings: the section menu sticks under the top bar (`md:sticky md:top-[72px]`), and every
+  settings form ends with its Save in `.form-actions-sticky` inside the card body; the orbs
+  card puts "Restore defaults" on the left (`tests/js/settings-laptop.test.js`).
 
 ## Security and operations (Phase 8a)
 
@@ -555,8 +558,13 @@ before starting a phase. The user communicates in Serbian.
 - Times go out as UTC minutes; the page groups them by day on the viewer's clock
   (`resources/js/lib/sky.js`). Signs follow the workspace's zodiac; aspects do not depend on it.
 - The positions come with their `aspects` (`AspectCalculator::between`, the practice's natal orbs)
-  for the small sky wheel above the table: no houses or angles, so 0° Aries sits on the left. The
+  for the small sky wheel beside the table: no houses or angles, so 0° Aries sits on the left. The
   aspects stay on the server, as for every chart.
+- The page has Events and Positions tabs (`?tab=`). Events is the list, with the retrograde
+  passes in a sticky 340px `.sky-side` column from 1024px while aspects show. Positions is laid
+  out as a client's chart: the wheel in `.chart-side` with the enlarge button (`ChartZoomDialog`
+  with the table), the table on the right. The period and filters are one low row of `h-8!`
+  controls with `sr-only` labels (`tests/js/sky-laptop.test.js`).
 
 ## Synastry and the composite
 
@@ -635,6 +643,8 @@ before starting a phase. The user communicates in Serbian.
   between two clients is one row; seen from `related_client_id` its type is inverted
   (`RelationshipType::inverse()`), and edits from that side send `as_seen_by`.
 - Related people exist through their links: removing the last link soft-deletes the person.
+- The service form is one `max-w-4xl` card with the sticky Cancel / Save bar under it
+  (`tests/js/services-laptop.test.js`).
 
 ## Calendar
 
@@ -694,6 +704,9 @@ before starting a phase. The user communicates in Serbian.
   so a plain figure (a `div`) reads as a number, not a link. Same on the client profile.
 - Deadline wording lives in `resources/js/lib/tasks.js` (Vitest); the server's `due_state`
   decides overdue / today, the frontend only words it.
+- `TaskForm` ends with `.form-actions-sticky` inside its card body (`.card-body
+  .form-actions-sticky`: as wide as the card, on its colour); beside the list it sticks at
+  `lg:top-[72px]`, under the top bar (`tests/js/tasks-laptop.test.js`).
 
 ## Payments
 
@@ -711,6 +724,12 @@ before starting a phase. The user communicates in Serbian.
   workspace: read the rows inside `CurrentWorkspace::run()` (see `PaymentsCsv`), or the tenant
   scope returns nothing.
 - Money on screen goes through `useMoney()` (decimals per currency from reference-data).
+- Recording and editing a payment have pages of their own (`payments.create` with `?client=`
+  or `?consultation=`, `payments.edit`: `PaymentFormPage`, `PaymentForm` with `page`), never a
+  form beside the list; Cancel and Save go back to the list (history back when it came from
+  there). The figures are `.stat-strip.stat-strip-4`, the filters one row with `sr-only`
+  labels. The Billing card and an appointment's deposit keep the form in place
+  (`tests/js/payments-laptop.test.js`).
 
 ## Notifications
 

@@ -252,9 +252,16 @@ Dodato 25. 9. 2026: strana je postojala u prototipu (`sky.html`, levi meni *Prac
 > - Aspekt se ispisuje sa bržom planetom prvom („Mars kvadrat Saturn“), uz stepen i znak obe planete i ℞; tvrdi aspekti (kvadrat, opozicija) su upozoravajuće boje, ostali informativne — kao u prototipu.
 > - Retrogradni prolazi se traže godinu dana pre i posle perioda; prolazi van perioda su prikazani bleđe.
 > - Pozicije: „sada“ kada je današnji trenutak u periodu, inače na početku perioda.
-> - Iznad tabele pozicija je mali točak neba za isti trenutak (od 11. 12. 2026): planete i linije aspekata između njih po orbisima prakse, kao na natalnoj karti; bez kuća i uglova, jer nebo nije ničija karta, pa je 0° Ovna levo. Red tabele i planeta na točku su povezani kao kod karte (dokument 11, „Prikaz“).
+> - Uz tabelu pozicija je mali točak neba za isti trenutak (od 11. 12. 2026; raspored u odeljku „Nebo na laptopu“): planete i linije aspekata između njih po orbisima prakse, kao na natalnoj karti; bez kuća i uglova, jer nebo nije ničija karta, pa je 0° Ovna levo. Red tabele i planeta na točku su povezani kao kod karte (dokument 11, „Prikaz“).
 > - Period i filteri su u adresi strane (`/sky?days=90&body=mars&type=aspect`).
 > - Proračun je na serveru, po zahtevu, bez keša (kao tranziti); tačan minut je proveren nezavisnim proračunom u tom trenutku (dokument 11, „Stanje posle Faze 7d“).
+
+### Nebo na laptopu (11. 12. 2026)
+
+Strana ima dva taba, „Events“ i „Positions“; tab je u adresi strane (`?tab=positions`). Ispod tabova su izbor perioda i filteri u jednom niskom redu, bez natpisa iznad polja (nazivi ostaju za čitače ekrana). Filteri planete, vrste i aspekta postoje samo na tabu „Events“.
+
+- **Events:** lista događaja, a od 1024 px pored nje kolona od 340 px sa retrogradnim prolazima. Kolona ostaje ispod gornje trake dok se lista skroluje. Kada filter vrste nije „aspekti“, kolone nema i lista zauzima celu širinu.
+- **Positions:** raspored kao karta klijenta, točak neba levo, ispod gornje trake, a tabela pozicija desno. Ranije je tabela bila ispod točka, pa se nije videlo šta je na točku istaknuto (korisnik). Ispod naslova točka piše trenutak. Red tabele i planeta na točku su povezani. Dugme za uvećanje otvara točak u prozoru preko strane, uz tabelu pozicija. Na 1366 × 650 i 1280 × 600 cela tabela staje pored točka, bez vodoravnog pomeranja.
 
 ### P1 — sinastrija i kompozit
 
@@ -467,6 +474,10 @@ Vidljivost:
 
 - **„Bookable in the client portal“** (podrazumevano isključeno): klijent u portalu može da zakaže samo aktivnu uslugu sa ovom oznakom. U listi usluga takva usluga nosi oznaku „Portal“. Menja je vlasnik, kao i ostala polja usluge. Klijent vidi naziv, opis, trajanje, način održavanja, cenu (samo informativno, „· paid to the practice“) i napomenu da usluga traži avans — vidi „Klijentski portal — zakazivanje“.
 
+### Usluge na laptopu (11. 12. 2026)
+
+Forma usluge je kartica široka najviše 896 px. Cancel i Save su ispod kartice, u traci na dnu prozora dok se ne vidi kraj forme, kao u formi klijenta. Brisanje ostaje posebna kartica ispod forme. Lista usluga je stala i na 1366 i na 1280 px, pa nije menjana.
+
 ## Kalendar i termini
 
 ### MVP
@@ -543,6 +554,20 @@ Model je promenjen (odluka korisnika, 25. 9. 2026): status se ne vodi na uplati,
 
 Posle MVP-a: avansi, računi, paketi konsultacija i automatske potvrde. Naplata SaaS pretplate ide preko Freemius-a (do 25. 9. 2026 Paddle) i opisana je u dokumentu 07; ovde je reč isključivo o evidenciji naplate koju astrolog vodi prema svojim klijentima.
 
+### Plaćanja na laptopu (11. 12. 2026)
+
+Četiri pokazatelja (ovaj mesec, prošli mesec, ova godina, dugovanje) su jedna traka, kao na dashboardu (korisnik). „Outstanding“ ima strelicu i tooltip i otvara tab „Waiting on payment“. Filteri taba „Received“ su jedan red bez natpisa iznad polja, kao na listi klijenata; nazivi ostaju za čitače ekrana.
+
+Beleženje i izmena uplate imaju svoju stranu (`/payments/new`, `/payments/{id}/edit`), po pravilu da forme za dodavanje i izmenu stoje na svojim stranama. Ranije je forma stajala pored liste. Na 1366 × 650 sužavala je tabelu na 675 px, pa se tabela pomerala u stranu, a Save je bio ispod ekrana.
+
+- „Record payment“ u zaglavlju otvara novu uplatu. Kada je lista filtrirana na jednog klijenta, on je unapred izabran.
+- „Record payment“ u redu taba „Waiting on payment“ otvara uplatu za tu konsultaciju, sa predloženim preostalim iznosom.
+- „Edit“ u redu otvara postojeću uplatu.
+- Ispod naslova strane piše za koga je uplata: klijent, a za konsultaciju i njen naslov i datum.
+- Forma je široka najviše 672 px, a Cancel i Save su u traci na dnu prozora. Oba vraćaju na listu, na tab sa kog je forma otvorena; filteri se pritom vraćaju na podrazumevane.
+
+Kartica „Billing“ na konsultaciji i avans u detalju termina zadržavaju formu na svom mestu.
+
 ## Zadaci i follow-up
 
 - zadatak povezan sa klijentom;
@@ -567,6 +592,10 @@ Posle MVP-a: avansi, računi, paketi konsultacija i automatske potvrde. Naplata 
 
 - **„Remind me“** na zadatku (prototip: „Email on the morning it is due“), podrazumevano uključen; prikazuje se u formi kada zadatak ima rok.
 - **Jutarnji mejl o zadacima:** jednom dnevno, u vreme koje astrolog izabere (podrazumevano 08:00, po njegovom satu), koliko je njegovih otvorenih zadataka sa „Remind me“ (i nedodeljenih) dospelo tog dana i koliko ih je zakasnelo od ranije. Šalje se samo kada nešto dospeva tog dana; jedan mejl po praksi. Bez naslova zadataka — naslov često nosi ime klijenta („Follow up with …“) — samo brojevi i dugme ka tabu „Today“.
+
+### Zadaci na laptopu (11. 12. 2026)
+
+Raspored ostaje isti: lista, a od 1024 px pored nje forma od 380 px. Forma je visoka oko 576 px, pa je na 1366 × 650 „Add task“ bio ispod ekrana. Sada su Cancel i Save u traci na dnu forme, koja ostaje na dnu prozora dok se ne vidi kraj forme. Forma pored liste ostaje ispod gornje trake, a ne iza nje. Isto važi za „Follow-ups“ na konsultaciji i za tab „Tasks“ na profilu klijenta.
 
 ## Obaveštenja (Faza 7c)
 

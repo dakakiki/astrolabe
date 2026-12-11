@@ -873,6 +873,15 @@
         border-top: 1px solid var(--line-soft);
     }
 
+    /* The same bar at the end of a card's body (a task form, a settings section): as wide as the
+       card, on its colour, its corners rounded with the card's. */
+    .card-body .form-actions-sticky {
+        margin: 0 -16px -16px;
+        padding: 12px 16px;
+        background: var(--surface);
+        border-radius: 0 0 var(--r-lg) var(--r-lg);
+    }
+
     .field {
         margin-bottom: 14px;
     }
@@ -2452,6 +2461,18 @@
 
         .wheel-wrap.is-side .wheel {
             max-width: min(600px, max(340px, calc(100vh - 210px)));
+        }
+    }
+
+    /* The sky calendar's side column (retrograde passes), from 1024px: in view under the top bar
+       while the list of events scrolls, no taller than the window and scrolling inside. */
+    @media (min-width: 64rem) {
+        .sky-side {
+            position: sticky;
+            top: 72px;
+            max-height: calc(100vh - 88px);
+            overflow-y: auto;
+            overscroll-behavior: contain;
         }
     }
 

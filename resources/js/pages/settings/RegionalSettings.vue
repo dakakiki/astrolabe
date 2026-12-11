@@ -85,15 +85,17 @@ async function savePractice() {
                     </select>
                 </FormField>
             </div>
-            <button
-                class="btn btn-primary"
-                type="submit"
-                :disabled="mine.processing.value"
-                v-tip="t('tips.common.save')"
-            >
-                <AppIcon name="save" />
-                {{ t('common.save') }}
-            </button>
+            <div class="form-actions form-actions-sticky">
+                <button
+                    class="btn btn-primary"
+                    type="submit"
+                    :disabled="mine.processing.value"
+                    v-tip="t('tips.common.save')"
+                >
+                    <AppIcon name="save" />
+                    {{ t('common.save') }}
+                </button>
+            </div>
         </form>
     </section>
 
@@ -139,15 +141,17 @@ async function savePractice() {
                         </select>
                     </FormField>
                 </div>
-                <button
-                    class="btn btn-primary"
-                    type="submit"
-                    :disabled="practice.processing.value"
-                    v-tip="t('tips.common.save')"
-                >
-                    <AppIcon name="save" />
-                    {{ t('common.save') }}
-                </button>
+                <div class="form-actions form-actions-sticky">
+                    <button
+                        class="btn btn-primary"
+                        type="submit"
+                        :disabled="practice.processing.value"
+                        v-tip="t('tips.common.save')"
+                    >
+                        <AppIcon name="save" />
+                        {{ t('common.save') }}
+                    </button>
+                </div>
             </fieldset>
         </form>
     </section>

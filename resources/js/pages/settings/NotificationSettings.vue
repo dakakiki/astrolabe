@@ -241,7 +241,7 @@ async function sendTest() {
 
             <p class="notice n-neutral mt-3 mb-4">{{ t('settings.notifications.private') }}</p>
 
-            <div class="form-actions">
+            <div class="form-actions form-actions-sticky">
                 <button
                     class="btn btn-primary"
                     type="submit"

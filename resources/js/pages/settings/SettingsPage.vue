@@ -58,7 +58,8 @@ const sectionIcons = {
 
     <div class="grid grid-cols-1 gap-4 md:grid-cols-[220px_minmax(0,1fr)]">
         <div>
-            <nav class="card subnav p-2" :aria-label="t('settings.title')">
+            <!-- The sections stay in view under the top bar (56px) as a long section scrolls -->
+            <nav class="card subnav p-2 md:sticky md:top-[72px]" :aria-label="t('settings.title')">
                 <RouterLink v-for="section in sections" :key="section" :to="{ name: `settings.${section}` }">
                     <AppIcon :name="sectionIcons[section]" />{{ t(`settings.sections.${section}`) }}
                 </RouterLink>

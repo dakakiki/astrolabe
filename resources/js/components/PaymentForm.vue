@@ -20,7 +20,9 @@ import { useToastStore } from '@/stores/toast';
  * Records or corrects a payment (docs/spec/02, "Plaćanja"): money received,
  * or — as a refund — given back. Opened from the payments page (any client,
  * optionally one of their consultations), from a consultation (for it), or
- * from an appointment (a deposit). A consultation's payments stay in its
+ * from an appointment (a deposit). On a page of its own (`page`, the payments page's Record and
+ * Edit) the page carries the title and Cancel and Save stay at the bottom of the window. A
+ * consultation's payments stay in its
  * currency, and a new one starts from what it still owes. A new payment
  * carries an Idempotency-Key, so a double click records it once. Remount
  * (`:key`) to show another payment.
@@ -38,6 +40,8 @@ const props = defineProps({
     closable: { type: Boolean, default: false },
     /** Title and button for a narrow card. */
     compact: { type: Boolean, default: false },
+    /** On a page of its own: no title of its own, the buttons in a bar under the card. */
+    page: { type: Boolean, default: false },
 });
 const emit = defineEmits(['saved', 'cancel']);
 
@@ -193,8 +197,8 @@ async function save() {
 </script>
 
 <template>
-    <form :class="compact ? 'space-y-1' : 'card'" novalidate @submit.prevent="save">
-        <div v-if="!compact" class="card-head">
+    <form :class="page ? 'space-y-4' : compact ? 'space-y-1' : 'card'" novalidate @submit.prevent="save">
+        <div v-if="!compact && !page" class="card-head">
             <h2>{{ heading }}</h2>
             <button
                 v-if="closable || editing"
@@ -207,7 +211,7 @@ async function save() {
                 <AppIcon name="close" />
             </button>
         </div>
-        <div :class="{ 'card-body': !compact }">
+        <div :class="page ? 'card card-body' : compact ? '' : 'card-body pb-0!'">
             <FormField
                 v-if="choosesClient && !editing"
                 v-slot="{ id, aria }"
@@ -345,28 +349,28 @@ async function save() {
             <FormField v-slot="{ id, aria }" :label="t('payments.form.notes')" :error="form.errors.value.notes">
                 <textarea :id="id" v-model="form.data.notes" v-bind="aria" class="input min-h-16" maxlength="2000" />
             </FormField>
+        </div>
 
-            <div class="form-actions">
-                <button
-                    v-if="closable || editing"
-                    type="button"
-                    class="btn btn-ghost form-cancel"
-                    @click="emit('cancel')"
-                    v-tip="t('tips.common.cancel')"
-                >
-                    <AppIcon name="cancel" />
-                    {{ t('common.cancel') }}
-                </button>
-                <button
-                    type="submit"
-                    class="btn btn-primary"
-                    :disabled="form.processing.value"
-                    v-tip="editing ? t('tips.payments.form.save') : t('tips.payments.form.create')"
-                >
-                    <AppIcon name="save" />
-                    {{ editing ? t('payments.form.save') : t('payments.form.create') }}
-                </button>
-            </div>
+        <div class="form-actions" :class="{ 'form-actions-sticky': page, 'px-4 pb-4': !compact && !page }">
+            <button
+                v-if="closable || editing"
+                type="button"
+                class="btn btn-ghost form-cancel"
+                @click="emit('cancel')"
+                v-tip="t('tips.common.cancel')"
+            >
+                <AppIcon name="cancel" />
+                {{ t('common.cancel') }}
+            </button>
+            <button
+                type="submit"
+                class="btn btn-primary"
+                :disabled="form.processing.value"
+                v-tip="editing ? t('tips.payments.form.save') : t('tips.payments.form.create')"
+            >
+                <AppIcon name="save" />
+                {{ editing ? t('payments.form.save') : t('payments.form.create') }}
+            </button>
         </div>
     </form>
 </template>

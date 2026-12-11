@@ -2114,6 +2114,10 @@
         "eyebrow": "Practice",
         "title": "Sky calendar",
         "sub": "The sky itself, nobody’s chart: aspects between the planets with the minute each one is exact, stations, ingresses, new and full moons.",
+        "tabs": {
+            "events": "Events",
+            "positions": "Positions"
+        },
         "from": "From",
         "today": "Today",
         "previous": "Previous period",
@@ -2167,6 +2171,7 @@
         "passes": "1 pass | {count} passes",
         "outside": "outside the period",
         "positionsTitle": "Positions",
+        "skyTitle": "The sky",
         "positionsAt": "At {time}",
         "wheelTitle": "The sky at {time}"
     },
@@ -2932,6 +2937,7 @@
                 "save": "Save the changes to this payment",
                 "create": "Save the payment"
             },
+            "outstanding": "Open the consultations waiting for payment",
             "record": "Record money received or a refund"
         },
         "practiceDeletion": {

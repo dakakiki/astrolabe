@@ -1,10 +1,11 @@
 <script setup>
 import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { useRoute, useRouter } from 'vue-router';
+import { RouterLink, useRoute, useRouter } from 'vue-router';
 
 import AppIcon from '@/components/AppIcon.vue';
 import ChartWheel from '@/components/ChartWheel.vue';
+import ChartZoomDialog from '@/components/ChartZoomDialog.vue';
 import PositionsTable from '@/components/PositionsTable.vue';
 import { useLabels } from '@/composables/useLabels';
 import { addDays, todayIn } from '@/lib/calendar';
@@ -43,6 +44,19 @@ const zone = computed(() => auth.user?.timezone ?? 'UTC');
 const state = computed(() => skyQuery(route.query));
 const from = computed(() => state.value.from ?? todayIn(zone.value));
 const filters = computed(() => ({ body: state.value.body, type: state.value.type, aspect: state.value.aspect }));
+
+// Two tabs (?tab=): the events, and the sky's wheel with its positions beside it, so the point
+// picked on one shows on the other (docs/spec/02, "Nebo").
+const TABS = ['events', 'positions'];
+const tab = computed(() => (TABS.includes(route.query.tab) ? route.query.tab : 'events'));
+
+function tabQuery(name) {
+    const { tab: _tab, ...rest } = route.query;
+    return name === 'events' ? rest : { ...rest, tab: name };
+}
+
+// Arcs are aspects: nothing to show while only stations, ingresses or lunations are listed.
+const showArcs = computed(() => !state.value.type || state.value.type === 'aspect');
 
 const calendar = ref(null);
 const loading = ref(false);
@@ -91,7 +105,11 @@ const positions = computed(() =>
     calendar.value ? { positions: calendar.value.positions, aspects: calendar.value.aspects ?? [] } : null,
 );
 // The point shown on the wheel, from the wheel or from a row of the table.
+const positionsAt = computed(() =>
+    calendar.value ? formatDateTime(calendar.value.positions_at, locale.value, zone.value) : '',
+);
 const pointed = ref(null);
+const zoom = ref(null);
 
 const time = (at) => formatDateTime(at, locale.value, zone.value, { timeStyle: 'short' });
 const date = (at) => formatDateTime(at, locale.value, zone.value, { dateStyle: 'medium' });
@@ -126,32 +144,46 @@ const body = (key) => ({ glyph: BODY_GLYPHS[key], name: t(`bodies.${key}`) });
         <div class="sub">{{ t('sky.sub') }}</div>
     </div>
 
-    <div class="card mb-4 flex flex-wrap items-end gap-2 p-3">
-        <label class="grid gap-1 text-xs text-ink-3">
-            {{ t('sky.from') }}
+    <nav class="tabs" :aria-label="t('sky.title')">
+        <RouterLink
+            v-for="name in TABS"
+            :key="name"
+            :to="{ query: tabQuery(name) }"
+            :aria-current="tab === name ? 'page' : undefined"
+            replace
+        >
+            {{ t(`sky.tabs.${name}`) }}
+        </RouterLink>
+    </nav>
+
+    <!-- One low row, as the calendar's toolbar: each field says what it holds, its label is for
+         screen readers. -->
+    <div class="mb-4 flex flex-wrap items-center gap-2">
+        <label>
+            <span class="sr-only">{{ t('sky.from') }}</span>
             <input
                 :value="from"
                 type="date"
-                class="input h-9! w-auto!"
+                class="input h-8! w-auto! py-0! text-xs!"
                 @change="go({ from: $event.target.value || null })"
             />
         </label>
         <div class="flex gap-1">
             <button
                 type="button"
-                class="btn btn-sm h-9"
+                class="btn btn-sm"
                 :aria-label="t('sky.previous')"
                 @click="shift(-1)"
                 v-tip="t('tips.sky.previous')"
             >
                 <AppIcon name="previous" />
             </button>
-            <button type="button" class="btn btn-sm h-9" @click="go({ from: null })" v-tip="t('tips.sky.today')">
+            <button type="button" class="btn btn-sm" @click="go({ from: null })" v-tip="t('tips.sky.today')">
                 <AppIcon name="today" />{{ t('sky.today') }}
             </button>
             <button
                 type="button"
-                class="btn btn-sm h-9"
+                class="btn btn-sm"
                 :aria-label="t('sky.next')"
                 @click="shift(1)"
                 v-tip="t('tips.sky.next')"
@@ -159,43 +191,64 @@ const body = (key) => ({ glyph: BODY_GLYPHS[key], name: t(`bodies.${key}`) });
                 <AppIcon name="next" />
             </button>
         </div>
-        <label class="grid gap-1 text-xs text-ink-3">
-            {{ t('sky.period') }}
-            <select :value="state.days" class="input h-9! w-auto!" @change="go({ days: $event.target.value })">
+        <label>
+            <span class="sr-only">{{ t('sky.period') }}</span>
+            <select
+                :value="state.days"
+                class="input h-8! w-auto! py-0! text-xs!"
+                @change="go({ days: $event.target.value })"
+            >
                 <option v-for="period in SKY_PERIODS" :key="period" :value="period">
                     {{ t(`sky.periods.${period}`) }}
                 </option>
             </select>
         </label>
-        <label class="grid gap-1 text-xs text-ink-3">
-            {{ t('sky.body') }}
-            <select :value="state.body" class="input h-9! w-auto!" @change="go({ body: $event.target.value })">
+        <label v-if="tab === 'events'">
+            <span class="sr-only">{{ t('sky.body') }}</span>
+            <select
+                :value="state.body"
+                class="input h-8! w-auto! py-0! text-xs!"
+                @change="go({ body: $event.target.value })"
+            >
                 <option value="">{{ t('sky.allBodies') }}</option>
                 <option v-for="key in SKY_BODIES" :key="key" :value="key">{{ t(`bodies.${key}`) }}</option>
             </select>
         </label>
-        <label class="grid gap-1 text-xs text-ink-3">
-            {{ t('sky.kind') }}
-            <select :value="state.type" class="input h-9! w-auto!" @change="go({ type: $event.target.value })">
+        <label v-if="tab === 'events'">
+            <span class="sr-only">{{ t('sky.kind') }}</span>
+            <select
+                :value="state.type"
+                class="input h-8! w-auto! py-0! text-xs!"
+                @change="go({ type: $event.target.value })"
+            >
                 <option value="">{{ t('sky.allKinds') }}</option>
                 <option v-for="type in EVENT_TYPES" :key="type" :value="type">{{ t(`sky.kinds.${type}`) }}</option>
             </select>
         </label>
-        <label v-if="!state.type || state.type === 'aspect'" class="grid gap-1 text-xs text-ink-3">
-            {{ t('sky.aspect') }}
-            <select :value="state.aspect" class="input h-9! w-auto!" @change="go({ aspect: $event.target.value })">
+        <label v-if="tab === 'events' && showArcs">
+            <span class="sr-only">{{ t('sky.aspect') }}</span>
+            <select
+                :value="state.aspect"
+                class="input h-8! w-auto! py-0! text-xs!"
+                @change="go({ aspect: $event.target.value })"
+            >
                 <option value="">{{ t('sky.allAspects') }}</option>
                 <option v-for="aspect in SKY_ASPECTS" :key="aspect" :value="aspect">
                     {{ ASPECT_GLYPHS[aspect] }} {{ t(`aspectTypes.${aspect}`) }}
                 </option>
             </select>
         </label>
-        <span v-if="calendar" class="ml-auto self-center text-xs text-ink-3" role="status">
+        <span v-if="calendar && tab === 'events'" class="ml-auto self-center text-xs text-ink-3" role="status">
             {{ t('sky.count', { count: events.length }, events.length) }}
         </span>
     </div>
 
-    <div class="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
+    <!-- Events: the list, and beside it the retrograde passes, in view while the list scrolls -->
+    <div
+        v-if="tab === 'events'"
+        class="grid grid-cols-1 items-start gap-4"
+        :class="{ 'lg:grid-cols-[minmax(0,1fr)_340px]': showArcs }"
+    >
         <section class="card min-w-0" :aria-busy="loading ? 'true' : 'false'">
             <div class="card-head">
                 <h2>{{ t('sky.eventsTitle') }}</h2>
@@ -334,9 +387,9 @@ const body = (key) => ({ glyph: BODY_GLYPHS[key], name: t(`bodies.${key}`) });
             </template>
         </section>
 
-        <div class="grid min-w-0 grid-cols-1 gap-4">
-            <!-- Arcs are aspects: nothing to show while only stations, ingresses or lunations are listed. -->
-            <section v-if="!state.type || state.type === 'aspect'" class="card">
+        <!-- On a laptop the column stays in view under the top bar while the list scrolls (.sky-side) -->
+        <div v-if="showArcs" class="sky-side grid min-w-0 grid-cols-1 gap-4">
+            <section class="card">
                 <div class="card-head">
                     <h2>{{ t('sky.arcsTitle') }}</h2>
                 </div>
@@ -370,34 +423,83 @@ const body = (key) => ({ glyph: BODY_GLYPHS[key], name: t(`bodies.${key}`) });
                     <p class="mt-3 border-t border-line-soft pt-2.5 text-xs text-ink-3">{{ t('sky.arcsIntro') }}</p>
                 </div>
             </section>
+        </div>
+    </div>
 
-            <section v-if="positions" class="card">
-                <div class="card-head">
-                    <h2>{{ t('sky.positionsTitle') }}</h2>
-                    <span class="right text-xs text-ink-3">{{
-                        t('sky.positionsAt', { time: formatDateTime(calendar.positions_at, locale, zone) })
-                    }}</span>
-                </div>
-                <div class="wheel-wrap px-2 pt-2">
+    <!-- Positions: the wheel on the left, kept in view, the table beside it, as on a client's chart -->
+    <div v-else-if="positions" class="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
+        <section class="card lg:col-start-2 lg:row-start-1">
+            <div class="card-head">
+                <h2>{{ t('sky.positionsTitle') }}</h2>
+            </div>
+            <div class="overflow-x-auto">
+                <PositionsTable
+                    :chart="positions"
+                    :caption="t('sky.positionsTitle')"
+                    ring="inner"
+                    :pointed="pointed"
+                    @point="pointed = $event"
+                />
+            </div>
+        </section>
+
+        <section class="card chart-side">
+            <div class="card-head">
+                <h2>{{ t('sky.skyTitle') }}</h2>
+                <span class="right text-xs text-ink-3">{{ t('sky.positionsAt', { time: positionsAt }) }}</span>
+            </div>
+            <div class="card-body">
+                <div class="wheel-wrap is-side">
                     <ChartWheel
                         :chart="positions"
-                        compact
-                        :heading="t('sky.wheelTitle', { time: formatDateTime(calendar.positions_at, locale, zone) })"
+                        :heading="t('sky.wheelTitle', { time: positionsAt })"
                         :focus="pointed"
                         @point="pointed = $event"
                     />
+                    <button
+                        type="button"
+                        class="icon-btn wheel-enlarge"
+                        :aria-label="t('chart.zoom.open')"
+                        v-tip="t('tips.chartZoom.open')"
+                        @click="zoom.open()"
+                    >
+                        <AppIcon name="enlarge" />
+                    </button>
                 </div>
-                <div class="overflow-x-auto">
-                    <PositionsTable
-                        :chart="positions"
-                        compact
-                        :caption="t('sky.positionsTitle')"
-                        ring="inner"
-                        :pointed="pointed"
-                        @point="pointed = $event"
-                    />
-                </div>
-            </section>
-        </div>
+            </div>
+        </section>
     </div>
+    <section v-else class="card" :aria-busy="loading ? 'true' : 'false'">
+        <p v-if="loading" class="card-body text-ink-3" role="status">{{ t('sky.loading') }}</p>
+        <div v-else-if="failed" class="card-body">
+            <div class="notice n-warn" role="alert">{{ t('chart.unavailable') }}</div>
+        </div>
+    </section>
+
+    <!-- The sky's wheel enlarged, with its positions beside it -->
+    <ChartZoomDialog
+        v-if="positions"
+        ref="zoom"
+        :title="t('sky.positionsTitle')"
+        :subtitle="t('sky.positionsAt', { time: positionsAt })"
+    >
+        <ChartWheel
+            :chart="positions"
+            :heading="t('sky.wheelTitle', { time: positionsAt })"
+            :focus="pointed"
+            @point="pointed = $event"
+        />
+        <template #side>
+            <section>
+                <h3>{{ t('sky.positionsTitle') }}</h3>
+                <PositionsTable
+                    :chart="positions"
+                    :caption="t('sky.positionsTitle')"
+                    ring="inner"
+                    :pointed="pointed"
+                    @point="pointed = $event"
+                />
+            </section>
+        </template>
+    </ChartZoomDialog>
 </template>

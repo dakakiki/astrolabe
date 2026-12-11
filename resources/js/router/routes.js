@@ -150,6 +150,19 @@ const routes = [
         component: () => import('@/pages/payments/PaymentsPage.vue'),
         meta: { verified: true },
     },
+    // Recording and correcting a payment are pages of their own, as every add and edit form.
+    {
+        path: '/payments/new',
+        name: 'payments.create',
+        component: () => import('@/pages/payments/PaymentFormPage.vue'),
+        meta: { verified: true },
+    },
+    {
+        path: '/payments/:id(\\d+)/edit',
+        name: 'payments.edit',
+        component: () => import('@/pages/payments/PaymentFormPage.vue'),
+        meta: { verified: true },
+    },
     {
         path: '/settings',
         component: () => import('@/pages/settings/SettingsPage.vue'),

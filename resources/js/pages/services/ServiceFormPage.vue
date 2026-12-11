@@ -154,184 +154,197 @@ async function remove() {
     <p v-else-if="notFound" class="text-ink-3">{{ t('notFound.title') }}</p>
 
     <div v-else-if="loaded" class="max-w-4xl space-y-4">
-        <form class="card" novalidate @submit.prevent="save">
-            <div class="card-body">
-                <div class="row">
-                    <FormField v-slot="{ id, aria }" :label="t('services.form.name')" :error="form.errors.value.name">
-                        <input
-                            :id="id"
-                            v-model="form.data.name"
-                            v-bind="aria"
-                            class="input"
-                            :placeholder="t('services.form.namePlaceholder')"
-                            autocomplete="off"
-                            required
-                        />
-                    </FormField>
-                    <FormField
-                        v-slot="{ id, aria }"
-                        :label="t('services.form.duration')"
-                        :error="form.errors.value.duration_minutes"
-                    >
-                        <input
-                            :id="id"
-                            v-model.number="form.data.duration_minutes"
-                            v-bind="aria"
-                            class="input"
-                            type="number"
-                            min="1"
-                            :max="reference.data?.services?.max_duration ?? 1440"
-                            step="5"
-                            required
-                        />
-                    </FormField>
-                </div>
-
-                <FormField
-                    v-slot="{ id, aria }"
-                    :label="t('services.form.description')"
-                    :error="form.errors.value.description"
-                >
-                    <textarea :id="id" v-model="form.data.description" v-bind="aria" class="input min-h-16" rows="2" />
-                </FormField>
-
-                <div class="row">
-                    <FormField
-                        v-slot="{ id, aria }"
-                        :label="t('services.form.price')"
-                        :error="priceError || form.errors.value['price.amount']"
-                        :hint="t('services.form.priceHint')"
-                    >
-                        <input
-                            :id="id"
-                            v-model="form.data.price"
-                            v-bind="aria"
-                            class="input font-mono"
-                            inputmode="decimal"
-                            autocomplete="off"
-                        />
-                    </FormField>
-                    <FormField
-                        v-slot="{ id, aria }"
-                        :label="t('services.form.currency')"
-                        :error="form.errors.value['price.currency']"
-                    >
-                        <select :id="id" v-model="form.data.currency" v-bind="aria" class="input">
-                            <option v-for="code in reference.data?.currencies ?? []" :key="code" :value="code">
-                                {{ labels.currency(code) }}
-                            </option>
-                        </select>
-                    </FormField>
-                    <FormField
-                        v-slot="{ id, aria }"
-                        :label="t('services.form.held')"
-                        :error="form.errors.value.location_type"
-                    >
-                        <select :id="id" v-model="form.data.location_type" v-bind="aria" class="input">
-                            <option
-                                v-for="type in reference.data?.services?.location_types ?? []"
-                                :key="type"
-                                :value="type"
-                            >
-                                {{ labels.locationType(type) }}
-                            </option>
-                        </select>
-                    </FormField>
-                </div>
-
-                <fieldset class="field">
-                    <legend class="label">{{ t('services.form.color') }}</legend>
-                    <div class="flex flex-wrap gap-x-4 gap-y-2">
-                        <label
-                            v-for="color in reference.data?.services?.colors ?? []"
-                            :key="color"
-                            class="flex items-center gap-1.5 text-sm"
-                        >
-                            <input v-model="form.data.color" type="radio" name="service-color" :value="color" />
-                            <span
-                                class="inline-block size-3 rounded-sm"
-                                :class="serviceColorClass(color)"
-                                aria-hidden="true"
-                            />
-                            {{ labels.serviceColor(color) }}
-                        </label>
-                    </div>
-                    <div v-if="form.errors.value.color" class="error">{{ form.errors.value.color }}</div>
-                </fieldset>
-
-                <fieldset class="field">
-                    <legend class="label">{{ t('services.form.methods') }}</legend>
-                    <div class="flex flex-wrap items-center gap-2">
-                        <label
-                            v-for="method in visibleMethods"
-                            :key="method.id"
-                            class="flex items-center gap-1.5 rounded-sm border border-line px-2 py-1 text-xs"
+        <form class="space-y-4" novalidate @submit.prevent="save">
+            <section class="card">
+                <div class="card-body">
+                    <div class="row">
+                        <FormField
+                            v-slot="{ id, aria }"
+                            :label="t('services.form.name')"
+                            :error="form.errors.value.name"
                         >
                             <input
-                                type="checkbox"
-                                :checked="form.data.method_ids.includes(method.id)"
-                                @change="toggleMethod(method.id, $event.target.checked)"
+                                :id="id"
+                                v-model="form.data.name"
+                                v-bind="aria"
+                                class="input"
+                                :placeholder="t('services.form.namePlaceholder')"
+                                autocomplete="off"
+                                required
                             />
-                            {{ labels.method(method) }}
-                        </label>
-                        <button
-                            v-if="!showAllMethods"
-                            type="button"
-                            class="btn btn-ghost btn-sm"
-                            @click="showAllMethods = true"
-                            v-tip="t('tips.clients.form.showAllMethods')"
+                        </FormField>
+                        <FormField
+                            v-slot="{ id, aria }"
+                            :label="t('services.form.duration')"
+                            :error="form.errors.value.duration_minutes"
                         >
-                            <AppIcon name="more" />
-                            {{ t('clients.form.showAllMethods') }}
-                        </button>
+                            <input
+                                :id="id"
+                                v-model.number="form.data.duration_minutes"
+                                v-bind="aria"
+                                class="input"
+                                type="number"
+                                min="1"
+                                :max="reference.data?.services?.max_duration ?? 1440"
+                                step="5"
+                                required
+                            />
+                        </FormField>
                     </div>
-                    <div class="hint">{{ t('services.form.methodsHint') }}</div>
-                </fieldset>
 
-                <div class="grid gap-3 sm:grid-cols-2">
-                    <label class="flex items-start gap-2">
-                        <input v-model="form.data.requires_deposit" type="checkbox" class="mt-1" />
-                        <span>
-                            <span class="block font-medium">{{ t('services.form.deposit') }}</span>
-                            <span class="block text-xs text-ink-3">{{ t('services.form.depositHint') }}</span>
-                        </span>
-                    </label>
-                    <label class="flex items-start gap-2">
-                        <input v-model="form.data.is_active" type="checkbox" class="mt-1" />
-                        <span>
-                            <span class="block font-medium">{{ t('services.form.active') }}</span>
-                            <span class="block text-xs text-ink-3">{{ t('services.form.activeHint') }}</span>
-                        </span>
-                    </label>
-                    <label class="flex items-start gap-2">
-                        <input v-model="form.data.bookable_in_portal" type="checkbox" class="mt-1" />
-                        <span>
-                            <span class="block font-medium">{{ t('services.form.bookable') }}</span>
-                            <span class="block text-xs text-ink-3">{{ t('services.form.bookableHint') }}</span>
-                        </span>
-                    </label>
-                </div>
-                <div v-if="form.errors.value.bookable_in_portal" class="mt-1 text-xs text-danger">
-                    {{ form.errors.value.bookable_in_portal }}
-                </div>
+                    <FormField
+                        v-slot="{ id, aria }"
+                        :label="t('services.form.description')"
+                        :error="form.errors.value.description"
+                    >
+                        <textarea
+                            :id="id"
+                            v-model="form.data.description"
+                            v-bind="aria"
+                            class="input min-h-16"
+                            rows="2"
+                        />
+                    </FormField>
 
-                <div class="form-actions mt-5">
-                    <RouterLink
-                        :to="{ name: 'services.index' }"
-                        class="btn btn-ghost form-cancel"
-                        v-tip="t('tips.services.form.cancel')"
-                        ><AppIcon name="cancel" />{{ t('services.form.cancel') }}</RouterLink
-                    >
-                    <button
-                        class="btn btn-primary"
-                        type="submit"
-                        :disabled="form.processing.value"
-                        v-tip="serviceId ? t('tips.services.form.save') : t('tips.services.form.create')"
-                    >
-                        <AppIcon name="save" />
-                        {{ serviceId ? t('services.form.save') : t('services.form.create') }}
-                    </button>
+                    <div class="row">
+                        <FormField
+                            v-slot="{ id, aria }"
+                            :label="t('services.form.price')"
+                            :error="priceError || form.errors.value['price.amount']"
+                            :hint="t('services.form.priceHint')"
+                        >
+                            <input
+                                :id="id"
+                                v-model="form.data.price"
+                                v-bind="aria"
+                                class="input font-mono"
+                                inputmode="decimal"
+                                autocomplete="off"
+                            />
+                        </FormField>
+                        <FormField
+                            v-slot="{ id, aria }"
+                            :label="t('services.form.currency')"
+                            :error="form.errors.value['price.currency']"
+                        >
+                            <select :id="id" v-model="form.data.currency" v-bind="aria" class="input">
+                                <option v-for="code in reference.data?.currencies ?? []" :key="code" :value="code">
+                                    {{ labels.currency(code) }}
+                                </option>
+                            </select>
+                        </FormField>
+                        <FormField
+                            v-slot="{ id, aria }"
+                            :label="t('services.form.held')"
+                            :error="form.errors.value.location_type"
+                        >
+                            <select :id="id" v-model="form.data.location_type" v-bind="aria" class="input">
+                                <option
+                                    v-for="type in reference.data?.services?.location_types ?? []"
+                                    :key="type"
+                                    :value="type"
+                                >
+                                    {{ labels.locationType(type) }}
+                                </option>
+                            </select>
+                        </FormField>
+                    </div>
+
+                    <fieldset class="field">
+                        <legend class="label">{{ t('services.form.color') }}</legend>
+                        <div class="flex flex-wrap gap-x-4 gap-y-2">
+                            <label
+                                v-for="color in reference.data?.services?.colors ?? []"
+                                :key="color"
+                                class="flex items-center gap-1.5 text-sm"
+                            >
+                                <input v-model="form.data.color" type="radio" name="service-color" :value="color" />
+                                <span
+                                    class="inline-block size-3 rounded-sm"
+                                    :class="serviceColorClass(color)"
+                                    aria-hidden="true"
+                                />
+                                {{ labels.serviceColor(color) }}
+                            </label>
+                        </div>
+                        <div v-if="form.errors.value.color" class="error">{{ form.errors.value.color }}</div>
+                    </fieldset>
+
+                    <fieldset class="field">
+                        <legend class="label">{{ t('services.form.methods') }}</legend>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <label
+                                v-for="method in visibleMethods"
+                                :key="method.id"
+                                class="flex items-center gap-1.5 rounded-sm border border-line px-2 py-1 text-xs"
+                            >
+                                <input
+                                    type="checkbox"
+                                    :checked="form.data.method_ids.includes(method.id)"
+                                    @change="toggleMethod(method.id, $event.target.checked)"
+                                />
+                                {{ labels.method(method) }}
+                            </label>
+                            <button
+                                v-if="!showAllMethods"
+                                type="button"
+                                class="btn btn-ghost btn-sm"
+                                @click="showAllMethods = true"
+                                v-tip="t('tips.clients.form.showAllMethods')"
+                            >
+                                <AppIcon name="more" />
+                                {{ t('clients.form.showAllMethods') }}
+                            </button>
+                        </div>
+                        <div class="hint">{{ t('services.form.methodsHint') }}</div>
+                    </fieldset>
+
+                    <div class="grid gap-3 sm:grid-cols-2">
+                        <label class="flex items-start gap-2">
+                            <input v-model="form.data.requires_deposit" type="checkbox" class="mt-1" />
+                            <span>
+                                <span class="block font-medium">{{ t('services.form.deposit') }}</span>
+                                <span class="block text-xs text-ink-3">{{ t('services.form.depositHint') }}</span>
+                            </span>
+                        </label>
+                        <label class="flex items-start gap-2">
+                            <input v-model="form.data.is_active" type="checkbox" class="mt-1" />
+                            <span>
+                                <span class="block font-medium">{{ t('services.form.active') }}</span>
+                                <span class="block text-xs text-ink-3">{{ t('services.form.activeHint') }}</span>
+                            </span>
+                        </label>
+                        <label class="flex items-start gap-2">
+                            <input v-model="form.data.bookable_in_portal" type="checkbox" class="mt-1" />
+                            <span>
+                                <span class="block font-medium">{{ t('services.form.bookable') }}</span>
+                                <span class="block text-xs text-ink-3">{{ t('services.form.bookableHint') }}</span>
+                            </span>
+                        </label>
+                    </div>
+                    <div v-if="form.errors.value.bookable_in_portal" class="mt-1 text-xs text-danger">
+                        {{ form.errors.value.bookable_in_portal }}
+                    </div>
                 </div>
+            </section>
+
+            <!-- Cancel and Save stay at the bottom of the window until the form's end shows, as on the client form -->
+            <div class="form-actions form-actions-sticky">
+                <RouterLink
+                    :to="{ name: 'services.index' }"
+                    class="btn btn-ghost form-cancel"
+                    v-tip="t('tips.services.form.cancel')"
+                    ><AppIcon name="cancel" />{{ t('services.form.cancel') }}</RouterLink
+                >
+                <button
+                    class="btn btn-primary"
+                    type="submit"
+                    :disabled="form.processing.value"
+                    v-tip="serviceId ? t('tips.services.form.save') : t('tips.services.form.create')"
+                >
+                    <AppIcon name="save" />
+                    {{ serviceId ? t('services.form.save') : t('services.form.create') }}
+                </button>
             </div>
         </form>
 

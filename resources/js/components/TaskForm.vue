@@ -212,7 +212,8 @@ async function save() {
                 />
             </FormField>
 
-            <div class="form-actions">
+            <!-- Cancel and Save stay at the bottom of the window while the form is in view -->
+            <div class="form-actions form-actions-sticky">
                 <button
                     v-if="closable || editing"
                     type="button"

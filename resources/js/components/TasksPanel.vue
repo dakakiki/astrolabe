@@ -192,7 +192,8 @@ const emptyText = computed(() => {
         />
     </div>
 
-    <!-- All tasks, or one client's -->
+    <!-- All tasks, or one client's. The form stays in view under the top bar (56px) as the list
+         scrolls; its buttons stay at the bottom of the window. -->
     <div v-else class="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
         <section class="card">
             <div class="card-head flex-wrap">
@@ -246,7 +247,7 @@ const emptyText = computed(() => {
             :key="formKey"
             :task="editing"
             :client="client"
-            class="scroll-mt-20 lg:sticky lg:top-4"
+            class="scroll-mt-20 lg:sticky lg:top-[72px]"
             @saved="saved"
             @cancel="resetForm"
         />

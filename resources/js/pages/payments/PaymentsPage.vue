@@ -1,12 +1,11 @@
 <script setup>
-import { computed, nextTick, onMounted, ref, watch } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { RouterLink, useRoute, useRouter } from 'vue-router';
 
 import AppIcon from '@/components/AppIcon.vue';
 import BillingBadge from '@/components/BillingBadge.vue';
 import ConsultationStatusBadge from '@/components/ConsultationStatusBadge.vue';
-import PaymentForm from '@/components/PaymentForm.vue';
 import PaymentsTable from '@/components/PaymentsTable.vue';
 import { useMoney } from '@/composables/useMoney';
 import { todayIn } from '@/lib/calendar';
@@ -22,7 +21,8 @@ import { useToastStore } from '@/stores/toast';
  * What clients paid the practice (docs/spec/02, "Plaćanja"): this month, last
  * month, this year and what is still owed; the payments with filters, totals
  * and a CSV export; and the consultations waiting on payment. The tab lives
- * in the URL (`?view=waiting`), so the dashboard can link to it.
+ * in the URL (`?view=waiting`), so the dashboard can link to it. Recording and
+ * editing a payment open a page of their own (PaymentFormPage).
  */
 const { t, locale } = useI18n();
 const route = useRoute();
@@ -49,11 +49,6 @@ const clientId = computed(() => Number(route.query.client) || null);
 const clientName = ref('');
 const filters = ref({ period: clientId.value ? 'all' : 'this_month', method: '', kind: '', search: '' });
 const params = computed(() => paymentFilters({ ...filters.value, today, clientId: clientId.value }));
-
-// The form beside the list: a new payment, one for a waiting consultation, or one being edited.
-const form = ref(null);
-const formKey = ref(0);
-const formCard = ref(null);
 
 async function loadSummary() {
     const { data } = await http.get('/payments/summary');
@@ -122,25 +117,6 @@ function setView(next) {
     router.replace({ query: { ...route.query, view: next === 'received' ? undefined : next } });
 }
 
-async function openForm(options = {}) {
-    form.value = options;
-    formKey.value++;
-
-    await nextTick();
-    if (window.matchMedia?.('(max-width: 1023px)').matches) {
-        formCard.value?.$el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-}
-
-function closeForm() {
-    form.value = null;
-}
-
-async function saved() {
-    closeForm();
-    await load();
-}
-
 async function remove(payment) {
     if (!window.confirm(t('payments.confirmDelete'))) return;
 
@@ -207,13 +183,19 @@ const held = (consultation) =>
                 <AppIcon name="export" />
                 {{ t('payments.export') }}
             </button>
-            <button type="button" class="btn btn-primary" @click="openForm()" v-tip="t('tips.payments.record')">
+            <!-- Recording is a page of its own; for the client the list is filtered to, if any -->
+            <RouterLink
+                :to="{ name: 'payments.create', query: clientId ? { client: clientId } : {} }"
+                class="btn btn-primary"
+                v-tip="t('tips.payments.record')"
+            >
                 <AppIcon name="payment" />{{ t('payments.record') }}
-            </button>
+            </RouterLink>
         </div>
     </div>
 
-    <div class="mb-4 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+    <!-- One strip of figures, as on the dashboard and a client's profile -->
+    <div class="stat-strip stat-strip-4 mb-4">
         <div v-for="stat in stats" :key="stat.key" class="card stat">
             <div class="k">{{ stat.label }}</div>
             <div class="v text-xl!">
@@ -222,7 +204,14 @@ const held = (consultation) =>
             </div>
             <div class="d">{{ t('payments.stats.received') }}</div>
         </div>
-        <a v-if="summary" href="#" class="card stat block hover:border-brand-300" @click.prevent="setView('waiting')">
+        <a
+            v-if="summary"
+            href="#"
+            class="card stat block"
+            @click.prevent="setView('waiting')"
+            v-tip="t('tips.payments.outstanding')"
+        >
+            <AppIcon name="open" class="stat-go" />
             <div class="k">{{ t('payments.stats.outstanding') }}</div>
             <div class="v text-xl!">
                 <span v-for="total in summary.outstanding.total" :key="total.currency" class="block">{{
@@ -251,36 +240,37 @@ const held = (consultation) =>
         </a>
     </nav>
 
-    <div class="grid grid-cols-1 items-start gap-4" :class="{ 'lg:grid-cols-[minmax(0,1fr)_380px]': form }">
+    <div>
         <!-- Received -->
         <section v-if="view === 'received'" class="card min-w-0">
-            <div class="filters flex flex-wrap items-end gap-2 border-b border-line-soft p-3">
-                <label class="grid gap-1 text-xs text-ink-3">
-                    {{ t('payments.filters.period') }}
-                    <select v-model="filters.period" class="input h-9! w-auto!">
+            <!-- One row as on the clients list: each field says what it holds, its name is for screen readers -->
+            <div class="filters flex flex-wrap items-center gap-2 border-b border-line-soft p-3">
+                <label>
+                    <span class="sr-only">{{ t('payments.filters.period') }}</span>
+                    <select v-model="filters.period" class="input w-auto">
                         <option v-for="period in PERIODS" :key="period" :value="period">
                             {{ t(`payments.periods.${period}`) }}
                         </option>
                     </select>
                 </label>
-                <label class="grid gap-1 text-xs text-ink-3">
-                    {{ t('payments.filters.method') }}
-                    <select v-model="filters.method" class="input h-9! w-auto!">
+                <label>
+                    <span class="sr-only">{{ t('payments.filters.method') }}</span>
+                    <select v-model="filters.method" class="input w-auto">
                         <option value="">{{ t('payments.filters.anyMethod') }}</option>
                         <option v-for="method in PAYMENT_METHODS" :key="method" :value="method">
                             {{ t(`payments.methods.${method}`) }}
                         </option>
                     </select>
                 </label>
-                <label class="grid gap-1 text-xs text-ink-3">
-                    {{ t('payments.filters.kind') }}
-                    <select v-model="filters.kind" class="input h-9! w-auto!">
+                <label>
+                    <span class="sr-only">{{ t('payments.filters.kind') }}</span>
+                    <select v-model="filters.kind" class="input w-auto">
                         <option value="">{{ t('payments.filters.anyKind') }}</option>
                         <option value="payment">{{ t('payments.kinds.payment') }}</option>
                         <option value="refund">{{ t('payments.kinds.refund') }}</option>
                     </select>
                 </label>
-                <span v-if="clientId && clientName" class="tag mb-1 inline-flex items-center gap-1.5">
+                <span v-if="clientId && clientName" class="tag inline-flex items-center gap-1.5">
                     {{ clientName }}
                     <button
                         type="button"
@@ -291,12 +281,12 @@ const held = (consultation) =>
                         <AppIcon name="close" />
                     </button>
                 </span>
-                <label class="grid min-w-48 flex-1 gap-1 text-xs text-ink-3">
-                    {{ t('payments.filters.search') }}
+                <label class="max-w-xs min-w-48 flex-1">
+                    <span class="sr-only">{{ t('payments.filters.search') }}</span>
                     <input
                         v-model="filters.search"
                         type="search"
-                        class="input h-9!"
+                        class="input"
                         :placeholder="t('payments.filters.searchPlaceholder')"
                     />
                 </label>
@@ -307,7 +297,7 @@ const held = (consultation) =>
                     :payments="payments"
                     :totals="totals"
                     :busy-id="busyId"
-                    @edit="openForm({ payment: $event })"
+                    @edit="router.push({ name: 'payments.edit', params: { id: $event.id } })"
                     @remove="remove"
                 />
             </div>
@@ -396,15 +386,14 @@ const held = (consultation) =>
                                 {{ money.format(consultation.billing.balance) }}
                             </td>
                             <td class="text-right">
-                                <button
-                                    type="button"
+                                <RouterLink
+                                    :to="{ name: 'payments.create', query: { consultation: consultation.id } }"
                                     class="btn btn-sm"
-                                    @click="openForm({ consultation })"
                                     v-tip="t('tips.payments.record')"
                                 >
                                     <AppIcon name="payment" />
                                     {{ t('payments.record') }}
-                                </button>
+                                </RouterLink>
                             </td>
                         </tr>
                     </tbody>
@@ -413,17 +402,5 @@ const held = (consultation) =>
             <p v-else-if="waiting" class="empty">{{ t('payments.waitingEmpty') }}</p>
             <p v-else class="p-6 text-ink-3" role="status">{{ t('common.loading') }}</p>
         </section>
-
-        <PaymentForm
-            v-if="form"
-            ref="formCard"
-            :key="formKey"
-            :payment="form.payment ?? null"
-            :consultation="form.consultation ?? null"
-            :client="form.consultation?.client ?? null"
-            closable
-            @saved="saved"
-            @cancel="closeForm"
-        />
     </div>
 </template>

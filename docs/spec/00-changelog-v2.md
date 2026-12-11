@@ -717,6 +717,41 @@ Modul Calendar. Na 1366 × 650 mreža nedelje bila je visoka 633 px i cela stran
 - 11: „Prikaz“ natalne karte — detalj termina otvara uvećan prikaz umesto karte u jednoj koloni.
 - Van specifikacije: `CalendarPage.vue`, `CalendarGrid.vue`, `CalendarMonth.vue`, `AppointmentDetail.vue`, `lib/calendar.js` (`monthShown`), nova komponenta `NatalChartZoom.vue` (uvećana natalna karta, i za dugme za uvećanje), `NatalChart.vue` bez prikaza u jednoj koloni (`compact`, `sticky`), `AspectsTable.vue` i `HouseCuspsTable.vue` bez `compact`, `components.css`, `en.json`; testovi `tests/js/calendar-laptop.test.js`, `tests/js/natal-chart-laptop.test.js`; STATUS, CLAUDE.md.
 
+## Interfejs prema laptopu: nebo (11. 12. 2026)
+
+Modul Sky calendar. Tabela pozicija bila je ispod malog točka neba, pa se na laptopu nije videlo šta je na točku istaknuto; korisnik je tražio drugi predlog.
+
+- 02: „P1 — nebo (Sky calendar)“ — nov odeljak „Nebo na laptopu“: tabovi Events i Positions; retrogradni prolazi u koloni od 340 px pored liste; točak levo i tabela desno, sa uvećanim prikazom; period i filteri u jednom niskom redu. U opisu implementiranog „uz tabelu“ umesto „iznad tabele“.
+- Van specifikacije: `SkyCalendarPage.vue`, `components.css` (`.sky-side`), `en.json`; test `tests/js/sky-laptop.test.js`; STATUS, CLAUDE.md.
+
+## Interfejs prema laptopu: usluge (11. 12. 2026)
+
+Modul Services. Lista je stala; Save forme usluge bio je na kraju duge kartice.
+
+- 02: „Usluge“ — nov odeljak „Usluge na laptopu“: Cancel i Save ispod kartice forme, u traci na dnu prozora.
+- Van specifikacije: `ServiceFormPage.vue`; test `tests/js/services-laptop.test.js`; STATUS, CLAUDE.md.
+
+## Interfejs prema laptopu: plaćanja (11. 12. 2026)
+
+Modul Payments. Forma za uplatu otvarala se pored liste i sužavala tabelu na 675 px: tabela se pomerala u stranu, tekst se lomio u četiri reda, a Save je bio ispod ekrana. Korisnik je tražio i da pokazatelji budu jedna traka, kao na dashboardu.
+
+- 02: „Plaćanja“ — nov odeljak „Plaćanja na laptopu“: traka pokazatelja, filteri u jednom redu, beleženje i izmena uplate na svojoj strani.
+- Van specifikacije: `routes.js` (`payments.create`, `payments.edit`), nova strana `PaymentFormPage.vue`, `PaymentsPage.vue`, `PaymentForm.vue` (`page`), `en.json`; test `tests/js/payments-laptop.test.js`; STATUS, CLAUDE.md.
+
+## Interfejs prema laptopu: zadaci (11. 12. 2026)
+
+Modul Tasks. Na 1366 × 650 „Add task“ bio je ispod ekrana, a zalepljena forma odlazila je ispod gornje trake.
+
+- 02: „Zadaci i follow-up“ — nov odeljak „Zadaci na laptopu“: Cancel i Save u traci na dnu forme, forma ispod gornje trake; isto i za follow-up i za zadatke klijenta.
+- Van specifikacije: `TaskForm.vue`, `TasksPanel.vue`, `components.css` (traka na dnu kartice); test `tests/js/tasks-laptop.test.js`; STATUS, CLAUDE.md.
+
+## Interfejs prema laptopu: podešavanja (11. 12. 2026)
+
+Modul Settings, poslednji u meniju. Duge sekcije (Notifications 2099 px, Chart & methods 2397 px, Availability i Booking oko 1590 px) imale su Save daleko ispod ekrana, a meni sekcija je odlazio sa skrolovanjem. Tabela malih aspekata pomerala se u stranu.
+
+- 09: „Struktura Settings ekrana“ — napomena „Na laptopu“: meni sekcija ispod gornje trake, Save u traci na kraju svake forme, „Restore defaults“ levo kod orbisa, tabele aspekata bez pomeranja u stranu.
+- Van specifikacije: `SettingsPage.vue`, devet strana u `pages/settings`, `OrbSettingsCard.vue`, `components.css`; test `tests/js/settings-laptop.test.js`; STATUS, CLAUDE.md.
+
 ## Nedostaje dokument 08
 
 U poslatom materijalu nema dokumenta između 07 i 09. Ako postoji, treba ga uskladiti sa ovim izmenama — posebno ako se tiče notifikacija ili izveštaja.

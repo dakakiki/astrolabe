@@ -371,15 +371,17 @@ async function removeException(item) {
 
             <p class="notice n-neutral mb-4">{{ t('settings.availability.private') }}</p>
 
-            <button
-                class="btn btn-primary"
-                type="submit"
-                :disabled="week.processing.value"
-                v-tip="t('tips.common.save')"
-            >
-                <AppIcon name="save" />
-                {{ t('common.save') }}
-            </button>
+            <div class="form-actions form-actions-sticky">
+                <button
+                    class="btn btn-primary"
+                    type="submit"
+                    :disabled="week.processing.value"
+                    v-tip="t('tips.common.save')"
+                >
+                    <AppIcon name="save" />
+                    {{ t('common.save') }}
+                </button>
+            </div>
         </form>
     </section>
 

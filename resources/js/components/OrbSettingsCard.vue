@@ -73,9 +73,10 @@ async function save() {
             <fieldset class="min-w-0" :disabled="!auth.isOwner">
                 <p class="mb-4 text-ink-3">{{ intro }}</p>
 
-                <div class="mb-4 grid grid-cols-1 gap-x-8 gap-y-4 md:grid-cols-2">
+                <!-- Two tables side by side; narrow enough for a laptop without scrolling sideways -->
+                <div class="mb-4 grid grid-cols-1 gap-x-6 gap-y-4 md:grid-cols-2">
                     <div v-for="[group, types] in aspectGroups" :key="group" class="overflow-x-auto">
-                        <table class="data">
+                        <table class="data [&_td]:px-2.5 [&_th]:px-2.5">
                             <caption class="pb-1 text-left text-xs font-semibold text-ink-2">
                                 {{
                                     t(`settings.orbs.${group}`)
@@ -150,7 +151,18 @@ async function save() {
                     </FormField>
                 </div>
 
-                <div class="flex flex-wrap gap-2">
+                <!-- Reset on the left, Save on the right; the bar stays at the bottom of the window -->
+                <div class="form-actions form-actions-sticky">
+                    <button
+                        class="btn btn-ghost mr-auto"
+                        type="button"
+                        :disabled="!defaults"
+                        @click="restore"
+                        v-tip="t('tips.settings.orbs.reset')"
+                    >
+                        <AppIcon name="reset" />
+                        {{ t('settings.orbs.reset') }}
+                    </button>
                     <button
                         class="btn btn-primary"
                         type="submit"
@@ -159,16 +171,6 @@ async function save() {
                     >
                         <AppIcon name="save" />
                         {{ t('common.save') }}
-                    </button>
-                    <button
-                        class="btn btn-ghost"
-                        type="button"
-                        :disabled="!defaults"
-                        @click="restore"
-                        v-tip="t('tips.settings.orbs.reset')"
-                    >
-                        <AppIcon name="reset" />
-                        {{ t('settings.orbs.reset') }}
                     </button>
                 </div>
             </fieldset>
